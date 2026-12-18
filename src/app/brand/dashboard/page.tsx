@@ -32,7 +32,7 @@ export default async function BrandDashboardPage() {
         <div>
           <h1 className="text-2xl font-semibold">Brand dashboard</h1>
           <p className="text-sm text-tf-muted">
-            Create studies, fund USDC vaults, and track slot fill (Phase 3).
+            Create studies, fund USDC vaults, and track tester slots.
           </p>
         </div>
         <Link href="/brand/studies/new" className="tf-btn-primary">

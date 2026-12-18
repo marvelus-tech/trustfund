@@ -9,6 +9,7 @@
     "lint": "next lint",
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
+    "db:seed": "npx tsx prisma/seed.ts",
     "anchor:build": "anchor build",
     "anchor:test": "anchor test"
   },
@@ -31,6 +32,9 @@
     "tweetnacl": "^1.0.3",
     "zod": "^4.6.7"
   },
+  "prisma": {
+    "seed": "npx tsx prisma/seed.ts"
+  },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@types/bn.js": "^5.1.6",
@@ -47,6 +51,7 @@
     "prisma": "^6.19.3",
     "tailwindcss": "^3.4.1",
     "ts-mocha": "^10.0.0",
+    "tsx": "^4.19.4",
     "typescript": "^5"
   }
 }

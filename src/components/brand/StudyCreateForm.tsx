@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { STUDY_CATEGORIES } from "@/lib/study-categories";
+
 type TaskDraft = { id: string; title: string; instructions: string };
 
 const emptyTask = (): TaskDraft => ({
@@ -14,6 +16,7 @@ const emptyTask = (): TaskDraft => ({
 export function StudyCreateForm() {
   const router = useRouter();
   const [title, setTitle] = useState("");
+  const [category, setCategory] = useState<string>("UX");
   const [description, setDescription] = useState("");
   const [prototypeUrl, setPrototypeUrl] = useState("");
   const [totalSlots, setTotalSlots] = useState(5);
@@ -34,6 +37,7 @@ export function StudyCreateForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title,
+          category,
           description: description || undefined,
           prototypeUrl,
           totalSlots,
@@ -72,6 +76,21 @@ export function StudyCreateForm() {
           onChange={(e) => setTitle(e.target.value)}
           required
         />
+      </label>
+
+      <label className="block space-y-1">
+        <span className="text-sm text-tf-muted">Category</span>
+        <select
+          className="w-full rounded-lg border border-tf-border bg-tf-bg px-3 py-2"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        >
+          {STUDY_CATEGORIES.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.label}
+            </option>
+          ))}
+        </select>
       </label>
 
       <label className="block space-y-1">

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { getSession } from "@/lib/auth-server";
@@ -22,12 +23,12 @@ export default async function DashboardPage() {
       </div>
       <RolePicker currentRole={user.role} />
       <div className="flex gap-3 text-sm">
-        <a href="/tester/feed" className="text-tf-accent hover:underline">
-          Tester area (stub)
-        </a>
-        <a href="/brand/dashboard" className="text-tf-accent hover:underline">
-          Brand area (stub)
-        </a>
+        <Link href="/tester/feed" className="text-tf-accent hover:underline">
+          Tester feed
+        </Link>
+        <Link href="/brand/dashboard" className="text-tf-accent hover:underline">
+          Brand dashboard
+        </Link>
       </div>
       <LogoutButton />
     </div>

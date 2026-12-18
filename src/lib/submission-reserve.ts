@@ -111,9 +111,19 @@ export async function releaseRejectedSubmission(
 
 export function serializableStudy(study: Prisma.StudyGetPayload<object>) {
   return {
-    ...study,
+    id: study.id,
+    title: study.title,
+    description: study.description,
+    category: study.category,
+    estimatedMinutes: study.estimatedMinutes,
     payoutUsdcPerTester: study.payoutUsdcPerTester.toString(),
-    requiredDepositUsdc: study.requiredDepositUsdc.toString(),
+    totalSlots: study.totalSlots,
+    slotsFilled: study.slotsFilled,
+    prototypeUrl: study.prototypeUrl,
+    minDurationSeconds: study.minDurationSeconds,
+    vaultAta: study.vaultAta,
     fundedAmountUsdc: study.fundedAmountUsdc?.toString() ?? null,
+    status: study.status,
+    createdAt: study.createdAt.toISOString(),
   };
 }

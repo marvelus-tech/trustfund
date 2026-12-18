@@ -63,6 +63,7 @@ export async function POST(request: Request) {
       brandId: auth.user!.id,
       title: data.title,
       description: data.description,
+      category: data.category ?? "UX",
       prototypeUrl: data.prototypeUrl,
       tasks: data.tasks,
       totalSlots: data.totalSlots,

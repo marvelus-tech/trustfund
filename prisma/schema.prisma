@@ -22,6 +22,15 @@ enum StudyStatus {
   CANCELED
 }
 
+enum StudyCategory {
+  UX
+  WALLET
+  DEFI
+  NFT
+  TRADING
+  OTHER
+}
+
 enum SubmissionStatus {
   PENDING
   SUBMITTED
@@ -79,6 +88,7 @@ model Study {
   brand                User        @relation("BrandStudies", fields: [brandId], references: [id])
   title                String
   description          String?
+  category             StudyCategory @default(UX)
   tasks                Json        @default("[]")
   prototypeUrl         String      @map("prototype_url")
   status               StudyStatus @default(DRAFT)
