@@ -48,7 +48,7 @@ export function WalletSignIn({ onSignedIn }: { onSignedIn?: () => void }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <WalletMultiButton className="!bg-tf-accent !h-11 !rounded-lg !font-medium" />
+      <WalletMultiButton className="wallet-adapter-button-trigger !h-11 !w-full" />
       {connected && (
         <button
           type="button"

@@ -35,7 +35,7 @@ export default function HowItWorksPage() {
   return (
     <article className="mx-auto max-w-3xl space-y-12">
       <header className="space-y-4">
-        <h1 className="text-3xl font-semibold tracking-tight text-tf-text md:text-4xl">
+        <h1 className="text-3xl font-medium tracking-tight text-tf-text md:text-4xl">
           How Trust Fund handles your money
         </h1>
         <p className="text-lg text-tf-muted">
@@ -71,13 +71,15 @@ export default function HowItWorksPage() {
             up, remaining USDC should return to your brand wallet. Refund flows are tracked in our
             payment ledger today; full on-chain refund instructions are on the roadmap. Deposits and
             approved payouts are already enforced by the deployed program (
-            <code className="rounded bg-tf-bg px-1.5 py-0.5 font-mono text-xs text-tf-text">
+            <code className="rounded bg-tf-grouped px-1.5 py-0.5 font-mono text-xs text-tf-text">
               {shortProgramId(NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID)}
             </code>
             ).
           </li>
         </ol>
-        <MoneyFlowDiagram />
+        <div id="money-map" className="scroll-mt-20">
+          <MoneyFlowDiagram />
+        </div>
       </section>
 
       <section className="space-y-4" aria-labelledby="testers-heading">
@@ -97,7 +99,7 @@ export default function HowItWorksPage() {
         </ul>
         <p className="text-sm text-tf-muted">
           Tester view:{" "}
-          <Link href="/tester" className="text-tf-accent hover:text-tf-accent-dim">
+          <Link href="/tester" className="text-tf-link hover:text-tf-accent-dim">
             open tester hub
           </Link>{" "}
           (wallet required).
@@ -112,7 +114,7 @@ export default function HowItWorksPage() {
           <li>
             Each study gets its own USDC vault (SPL token account) with authority set to that
             study&apos;s PDA. See seeds{" "}
-            <code className="rounded bg-tf-bg px-1.5 py-0.5 font-mono text-xs">study + brand + id</code>{" "}
+            <code className="rounded bg-tf-grouped px-1.5 py-0.5 font-mono text-xs">study + brand + id</code>{" "}
             in the money map.
           </li>
           <li>
@@ -172,7 +174,7 @@ export default function HowItWorksPage() {
           </code>
         </p>
         <p className="text-sm">
-          <Link href="/" className="text-tf-accent hover:text-tf-accent-dim">
+          <Link href="/" className="text-tf-link hover:text-tf-accent-dim">
             Back to sign-in
           </Link>
         </p>

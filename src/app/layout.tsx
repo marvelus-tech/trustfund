@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: "%s | Trust Fund",
   },
   description:
-    "Crypto brands fund unmoderated user tests in isolated USDC vaults on Solana. Testers record sessions and get paid on approval.",
+    "Crypto brands fund remote usability tests in per-study USDC vaults on Solana. Testers record sessions and receive USDC when brands approve.",
 };
 
 export default function RootLayout({
@@ -32,7 +32,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col antialiased`}
       >
