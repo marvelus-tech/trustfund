@@ -40,7 +40,7 @@ export default async function TesterSubmissionsPage() {
 
   return (
     <div className="space-y-6">
-      <Link href="/tester" className="text-sm text-tf-muted hover:text-tf-accent">
+      <Link href="/tester/feed" className="text-sm text-tf-muted hover:text-tf-accent">
         ← Tester feed
       </Link>
       <h1 className="text-2xl font-semibold">My submissions</h1>

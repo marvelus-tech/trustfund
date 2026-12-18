@@ -11,12 +11,11 @@ import type { z } from "zod";
 type PageProps = { params: Promise<{ id: string }> };
 
 export default async function TesterStudyDetailPage({ params }: PageProps) {
+  const { id } = await params;
   const session = await getSession();
   if (!session || !roleCanAccessTester(session.role)) {
-    redirect("/?next=/tester");
+    redirect(`/?next=/tester/studies/${id}`);
   }
-
-  const { id } = await params;
   const study = await prisma.study.findUnique({ where: { id } });
   if (!study || study.status !== "ACTIVE") {
     notFound();
@@ -41,7 +40,7 @@ export default async function TesterStudyDetailPage({ params }: PageProps) {
 
   return (
     <div className="space-y-6">
-      <Link href="/tester" className="text-sm text-tf-muted hover:text-tf-accent">
+      <Link href="/tester/feed" className="text-sm text-tf-muted hover:text-tf-accent">
         ← Feed
       </Link>
       <div className="tf-card space-y-3">

@@ -113,7 +113,7 @@ export default function HomePage() {
               </ul>
               <div className="mt-auto pt-2">
                 <Link href="/brand" className="tf-btn-secondary focus-tf inline-flex">
-                  Brand dashboard
+                  For brands
                 </Link>
               </div>
             </article>
@@ -145,7 +145,7 @@ export default function HomePage() {
               </ul>
               <div className="mt-auto pt-2">
                 <Link href="/tester" className="tf-btn-secondary focus-tf inline-flex">
-                  Tester feed
+                  For testers
                 </Link>
               </div>
             </article>

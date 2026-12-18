@@ -16,12 +16,11 @@ export default async function RecordingSessionPage({
   params,
   searchParams,
 }: PageProps) {
+  const { id } = await params;
   const session = await getSession();
   if (!session || !roleCanAccessTester(session.role)) {
-    redirect("/?next=/tester");
+    redirect(`/?next=/tester/studies/${id}/session`);
   }
-
-  const { id } = await params;
   const { submission: submissionId } = await searchParams;
   if (!submissionId) {
     redirect(`/tester/studies/${id}`);
