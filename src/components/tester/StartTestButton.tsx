@@ -42,7 +42,7 @@ export function StartTestButton({ studyId, existingSubmissionId }: Props) {
       if (!submissionId) {
         throw new Error("Missing submission id");
       }
-      router.push(`/tester/studies/${studyId}/session?submission=${submissionId}`);
+      router.push(`/tester/feed/${studyId}/record?submission=${submissionId}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Start failed");
     } finally {
@@ -58,7 +58,7 @@ export function StartTestButton({ studyId, existingSubmissionId }: Props) {
         disabled={busy}
         onClick={() => void start()}
       >
-        {busy ? "Reserving slot…" : "Start test"}
+        {busy ? "Reserving slot…" : "Accept and start recording"}
       </button>
       {error ? <p className="text-sm text-tf-danger">{error}</p> : null}
     </div>

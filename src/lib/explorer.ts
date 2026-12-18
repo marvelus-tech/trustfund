@@ -1,10 +1,14 @@
 import { getPublicEnv } from "@/lib/env";
 
-export function explorerTxUrl(signature: string): string {
+function clusterQuery(): string {
   const cluster = getPublicEnv().NEXT_PUBLIC_SOLANA_CLUSTER;
-  const base = "https://explorer.solana.com/tx/";
-  if (cluster === "mainnet-beta") {
-    return `${base}${signature}`;
-  }
-  return `${base}${signature}?cluster=${cluster}`;
+  return cluster === "mainnet-beta" ? "" : `?cluster=${cluster}`;
+}
+
+export function explorerTxUrl(signature: string): string {
+  return `https://explorer.solana.com/tx/${signature}${clusterQuery()}`;
+}
+
+export function explorerAccountUrl(address: string): string {
+  return `https://explorer.solana.com/account/${address}${clusterQuery()}`;
 }

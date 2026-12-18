@@ -24,9 +24,15 @@ const STATUS_LABEL: Record<string, string> = {
 export function StudyList({ studies }: { studies: StudyListItem[] }) {
   if (studies.length === 0) {
     return (
-      <p className="text-tf-muted">
-        No studies yet. Create one to fund USDC into a vault.
-      </p>
+      <div className="rounded-2xl border border-dashed border-tf-border bg-tf-subtle px-6 py-12 text-center">
+        <p className="text-sm font-medium text-tf-text">No studies yet</p>
+        <p className="mt-2 text-sm text-tf-muted">
+          Create a study, then fund its USDC vault on devnet before it goes live on the tester feed.
+        </p>
+        <Link href="/brand/studies/new" className="tf-btn-primary mt-4 inline-flex text-sm">
+          Create study
+        </Link>
+      </div>
     );
   }
 

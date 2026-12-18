@@ -18,6 +18,7 @@ See `prisma/schema.prisma` for fields and enums.
 
 | Field | Notes |
 |-------|--------|
+| `category` | `UX` \| `WALLET` \| `DEFI` \| `NFT` \| `TRADING` \| `OTHER` (tester feed filter) |
 | `tasks` | JSON array of `{ id, title, instructions }` |
 | `prototype_url` | URL testers open during sessions |
 | `chain_study_id` | 16-byte id (hex) for on-chain PDA seeds |

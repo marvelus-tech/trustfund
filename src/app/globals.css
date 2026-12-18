@@ -94,6 +94,19 @@ body {
   .wallet-adapter-button-trigger {
     @apply !h-9 !rounded-lg !bg-tf-accent !px-3 !text-sm !font-medium !text-white hover:!bg-tf-accent-dim;
   }
+
+  .tf-chip {
+    @apply inline-flex shrink-0 items-center rounded-full border border-tf-border bg-tf-subtle px-2.5 py-0.5 text-xs font-medium text-tf-muted transition-colors;
+  }
+
+  .tf-chip-active {
+    @apply border-tf-accent text-tf-accent;
+    background-color: color-mix(in srgb, var(--tf-accent) 12%, var(--tf-subtle));
+  }
+
+  .tf-study-grid {
+    @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3;
+  }
 }
 
 @keyframes landing-vault-pulse {
