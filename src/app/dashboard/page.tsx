@@ -22,10 +22,10 @@ export default async function DashboardPage() {
       </div>
       <RolePicker currentRole={user.role} />
       <div className="flex gap-3 text-sm">
-        <a href="/tester" className="text-tf-accent hover:underline">
+        <a href="/tester/feed" className="text-tf-accent hover:underline">
           Tester area (stub)
         </a>
-        <a href="/brand" className="text-tf-accent hover:underline">
+        <a href="/brand/dashboard" className="text-tf-accent hover:underline">
           Brand area (stub)
         </a>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { WalletSignIn } from "@/components/auth/WalletSignIn";
+import { WalletConnectPanel } from "@/components/wallet/WalletConnectPanel";
 
 export function LandingCtaPanel() {
   return (
@@ -25,6 +26,7 @@ export function LandingCtaPanel() {
           Vault balances are explorer-verifiable
         </li>
       </ul>
+      <WalletConnectPanel variant="full" />
       <WalletSignIn />
     </div>
   );

@@ -19,7 +19,7 @@ type PageProps = { params: Promise<{ id: string }> };
 export default async function StudyDetailPage({ params }: PageProps) {
   const auth = await requireBrandUser();
   if (auth.error) {
-    redirect("/?next=/brand");
+    redirect("/?next=/brand/dashboard");
   }
 
   const { id } = await params;
@@ -60,7 +60,7 @@ export default async function StudyDetailPage({ params }: PageProps) {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <Link href="/brand" className="text-sm text-tf-muted hover:text-tf-accent">
+      <Link href="/brand/dashboard" className="text-sm text-tf-muted hover:text-tf-accent">
         ← Dashboard
       </Link>
 

@@ -6,12 +6,17 @@ import { SESSION_COOKIE, type SessionPayload } from "@/lib/session";
 
 const BRAND_PREFIX = "/brand";
 const TESTER_PREFIX = "/tester";
-const PROTECTED_PREFIXES = ["/dashboard", BRAND_PREFIX, TESTER_PREFIX];
+
+/** Public marketing routes under /brand and /tester (no session required). */
+function isPublicPersonaLanding(pathname: string): boolean {
+  return pathname === BRAND_PREFIX || pathname === TESTER_PREFIX;
+}
 
 function isProtected(pathname: string): boolean {
-  return PROTECTED_PREFIXES.some(
-    (p) => pathname === p || pathname.startsWith(`${p}/`),
-  );
+  if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) return true;
+  if (pathname.startsWith(BRAND_PREFIX) && !isPublicPersonaLanding(pathname)) return true;
+  if (pathname.startsWith(TESTER_PREFIX) && !isPublicPersonaLanding(pathname)) return true;
+  return false;
 }
 
 async function readSession(request: NextRequest): Promise<SessionPayload | null> {
@@ -53,11 +58,11 @@ export async function middleware(request: NextRequest) {
   }
 
   if (pathname.startsWith(BRAND_PREFIX) && session.role === "TESTER") {
-    return NextResponse.redirect(new URL("/tester", request.url));
+    return NextResponse.redirect(new URL("/tester/feed", request.url));
   }
 
   if (pathname.startsWith(TESTER_PREFIX) && session.role === "BRAND") {
-    return NextResponse.redirect(new URL("/brand", request.url));
+    return NextResponse.redirect(new URL("/brand/dashboard", request.url));
   }
 
   return NextResponse.next();

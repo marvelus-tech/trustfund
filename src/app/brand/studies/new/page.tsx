@@ -12,7 +12,7 @@ export default async function NewStudyPage() {
 
   return (
     <div className="space-y-4">
-      <Link href="/brand" className="text-sm text-tf-muted hover:text-tf-accent">
+      <Link href="/brand/dashboard" className="text-sm text-tf-muted hover:text-tf-accent">
         ← Back to dashboard
       </Link>
       <StudyCreateForm />

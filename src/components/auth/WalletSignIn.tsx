@@ -12,7 +12,7 @@ export function WalletSignIn({ onSignedIn }: { onSignedIn?: () => void }) {
 
   const signIn = useCallback(async () => {
     if (!publicKey || !signMessage) {
-      setError("Connect a wallet that supports message signing.");
+      setError("Connect a wallet first. Phantom and Solflare both support message sign-in.");
       return;
     }
     setPending(true);
@@ -20,7 +20,7 @@ export function WalletSignIn({ onSignedIn }: { onSignedIn?: () => void }) {
     try {
       const wallet = publicKey.toBase58();
       const nonceRes = await fetch(`/api/auth/nonce?wallet=${wallet}`);
-      if (!nonceRes.ok) throw new Error("Could not start sign-in.");
+      if (!nonceRes.ok) throw new Error("We could not start sign-in. Refresh and try again.");
       const { message } = (await nonceRes.json()) as { message: string };
       const encoded = new TextEncoder().encode(message);
       const sig = await signMessage(encoded);
@@ -35,12 +35,17 @@ export function WalletSignIn({ onSignedIn }: { onSignedIn?: () => void }) {
       });
       if (!verifyRes.ok) {
         const body = (await verifyRes.json().catch(() => ({}))) as { error?: string };
-        throw new Error(body.error ?? "Sign-in failed.");
+        throw new Error(body.error ?? "Sign-in failed. Check that you approved the message in your wallet.");
       }
       onSignedIn?.();
       window.location.href = "/dashboard";
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Sign-in failed.");
+      const message = e instanceof Error ? e.message : "Sign-in failed.";
+      if (message.toLowerCase().includes("user rejected")) {
+        setError("You declined the signature request. Try again when you are ready.");
+      } else {
+        setError(message);
+      }
     } finally {
       setPending(false);
     }
