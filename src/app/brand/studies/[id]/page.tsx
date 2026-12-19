@@ -16,7 +16,19 @@ import {
   getTrustfundProgramId,
 } from "@/lib/trustfund/pdas";
 
+import { descriptions, pageMeta } from "@/lib/seo";
+
 type PageProps = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: PageProps) {
+  const { id } = await params;
+  return pageMeta({
+    title: "Study vault",
+    description: descriptions.brandStudy,
+    path: `/brand/studies/${id}`,
+    index: false,
+  });
+}
 
 export default async function StudyDetailPage({ params }: PageProps) {
   const auth = await requireBrandUser();

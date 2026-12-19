@@ -18,14 +18,14 @@ export type ReviewQueueItem = {
 };
 
 function formatDuration(seconds: number | null): string {
-  if (seconds == null || seconds <= 0) return "—";
+  if (seconds == null || seconds <= 0) return "n/a";
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
   return `${m}m ${s}s`;
 }
 
 function formatSubmitted(iso: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "n/a";
   return new Date(iso).toLocaleString(undefined, {
     month: "short",
     day: "numeric",

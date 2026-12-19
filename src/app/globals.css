@@ -75,20 +75,8 @@ body {
     @apply outline-none focus-visible:ring-2 focus-visible:ring-tf-accent focus-visible:ring-offset-2 focus-visible:ring-offset-tf-bg;
   }
 
-  .landing-vault-cell {
-    animation: landing-vault-pulse 4s ease-in-out infinite;
-  }
-
   .landing-vault-cell-delay {
     animation-delay: 1.2s;
-  }
-
-  .landing-reveal {
-    animation: landing-fade-up 0.7s ease-out both;
-  }
-
-  .landing-reveal-delay {
-    animation-delay: 0.12s;
   }
 
   .wallet-adapter-button-trigger {
@@ -109,20 +97,55 @@ body {
   }
 }
 
+/* Motion lives behind no-preference so reduced-motion users never start hidden. */
+@media (prefers-reduced-motion: no-preference) {
+  .landing-vault-cell {
+    animation: landing-vault-pulse 5.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+
+  .landing-reveal {
+    animation: landing-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .landing-reveal-delay {
+    animation-delay: 0.1s;
+  }
+
+  .tf-reveal-wait {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  .tf-reveal-in {
+    animation: tf-section-fade 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
 @keyframes landing-vault-pulse {
   0%,
   100% {
     opacity: 1;
   }
   50% {
-    opacity: 0.65;
+    opacity: 0.72;
   }
 }
 
 @keyframes landing-fade-up {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tf-section-fade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
   to {
     opacity: 1;

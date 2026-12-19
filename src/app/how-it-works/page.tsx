@@ -5,11 +5,13 @@ import { ArchitectureDiagram } from "@/components/marketing/ArchitectureDiagram"
 import { MoneyFlowDiagram } from "@/components/marketing/MoneyFlowDiagram";
 import { VaultIsolationDiagram } from "@/components/marketing/VaultIsolationDiagram";
 
-export const metadata: Metadata = {
+import { descriptions, pageMeta } from "@/lib/seo";
+
+export const metadata: Metadata = pageMeta({
   title: "How it works",
-  description:
-    "How Trust Fund holds study USDC in per-study Solana vaults, pays testers on approval, and keeps platform fees off deposits.",
-};
+  description: descriptions.howItWorks,
+  path: "/how-it-works",
+});
 
 function shortProgramId(programId: string): string {
   return `${programId.slice(0, 4)}…${programId.slice(-4)}`;
@@ -158,14 +160,20 @@ export default function HowItWorksPage() {
         <ArchitectureDiagram />
       </section>
 
-      <section className="tf-card space-y-3" aria-labelledby="network-heading">
+      <section
+        id="network"
+        className="tf-card scroll-mt-24 space-y-3"
+        aria-labelledby="network-heading"
+      >
         <h2 id="network-heading" className="text-lg font-semibold text-tf-text">
           Network: {clusterLabel}
         </h2>
         <p className="text-sm text-tf-muted">
           This deployment targets <strong className="font-medium text-tf-text">{clusterLabel}</strong>
-          . Devnet USDC is for testing only. It is not real dollar balances. Before production use on
-          mainnet, confirm mint addresses, program ID, and wallet cluster settings with your team.
+          .{" "}
+          {NEXT_PUBLIC_SOLANA_CLUSTER === "mainnet-beta"
+            ? "Mainnet USDC moves for real. Confirm mint addresses, program ID, and wallet cluster before you fund a vault."
+            : "Test USDC on this cluster is not real dollar balances. Before mainnet, confirm mint addresses, program ID, and wallet cluster with your team."}
         </p>
         <p className="text-sm text-tf-muted">
           Program ID (verify on explorer):{" "}
@@ -175,7 +183,11 @@ export default function HowItWorksPage() {
         </p>
         <p className="text-sm">
           <Link href="/" className="text-tf-link hover:text-tf-accent-dim">
-            Back to sign-in
+            Back to home
+          </Link>
+          <span className="mx-2 text-tf-border-strong">·</span>
+          <Link href="/press" className="text-tf-link hover:text-tf-accent-dim">
+            Press kit
           </Link>
         </p>
       </section>

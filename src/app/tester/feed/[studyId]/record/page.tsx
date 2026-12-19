@@ -6,11 +6,22 @@ import { getSession, roleCanAccessTester } from "@/lib/auth-server";
 import { prisma } from "@/lib/db";
 import type { studyTaskSchema } from "@/lib/study-schema";
 import type { z } from "zod";
+import { descriptions, pageMeta } from "@/lib/seo";
 
 type PageProps = {
   params: Promise<{ studyId: string }>;
   searchParams: Promise<{ submission?: string }>;
 };
+
+export async function generateMetadata({ params }: PageProps) {
+  const { studyId } = await params;
+  return pageMeta({
+    title: "Record session",
+    description: descriptions.record,
+    path: `/tester/feed/${studyId}/record`,
+    index: false,
+  });
+}
 
 export default async function TesterFeedRecordPage({
   params,

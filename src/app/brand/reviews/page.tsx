@@ -6,16 +6,17 @@ import {
   BrandReviewQueue,
   type ReviewQueueItem,
 } from "@/components/brand/BrandReviewQueue";
-import { DevnetDemoBanner } from "@/components/trust/DevnetDemoBanner";
 import { requireBrandUser } from "@/lib/brand-auth";
 import { prisma } from "@/lib/db";
 import { isDatabaseConfigured } from "@/lib/db-errors";
+import { descriptions, pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Review queue | Trust Fund",
-  description:
-    "Approve or reject tester recordings and preview USDC payouts before signing on devnet.",
-};
+export const metadata = pageMeta({
+  title: "Review queue",
+  description: descriptions.reviews,
+  path: "/brand/reviews",
+  index: false,
+});
 
 export default async function BrandReviewsPage() {
   const auth = await requireBrandUser();
@@ -81,7 +82,6 @@ export default async function BrandReviewsPage() {
             {items.length} submission{items.length === 1 ? "" : "s"} awaiting your decision.
           </p>
         </div>
-        <DevnetDemoBanner className="max-w-sm" />
       </div>
       <BrandReviewQueue items={items} />
     </div>

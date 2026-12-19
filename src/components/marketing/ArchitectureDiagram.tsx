@@ -1,4 +1,4 @@
-/** High-level: browser app, API/DB, Solana program — recordings off-chain. */
+/** High-level: browser app, API/DB, Solana program. Recordings off-chain. */
 export function ArchitectureDiagram() {
   const canvas = "var(--tf-subtle)";
   const panel = "var(--tf-surface)";

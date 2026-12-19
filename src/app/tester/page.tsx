@@ -5,11 +5,13 @@ import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { PersonaConnectCta } from "@/components/marketing/PersonaConnectCta";
 import { TrustChecklist } from "@/components/marketing/TrustChecklist";
 
-export const metadata: Metadata = {
+import { descriptions, pageMeta } from "@/lib/seo";
+
+export const metadata: Metadata = pageMeta({
   title: "For testers",
-  description:
-    "Earn USDC for Solana usability studies. Record desktop Chrome sessions with screen and mic, keep self-custody, and get paid when brands approve.",
-};
+  description: descriptions.tester,
+  path: "/tester",
+});
 
 const testerFaq = [
   {

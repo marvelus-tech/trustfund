@@ -10,6 +10,7 @@ import type { studyTaskSchema } from "@/lib/study-schema";
 import { fetchVaultUsdcBalance } from "@/lib/vault-balance";
 import { explorerAccountUrl } from "@/lib/explorer";
 import type { z } from "zod";
+import { descriptions, pageMeta } from "@/lib/seo";
 
 type PageProps = { params: Promise<{ studyId: string }> };
 
@@ -26,9 +27,12 @@ export async function generateMetadata({ params }: PageProps) {
     where: { id: studyId },
     select: { title: true },
   });
-  return {
+  return pageMeta({
     title: study?.title ?? "Study",
-  };
+    description: descriptions.studyDetail,
+    path: `/tester/feed/${studyId}`,
+    index: false,
+  });
 }
 
 export default async function TesterFeedStudyPage({ params }: PageProps) {

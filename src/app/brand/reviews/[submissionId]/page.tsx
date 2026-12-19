@@ -3,22 +3,24 @@ import { notFound, redirect } from "next/navigation";
 
 import { SubmissionReviewPanel } from "@/components/brand/SubmissionReviewPanel";
 import { SubmissionStatusChip } from "@/components/brand/SubmissionStatusChip";
-import { DevnetDemoBanner } from "@/components/trust/DevnetDemoBanner";
 import { SubmissionStatusTimeline } from "@/components/trust/SubmissionStatusTimeline";
 import { requireBrandUser } from "@/lib/brand-auth";
 import { serializeBrandSubmissionDetail } from "@/lib/brand-submissions";
 import { prisma } from "@/lib/db";
 import { isDatabaseConfigured } from "@/lib/db-errors";
+import { descriptions, pageMeta } from "@/lib/seo";
 import { testerLabel, shortWallet } from "@/lib/wallet-display";
 
 type PageProps = { params: Promise<{ submissionId: string }> };
 
 export async function generateMetadata({ params }: PageProps) {
   const { submissionId } = await params;
-  return {
-    title: `Review submission ${submissionId.slice(0, 8)} | Trust Fund`,
-    description: "Watch the recording, verify requirements, and approve or reject USDC payout.",
-  };
+  return pageMeta({
+    title: `Review ${submissionId.slice(0, 8)}`,
+    description: descriptions.reviewDetail,
+    path: `/brand/reviews/${submissionId}`,
+    index: false,
+  });
 }
 
 export default async function BrandReviewDetailPage({ params }: PageProps) {
@@ -77,7 +79,6 @@ export default async function BrandReviewDetailPage({ params }: PageProps) {
           </div>
           <SubmissionStatusChip status={submission.status} />
         </div>
-        <DevnetDemoBanner />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">

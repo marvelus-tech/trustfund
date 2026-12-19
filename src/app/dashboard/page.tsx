@@ -5,6 +5,14 @@ import { getSession } from "@/lib/auth-server";
 import { prisma } from "@/lib/db";
 import { RolePicker } from "@/components/dashboard/RolePicker";
 import { LogoutButton } from "@/components/auth/LogoutButton";
+import { descriptions, pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta({
+  title: "Dashboard",
+  description: descriptions.dashboard,
+  path: "/dashboard",
+  index: false,
+});
 
 export default async function DashboardPage() {
   const session = await getSession();

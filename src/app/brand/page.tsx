@@ -6,11 +6,13 @@ import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { PersonaConnectCta } from "@/components/marketing/PersonaConnectCta";
 import { VaultIsolationDiagram } from "@/components/marketing/VaultIsolationDiagram";
 
-export const metadata: Metadata = {
+import { descriptions, pageMeta } from "@/lib/seo";
+
+export const metadata: Metadata = pageMeta({
   title: "For brands",
-  description:
-    "Fund isolated USDC vaults for Solana usability studies. Review recordings, approve testers, and pay a transparent platform fee only on payout.",
-};
+  description: descriptions.brand,
+  path: "/brand",
+});
 
 const brandFaq = [
   {
