@@ -8,7 +8,7 @@ export function SiteHeader() {
       <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-3 px-4 py-2">
         <Link
           href="/"
-          className="shrink-0 text-lg font-medium tracking-tight text-tf-text focus-tf rounded"
+          className="shrink-0 rounded text-lg font-medium tracking-tight text-tf-text focus-tf"
         >
           Trust Fund
         </Link>

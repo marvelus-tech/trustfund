@@ -83,13 +83,30 @@ export default function PressPage() {
         </ul>
       </section>
 
+      <section className="space-y-4" aria-labelledby="photography-heading">
+        <h2 id="photography-heading" className="text-2xl font-medium tracking-tight text-tf-text">
+          Home hero photography
+        </h2>
+        <p className="text-pretty text-tf-muted">
+          The marketing home hero uses a wide editorial photograph of a diverse small team
+          collaborating with laptops, phones, and tablets in a warm modern workspace. File:{" "}
+          <span className="font-mono text-sm">public/marketing/hero-editorial.jpg</span>.
+        </p>
+        <p className="text-pretty text-sm text-tf-muted">
+          <strong className="font-medium text-tf-text">Provenance:</strong> generated for Trust Fund
+          (Cursor image generation, Dec 2026) from an art brief: hyper-realistic, healthy startup,
+          no third-party logos on devices. Do not crop into testimonial faces or imply endorsements.
+          Replace only with a new asset listed here.
+        </p>
+      </section>
+
       <section className="space-y-4" aria-labelledby="social-heading">
         <h2 id="social-heading" className="text-2xl font-medium tracking-tight text-tf-text">
           Social cards
         </h2>
         <p className="text-pretty text-tf-muted">
           Open Graph and Twitter images are generated from the live site: white canvas, USDC-blue
-          baseline, no dark mock and no stock photography.
+          baseline, no partner logos. The home hero photo is separate from OG art.
         </p>
         <p className="text-sm">
           <a
