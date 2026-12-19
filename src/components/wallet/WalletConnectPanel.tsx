@@ -110,7 +110,6 @@ export function WalletConnectPanel({ variant = "full", className = "" }: WalletC
             Disconnect
           </button>
         </div>
-        <WalletMultiButton className="wallet-adapter-button-trigger !h-10 !w-full" />
       </div>
     );
   }
