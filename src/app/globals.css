@@ -153,34 +153,27 @@ body {
   }
 }
 
-/* Phase 6 · Maple-forward light hero (home only) */
-.maple-hero {
-  color: var(--tf-text);
-  background-color: #ffffff;
-}
-
-.maple-hero__backdrop {
+/* Phase 6 · Ondo-forward editorial hero */
+.editorial-hero__scrim {
   background:
-    radial-gradient(ellipse 75% 50% at 12% 18%, rgba(255, 176, 102, 0.2), transparent 58%),
-    radial-gradient(ellipse 65% 45% at 92% 12%, rgba(39, 117, 202, 0.16), transparent 55%),
-    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(39, 117, 202, 0.08), transparent 50%),
-    linear-gradient(180deg, #ffffff 0%, #f7f8fa 55%, #ffffff 100%);
+    linear-gradient(180deg, rgba(8, 12, 20, 0.35) 0%, rgba(8, 12, 20, 0.05) 38%, transparent 55%),
+    linear-gradient(0deg, rgba(7, 11, 18, 0.88) 0%, rgba(7, 11, 18, 0.45) 42%, transparent 72%);
 }
 
-.maple-hero__grain {
-  opacity: 0.22;
+.editorial-hero__grain {
+  opacity: 0.18;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
   background-size: 160px 160px;
   mix-blend-mode: soft-light;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .maple-hero__grain {
-    animation: maple-grain-shift 8s steps(6) infinite;
+  .editorial-hero__grain {
+    animation: editorial-grain-shift 8s steps(6) infinite;
   }
 }
 
-@keyframes maple-grain-shift {
+@keyframes editorial-grain-shift {
   0% {
     transform: translate(0, 0);
   }
@@ -189,13 +182,30 @@ body {
   }
 }
 
-.maple-hero__label {
-  @apply tf-section-label;
+.editorial-hero__label {
+  @apply text-xs font-medium uppercase tracking-[0.14em];
+  color: rgba(255, 255, 255, 0.65);
 }
 
-.maple-hero__headline {
+.editorial-hero__headline {
   font-family: var(--font-display-serif), ui-serif, Georgia, serif;
   font-weight: 500;
-  color: var(--tf-text);
+  color: #ffffff;
   letter-spacing: -0.02em;
+}
+
+.editorial-hero__btn-secondary {
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.editorial-hero__btn-secondary:hover {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.editorial-hero__headline + p,
+section[aria-labelledby="home-hero-heading"] .focus-tf:focus-visible {
+  --tw-ring-offset-color: #0f1419;
 }

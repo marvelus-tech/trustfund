@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { HonestSocialProof } from "@/components/marketing/HonestSocialProof";
 import { IllustrativeQuote } from "@/components/marketing/IllustrativeQuote";
-import { MapleHero } from "@/components/marketing/MapleHero";
+import { EditorialHomeHero } from "@/components/marketing/EditorialHomeHero";
 import { VaultIsolationDiagram } from "@/components/marketing/VaultIsolationDiagram";
 import { SectionReveal } from "@/components/motion/SectionReveal";
 import { descriptions, pageMeta } from "@/lib/seo";
@@ -52,7 +52,7 @@ function FullBleedSection({
 export default function HomePage() {
   return (
     <div className="landing-page -mt-10 space-y-20 pb-4 sm:-mt-12 sm:space-y-24">
-      <MapleHero />
+      <EditorialHomeHero />
 
       <FullBleedSection className="bg-tf-subtle py-16 sm:py-20">
         <SectionReveal>
