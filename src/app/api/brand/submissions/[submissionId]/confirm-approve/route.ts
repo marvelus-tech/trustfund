@@ -10,6 +10,7 @@ import { z } from "zod";
 
 import { requireBrandUser } from "@/lib/brand-auth";
 import { prisma } from "@/lib/db";
+import { databaseUnavailableResponse, prismaErrorResponse } from "@/lib/db-errors";
 import { getServerEnv } from "@/lib/env";
 import { refreshStudyReviewStatus } from "@/lib/study-review-status";
 import { baseUnitsToUsdc } from "@/lib/usdc";
@@ -23,19 +24,30 @@ const bodySchema = z.object({
 type RouteContext = { params: Promise<{ submissionId: string }> };
 
 export async function POST(request: Request, context: RouteContext) {
+  const unavailable = databaseUnavailableResponse();
+  if (unavailable) return unavailable;
+
   const auth = await requireBrandUser();
   if (auth.error) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const { submissionId } = await context.params;
-  const submission = await prisma.submission.findUnique({
+
+  let submission;
+  try {
+    submission = await prisma.submission.findUnique({
     where: { id: submissionId },
     include: {
       study: true,
       tester: { select: { id: true, walletAddress: true } },
-    },
-  });
+      },
+    });
+  } catch (e) {
+    const dbErr = prismaErrorResponse(e);
+    if (dbErr) return dbErr;
+    throw e;
+  }
   if (!submission || submission.study.brandId !== auth.user!.id) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }

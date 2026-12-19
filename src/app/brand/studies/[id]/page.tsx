@@ -1,9 +1,11 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { PublicKey } from "@solana/web3.js";
 
+import Link from "next/link";
+
 import { FundStudyPanel } from "@/components/brand/FundStudyPanel";
-import { SubmissionReviewCard } from "@/components/brand/SubmissionReviewCard";
+import { SubmissionStatusChip } from "@/components/brand/SubmissionStatusChip";
+import { ExplorerLink } from "@/components/trust/ExplorerLink";
 import { requireBrandUser } from "@/lib/brand-auth";
 import { hexToChainStudyId } from "@/lib/chain-study-id";
 import { prisma } from "@/lib/db";
@@ -29,7 +31,7 @@ export default async function StudyDetailPage({ params }: PageProps) {
       submissions: {
         where: { status: "SUBMITTED" },
         orderBy: { submittedAt: "desc" },
-        include: { tester: { select: { walletAddress: true } } },
+        include: { tester: { select: { walletAddress: true, displayName: true } } },
       },
     },
   });
@@ -86,7 +88,12 @@ export default async function StudyDetailPage({ params }: PageProps) {
           {study.payoutUsdcPerTester.toString()} USDC each
         </p>
         {study.vaultAta ? (
-          <p className="break-all text-xs text-tf-muted">Vault: {study.vaultAta}</p>
+          <ExplorerLink
+            kind="account"
+            address={study.vaultAta}
+            label="View study vault on explorer"
+            className="text-xs"
+          />
         ) : null}
         {study.depositTxSignature ? (
           <p className="break-all text-xs text-tf-muted">
@@ -107,24 +114,48 @@ export default async function StudyDetailPage({ params }: PageProps) {
       />
 
       <div className="tf-card space-y-3">
-        <h2 className="font-semibold">Review queue</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold">Pending reviews</h2>
+          <Link href="/brand/reviews" className="text-sm text-tf-accent hover:underline">
+            Open review queue
+          </Link>
+        </div>
         <p className="text-xs text-tf-muted">
-          Watch each recording, add notes, then approve on-chain USDC payout from this
-          study vault or reject to release the hold with no transfer.
+          Full review, payout preview, and on-chain approve happen on the dedicated review pages.
         </p>
         {study.submissions.length === 0 ? (
           <p className="text-sm text-tf-muted">No submissions waiting for review.</p>
         ) : (
-          <ul className="space-y-4">
-            {study.submissions.map((sub, index) => (
-              <li key={sub.id}>
-                <SubmissionReviewCard
-                  submissionId={sub.id}
-                  label={`${index + 1}. Tester ${sub.tester.walletAddress.slice(0, 4)}…${sub.tester.walletAddress.slice(-4)} · ${sub.status}`}
-                  payoutUsdc={study.payoutUsdcPerTester.toString()}
-                />
-              </li>
-            ))}
+          <ul className="divide-y divide-tf-border rounded-lg border border-tf-border">
+            {study.submissions.map((sub) => {
+              const name =
+                sub.tester.displayName?.trim() ||
+                `${sub.tester.walletAddress.slice(0, 4)}…${sub.tester.walletAddress.slice(-4)}`;
+              return (
+                <li
+                  key={sub.id}
+                  className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm"
+                >
+                  <div>
+                    <p className="font-medium">{name}</p>
+                    <p className="text-xs text-tf-muted">
+                      {sub.submittedAt
+                        ? `Submitted ${sub.submittedAt.toLocaleString()}`
+                        : "Submitted"}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <SubmissionStatusChip status={sub.status} />
+                    <Link
+                      href={`/brand/reviews/${sub.id}`}
+                      className="tf-btn-secondary py-1.5 text-xs"
+                    >
+                      Review
+                    </Link>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

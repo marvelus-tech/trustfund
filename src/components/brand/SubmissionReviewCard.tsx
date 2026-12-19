@@ -190,7 +190,7 @@ export function SubmissionReviewCard({
   }
 
   return (
-    <div className="rounded-lg border border-tf-border bg-black/20 p-4 space-y-3">
+    <div className="tf-card-inset space-y-3 p-4">
       <div>
         <p className="text-sm font-medium">{label}</p>
         {feeHint ? <p className="text-xs text-tf-muted">{feeHint}</p> : null}

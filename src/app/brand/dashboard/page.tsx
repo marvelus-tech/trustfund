@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { SubmissionStatus } from "@prisma/client";
+import { redirect } from "next/navigation";
 
 import { StudyList } from "@/components/brand/StudyList";
 import { requireBrandUser } from "@/lib/brand-auth";
 import { prisma } from "@/lib/db";
-import { redirect } from "next/navigation";
+import { isDatabaseConfigured } from "@/lib/db-errors";
 
 export default async function BrandDashboardPage() {
   const auth = await requireBrandUser();
@@ -11,10 +13,29 @@ export default async function BrandDashboardPage() {
     redirect("/?next=/brand/dashboard");
   }
 
-  const studies = await prisma.study.findMany({
-    where: { brandId: auth.user!.id },
-    orderBy: { createdAt: "desc" },
-  });
+  if (!isDatabaseConfigured()) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-6">
+        <h1 className="text-2xl font-semibold">Brand dashboard</h1>
+        <p className="text-sm text-tf-danger" role="alert">
+          Database is not configured. Set DATABASE_URL to manage studies and reviews.
+        </p>
+      </div>
+    );
+  }
+
+  const [studies, pendingCount] = await Promise.all([
+    prisma.study.findMany({
+      where: { brandId: auth.user!.id },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.submission.count({
+      where: {
+        status: SubmissionStatus.SUBMITTED,
+        study: { brandId: auth.user!.id },
+      },
+    }),
+  ]);
 
   const items = studies.map((s) => ({
     id: s.id,
@@ -32,12 +53,22 @@ export default async function BrandDashboardPage() {
         <div>
           <h1 className="text-2xl font-semibold">Brand dashboard</h1>
           <p className="text-sm text-tf-muted">
-            Create studies, fund USDC vaults, and track tester slots.
+            Create studies, fund USDC vaults, and review tester recordings.
           </p>
         </div>
-        <Link href="/brand/studies/new" className="tf-btn-primary">
-          New study
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/brand/reviews" className="tf-btn-secondary text-sm focus-tf">
+            Review queue
+            {pendingCount > 0 ? (
+              <span className="ml-2 rounded-full bg-tf-accent px-2 py-0.5 text-xs text-white">
+                {pendingCount}
+              </span>
+            ) : null}
+          </Link>
+          <Link href="/brand/studies/new" className="tf-btn-primary text-sm focus-tf">
+            New study
+          </Link>
+        </div>
       </div>
       <StudyList studies={items} />
     </div>
