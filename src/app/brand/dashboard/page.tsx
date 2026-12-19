@@ -6,6 +6,14 @@ import { StudyList } from "@/components/brand/StudyList";
 import { requireBrandUser } from "@/lib/brand-auth";
 import { prisma } from "@/lib/db";
 import { isDatabaseConfigured } from "@/lib/db-errors";
+import { descriptions, pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta({
+  title: "Brand dashboard",
+  description: descriptions.brandDashboard,
+  path: "/brand/dashboard",
+  index: false,
+});
 
 export default async function BrandDashboardPage() {
   const auth = await requireBrandUser();

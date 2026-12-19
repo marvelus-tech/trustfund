@@ -1,4 +1,4 @@
-/** Isolated per-study vaults — hero signature graphic (CSS/SVG only). */
+/** Isolated per-study vaults. Hero signature graphic (CSS/SVG only). */
 export function VaultHeroVisual() {
   return (
     <div

@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import type { PayoutBreakdown } from "@/lib/payout-breakdown";
 import { ExplorerLink } from "@/components/trust/ExplorerLink";
-import { DevnetDemoBanner } from "@/components/trust/DevnetDemoBanner";
 
 type Props = {
   breakdown: PayoutBreakdown;
@@ -61,7 +60,6 @@ export function PayoutTransparency({
           label="View payout transaction on explorer"
         />
       ) : null}
-      <DevnetDemoBanner />
     </div>
   );
 }

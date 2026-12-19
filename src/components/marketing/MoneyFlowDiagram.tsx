@@ -125,7 +125,7 @@ export function MoneyFlowDiagram() {
 
         <rect x="24" y="16" width="672" height="28" rx="6" fill="url(#mf-accent)" />
         <text x="360" y="34" textAnchor="middle" fill={text} fontSize="11">
-          No commingled hot wallet — study funds stay in that study{"'"}s vault until rules fire
+          No commingled hot wallet. Study funds stay in that study{"'"}s vault until rules fire.
         </text>
       </svg>
       <figcaption className="border-t border-tf-border px-4 py-3 text-sm text-tf-muted">

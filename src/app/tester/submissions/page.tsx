@@ -4,6 +4,14 @@ import { redirect } from "next/navigation";
 import { getSession, roleCanAccessTester } from "@/lib/auth-server";
 import { prisma } from "@/lib/db";
 import { explorerTxUrl } from "@/lib/explorer";
+import { descriptions, pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta({
+  title: "My submissions",
+  description: descriptions.submissions,
+  path: "/tester/submissions",
+  index: false,
+});
 
 function payoutLabel(status: string): string {
   switch (status) {

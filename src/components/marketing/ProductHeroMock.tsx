@@ -2,7 +2,7 @@
 export function ProductHeroMock() {
   return (
     <div
-      className="landing-reveal relative w-full max-w-lg justify-self-end"
+      className="relative w-full max-w-lg justify-self-end"
       aria-hidden
     >
       <div

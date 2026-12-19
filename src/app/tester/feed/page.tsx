@@ -2,15 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Study feed",
-  description:
-    "Browse open USDC usability studies on devnet. Filter by category, review payouts, and start a desktop Chrome recording session.",
-};
-
 import { BrowserGate } from "@/components/tester/BrowserGate";
 import { TesterStudyFeed } from "@/components/tester/TesterStudyFeed";
 import { getSession, roleCanAccessTester } from "@/lib/auth-server";
+import { descriptions, pageMeta } from "@/lib/seo";
+
+export const metadata: Metadata = pageMeta({
+  title: "Study feed",
+  description: descriptions.feed,
+  path: "/tester/feed",
+  index: false,
+});
 
 export default async function TesterFeedPage() {
   const session = await getSession();
