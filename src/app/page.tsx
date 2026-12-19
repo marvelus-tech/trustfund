@@ -3,8 +3,7 @@ import Link from "next/link";
 
 import { HonestSocialProof } from "@/components/marketing/HonestSocialProof";
 import { IllustrativeQuote } from "@/components/marketing/IllustrativeQuote";
-import { LandingCtaPanel } from "@/components/marketing/LandingCtaPanel";
-import { ProductHeroMock } from "@/components/marketing/ProductHeroMock";
+import { MapleDarkHero } from "@/components/marketing/MapleDarkHero";
 import { VaultIsolationDiagram } from "@/components/marketing/VaultIsolationDiagram";
 import { SectionReveal } from "@/components/motion/SectionReveal";
 import { descriptions, pageMeta } from "@/lib/seo";
@@ -52,40 +51,8 @@ function FullBleedSection({
 
 export default function HomePage() {
   return (
-    <div className="landing-page space-y-20 pb-4 sm:space-y-24">
-      <section className="grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-14">
-        <div className="landing-reveal min-w-0 space-y-6">
-          <p className="tf-section-label">
-            Solana-native · USDC · Per-study vaults
-          </p>
-          <h1 className="max-w-xl text-balance text-4xl font-medium leading-[1.1] tracking-tight text-tf-text sm:text-5xl">
-            User research money that stays in its lane.
-          </h1>
-          <p className="max-w-lg text-pretty text-lg text-tf-muted">
-            Trust Fund is a two-sided market for unmoderated remote tests. Brands lock study
-            budgets in isolated vaults. Testers ship screen and mic recordings and earn USDC when
-            you approve.
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link href="/brand/studies/new" className="tf-btn-primary focus-tf">
-              Post a study
-            </Link>
-            <Link href="/tester" className="tf-btn-secondary focus-tf">
-              Explore studies
-            </Link>
-            <Link
-              href="/how-it-works"
-              className="rounded px-1 text-sm text-tf-link hover:text-tf-accent-dim focus-tf"
-            >
-              How it works
-            </Link>
-          </div>
-        </div>
-        <div className="landing-reveal landing-reveal-delay space-y-5">
-          <ProductHeroMock />
-          <LandingCtaPanel />
-        </div>
-      </section>
+    <div className="landing-page -mt-10 space-y-20 pb-4 sm:-mt-12 sm:space-y-24">
+      <MapleDarkHero />
 
       <FullBleedSection className="bg-tf-subtle py-16 sm:py-20">
         <SectionReveal>
