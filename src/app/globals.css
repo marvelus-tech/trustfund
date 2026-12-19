@@ -153,25 +153,24 @@ body {
   }
 }
 
-/* Phase 6 · Maple-forward dark hero (home only) */
+/* Phase 6 · Maple-forward light hero (home only) */
 .maple-hero {
-  --maple-muted: rgba(244, 246, 248, 0.72);
-  --maple-link: #6eb3ff;
-  color: #f4f6f8;
-  background-color: #070b12;
+  color: var(--tf-text);
+  background-color: #ffffff;
 }
 
 .maple-hero__backdrop {
   background:
-    radial-gradient(ellipse 80% 55% at 15% 20%, rgba(232, 135, 43, 0.22), transparent 55%),
-    radial-gradient(ellipse 70% 50% at 88% 15%, rgba(39, 117, 202, 0.28), transparent 52%),
-    linear-gradient(165deg, #050810 0%, #0a1224 42%, #070b12 100%);
+    radial-gradient(ellipse 75% 50% at 12% 18%, rgba(255, 176, 102, 0.2), transparent 58%),
+    radial-gradient(ellipse 65% 45% at 92% 12%, rgba(39, 117, 202, 0.16), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(39, 117, 202, 0.08), transparent 50%),
+    linear-gradient(180deg, #ffffff 0%, #f7f8fa 55%, #ffffff 100%);
 }
 
 .maple-hero__grain {
-  opacity: 0.35;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
+  opacity: 0.22;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
   mix-blend-mode: soft-light;
 }
 
@@ -191,58 +190,12 @@ body {
 }
 
 .maple-hero__label {
-  @apply text-xs font-medium uppercase tracking-[0.14em];
-  color: rgba(244, 246, 248, 0.55);
+  @apply tf-section-label;
 }
 
 .maple-hero__headline {
   font-family: var(--font-display-serif), ui-serif, Georgia, serif;
   font-weight: 500;
-  color: #f8fafc;
+  color: var(--tf-text);
   letter-spacing: -0.02em;
-}
-
-.maple-hero__btn-primary {
-  @apply inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium text-white transition-colors;
-  background: #2775ca;
-}
-
-.maple-hero__btn-primary:hover {
-  background: #1f5f9e;
-}
-
-.maple-hero__btn-secondary {
-  @apply inline-flex items-center justify-center rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors;
-  border-color: rgba(255, 255, 255, 0.22);
-  color: #f4f6f8;
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.maple-hero__btn-secondary:hover {
-  border-color: rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.maple-hero__cta-panel .tf-card-inset {
-  border-color: rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(12px);
-}
-
-.maple-hero__cta-panel h2 {
-  color: rgba(248, 250, 252, 0.95);
-}
-
-.maple-hero__cta-panel p,
-.maple-hero__cta-panel li {
-  color: var(--maple-muted);
-}
-
-.maple-hero .focus-tf:focus-visible {
-  --tw-ring-offset-color: #070b12;
-}
-
-.header-wallet-dark .text-tf-tertiary,
-.header-wallet-dark .text-tf-muted {
-  color: rgba(255, 255, 255, 0.45);
 }

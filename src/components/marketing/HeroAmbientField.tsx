@@ -31,9 +31,9 @@ const SHAPES: Shape[] = [
   { kind: "circle", x: 0.52, y: 0.38, w: 0.08, h: 0.08, hue: "blue", phase: 2.8, band: 1.5, drift: 0.45 },
 ];
 
-function shapeFill(hue: Shape["hue"], alpha: number): string {
-  if (hue === "amber") return `rgba(232, 135, 43, ${alpha})`;
-  return `rgba(39, 117, 202, ${alpha})`;
+function shapeFill(hue: Shape["hue"]): string {
+  if (hue === "amber") return "rgba(255, 186, 120, 0.85)";
+  return "rgba(120, 178, 240, 0.9)";
 }
 
 /** Lightweight 2D field: blurred blobs + EQ bars pulsing on synthetic bands (no mic). */
@@ -67,10 +67,10 @@ export function HeroAmbientField() {
       const sh = (s.kind === "bar" ? s.h * h * eq : s.h * h * breath);
 
       ctx.save();
-      ctx.filter = "blur(42px)";
-      ctx.globalAlpha = s.kind === "bar" ? 0.55 * eq : 0.38 * breath;
+      ctx.filter = "blur(48px)";
+      ctx.globalAlpha = s.kind === "bar" ? 0.42 * eq : 0.32 * breath;
 
-      ctx.fillStyle = shapeFill(s.hue, 1);
+      ctx.fillStyle = shapeFill(s.hue);
 
       if (s.kind === "circle") {
         ctx.beginPath();
@@ -166,7 +166,7 @@ export function HeroAmbientField() {
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-auto absolute inset-0 z-0 h-full w-full opacity-90"
+      className="pointer-events-auto absolute inset-0 z-0 h-full w-full opacity-100"
       aria-hidden
     />
   );
