@@ -3,6 +3,8 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
+import { WaitlistReferralCapture } from "@/components/marketing/WaitlistReferralCapture";
+
 /**
  * Scrolls to top on client-side route changes unless the URL carries a hash
  * anchor (e.g. /press#photography-heading). Re-mounts with `key={pathname}` so
@@ -32,6 +34,7 @@ export function RoutePageShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div key={pathname} className="tf-page-enter min-w-0">
+      <WaitlistReferralCapture />
       {children}
     </div>
   );

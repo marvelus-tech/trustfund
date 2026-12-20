@@ -58,13 +58,19 @@ export async function GET() {
                       description: "Honeypot; must be empty.",
                     },
                     source: { type: "string" },
+                    referredByCode: {
+                      type: "string",
+                      description: "Tester referral code; ignored for brand segment.",
+                    },
                   },
                 },
               },
             },
           },
           responses: {
-            "200": { description: "Accepted" },
+            "200": {
+              description: "Accepted; tester responses include referralCode, referralUrl, counts.",
+            },
             "400": { description: "Validation error" },
             "429": { description: "Rate limited" },
             "503": { description: "Storage not configured" },

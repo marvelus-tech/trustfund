@@ -3,6 +3,13 @@ import { createHash } from "crypto";
 import { WaitlistSegment } from "@prisma/client";
 
 import { prisma } from "@/lib/db";
+import {
+  buildReferralUrl,
+  countReferralsForCode,
+  generateUniqueReferralCode,
+  normalizeReferralCode,
+  resolveValidReferrerCode,
+} from "@/lib/waitlist-referral";
 import type { WaitlistSubmitInput } from "@/lib/waitlist-schema";
 
 export function hasWaitlistDatabase(): boolean {
@@ -25,10 +32,24 @@ export function hashIp(ip: string): string {
   return createHash("sha256").update(ip).digest("hex").slice(0, 32);
 }
 
+export type TesterReferralPayload = {
+  referralCode: string;
+  referralUrl: string;
+  pendingReferralsCount: number;
+  verifiedReferralsCount: number;
+};
+
+export type UpsertWaitlistResult = {
+  id: string;
+  created: boolean;
+  segment: WaitlistSubmitInput["segment"];
+  referral?: TesterReferralPayload;
+};
+
 export async function upsertWaitlistLead(
   input: WaitlistSubmitInput,
   meta: { ip: string; userAgent: string | null },
-): Promise<{ id: string; created: boolean }> {
+): Promise<UpsertWaitlistResult> {
   const segment = segmentToPrisma(input.segment);
   const ipHash = hashIp(meta.ip);
 
@@ -36,6 +57,19 @@ export async function upsertWaitlistLead(
     const existing = await prisma.waitlistLead.findUnique({
       where: { email_segment: { email: input.email, segment } },
     });
+
+    let referredByCode: string | null = null;
+    if (input.segment === "tester" && !existing) {
+      const normalized = normalizeReferralCode(input.referredByCode);
+      referredByCode = await resolveValidReferrerCode(normalized, {
+        inviteeEmail: input.email,
+      });
+    }
+
+    const referralCode =
+      existing?.referralCode ??
+      (input.segment === "tester" ? await generateUniqueReferralCode() : null);
+
     const row = await prisma.waitlistLead.upsert({
       where: { email_segment: { email: input.email, segment } },
       create: {
@@ -45,6 +79,8 @@ export async function upsertWaitlistLead(
         company: input.company ?? null,
         whatToTest: input.whatToTest ?? null,
         source: input.source ?? null,
+        referralCode,
+        referredByCode,
         ipHash,
         userAgent: meta.userAgent,
       },
@@ -55,13 +91,32 @@ export async function upsertWaitlistLead(
         source: input.source ?? undefined,
         ipHash,
         userAgent: meta.userAgent,
+        ...(input.segment === "tester" && !existing?.referralCode && referralCode
+          ? { referralCode }
+          : {}),
       },
     });
-    return { id: row.id, created: !existing };
+
+    let referral: TesterReferralPayload | undefined;
+    if (input.segment === "tester" && row.referralCode) {
+      const counts = await countReferralsForCode(row.referralCode);
+      referral = {
+        referralCode: row.referralCode,
+        referralUrl: buildReferralUrl(row.referralCode),
+        ...counts,
+      };
+    }
+
+    return {
+      id: row.id,
+      created: !existing,
+      segment: input.segment,
+      referral,
+    };
   }
 
   await postWaitlistWebhook(input, meta, segment);
-  return { id: "webhook", created: true };
+  return { id: "webhook", created: true, segment: input.segment };
 }
 
 async function postWaitlistWebhook(
@@ -80,6 +135,7 @@ async function postWaitlistWebhook(
       company: input.company ?? null,
       whatToTest: input.whatToTest ?? null,
       source: input.source ?? null,
+      referredByCode: normalizeReferralCode(input.referredByCode),
       ipHash: hashIp(meta.ip),
       userAgent: meta.userAgent,
       submittedAt: new Date().toISOString(),
@@ -94,7 +150,7 @@ async function postWaitlistWebhook(
 export async function persistWaitlistLead(
   input: WaitlistSubmitInput,
   meta: { ip: string; userAgent: string | null },
-): Promise<{ id: string; created: boolean }> {
+): Promise<UpsertWaitlistResult> {
   const result = await upsertWaitlistLead(input, meta);
   if (hasWaitlistDatabase() && hasWaitlistWebhook()) {
     try {
