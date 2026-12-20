@@ -66,9 +66,9 @@ export function SubmissionReviewCard({
   }, [connection, wallet]);
 
   const feeHint = useMemo(() => {
-    const gross = Number(payoutUsdc);
-    if (Number.isNaN(gross)) return null;
-    return `Gross ${payoutUsdc} USDC from study vault (fee applied on-chain).`;
+    const tester = Number(payoutUsdc);
+    if (Number.isNaN(tester)) return null;
+    return `Tester receives ${payoutUsdc} USDC; buyer-side platform fee is charged on top from this vault.`;
   }, [payoutUsdc]);
 
   async function loadPlayback() {

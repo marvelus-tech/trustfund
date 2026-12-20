@@ -17,7 +17,7 @@ import { usdcToBaseUnits } from "@/lib/usdc";
 export type PayoutVerificationResult =
   | {
       ok: true;
-      grossBaseUnits: bigint;
+      brandDebitBaseUnits: bigint;
       testerBaseUnits: bigint;
       feeBaseUnits: bigint;
       testerWallet: string;
@@ -29,12 +29,12 @@ export type PayoutVerificationResult =
       message: string;
     };
 
-function computeFeeAndNet(
-  gross: bigint,
+function computeBuyerSideDebit(
+  testerBaseUnits: bigint,
   platformFeeBps: number,
-): { fee: bigint; net: bigint } {
-  const fee = (gross * BigInt(platformFeeBps)) / BigInt(10_000);
-  return { fee, net: gross - fee };
+): { fee: bigint; totalDebit: bigint } {
+  const fee = (testerBaseUnits * BigInt(platformFeeBps)) / BigInt(10_000);
+  return { fee, totalDebit: testerBaseUnits + fee };
 }
 
 export async function verifyApprovePayoutTransaction(params: {
@@ -43,7 +43,7 @@ export async function verifyApprovePayoutTransaction(params: {
   usdcMint: string;
   brandWallet: string;
   chainStudyIdHex: string;
-  expectedGrossUsdc: Decimal;
+  expectedTesterPayoutUsdc: Decimal;
   platformFeeBps: number;
   testerWallet: string;
   txSignature: string;
@@ -70,9 +70,9 @@ export async function verifyApprovePayoutTransaction(params: {
     };
   }
 
-  const grossBaseUnits = usdcToBaseUnits(params.expectedGrossUsdc);
-  const { fee: feeBaseUnits, net: testerBaseUnits } = computeFeeAndNet(
-    grossBaseUnits,
+  const testerBaseUnits = usdcToBaseUnits(params.expectedTesterPayoutUsdc);
+  const { fee: feeBaseUnits, totalDebit: brandDebitBaseUnits } = computeBuyerSideDebit(
+    testerBaseUnits,
     platformFeeBps,
   );
 
@@ -129,7 +129,7 @@ export async function verifyApprovePayoutTransaction(params: {
       };
     }
     if (
-      BigInt(data.grossAmount.toString()) !== grossBaseUnits ||
+      BigInt(data.grossAmount.toString()) !== brandDebitBaseUnits ||
       BigInt(data.testerAmount.toString()) !== testerBaseUnits ||
       BigInt(data.feeAmount.toString()) !== feeBaseUnits
     ) {
@@ -141,7 +141,7 @@ export async function verifyApprovePayoutTransaction(params: {
     }
     return {
       ok: true,
-      grossBaseUnits,
+      brandDebitBaseUnits,
       testerBaseUnits,
       feeBaseUnits,
       testerWallet,

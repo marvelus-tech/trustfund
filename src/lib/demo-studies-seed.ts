@@ -3,6 +3,10 @@ import { randomBytes } from "crypto";
 
 import { prisma } from "@/lib/db";
 import { chainStudyIdToHex } from "@/lib/chain-study-id";
+import {
+  DEFAULT_PLATFORM_FEE_BPS,
+  computeRequiredDepositUsdc,
+} from "@/lib/monetization";
 import type { StudyCategory } from "@prisma/client";
 
 const DEMO_BRAND_WALLET = "DemoBrand11111111111111111111111111111111";
@@ -96,7 +100,11 @@ export async function ensureDemoStudies(): Promise<{ created: number }> {
       continue;
     }
     const payout = new Decimal(demo.payout);
-    const required = payout.mul(demo.slots);
+    const required = computeRequiredDepositUsdc(
+      demo.slots,
+      payout,
+      DEFAULT_PLATFORM_FEE_BPS,
+    );
     await prisma.study.create({
       data: {
         brandId: brand.id,

@@ -7,6 +7,9 @@ import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { PersonaConnectCta } from "@/components/marketing/PersonaConnectCta";
 import { VaultIsolationDiagram } from "@/components/marketing/VaultIsolationDiagram";
 
+import { brandPageCopy, monetizationCopy } from "@/lib/marketing/prelaunch-copy";
+import { formatFeePercent, platformFeeBpsFromEnv } from "@/lib/monetization";
+import { isWaitlistMode } from "@/lib/launch";
 import { descriptions, pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -24,7 +27,7 @@ const brandFaq = [
   {
     question: "When is the platform fee charged?",
     answer:
-      "Only when you approve a tester payout. Deposits into the study vault do not include a platform markup.",
+      `When you approve a recording. Testers keep 100% of the listed payout; the ${monetizationCopy.listFeePercent}% list fee is buyer-side on top (${monetizationCopy.perTesterExample}). Deposits fund payouts plus that fee reserve.`,
   },
   {
     question: "Can I get USDC back if a study underfills?",
@@ -39,41 +42,37 @@ const brandFaq = [
 ] as const;
 
 export default function BrandMarketingPage() {
-  const PLATFORM_FEE_BPS = Number(process.env.PLATFORM_FEE_BPS ?? "500");
-  const feePercent = (PLATFORM_FEE_BPS / 100).toFixed(PLATFORM_FEE_BPS % 100 === 0 ? 0 : 1);
+  const feePercent = formatFeePercent(platformFeeBpsFromEnv());
+  const waitlist = isWaitlistMode();
+  const copy = brandPageCopy;
 
   return (
     <article className="space-y-16 pb-4">
       <PreLaunchPersonaBanner />
       <header className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-14">
         <div className="space-y-4">
-          <p className="tf-section-label">Brands</p>
+          <p className="tf-section-label">{copy.kicker}</p>
           <h1 className="text-4xl font-medium leading-[1.1] tracking-tight text-tf-text sm:text-5xl">
-            Fund vaults, not a black box treasury.
+            {copy.headline}
           </h1>
         </div>
         <p className="text-pretty text-lg text-tf-muted lg:pt-8">
-          Post remote usability tasks, lock USDC per study on Solana, and pay testers only after you
-          review their screen and microphone recordings.
+          {waitlist ? copy.waitlistSubhead : copy.subhead}
         </p>
       </header>
 
       <section aria-labelledby="vault-narrative" className="space-y-6">
         <div className="max-w-2xl space-y-3">
-          <p className="tf-section-label">Vault model</p>
+          <p className="tf-section-label">{copy.vault.kicker}</p>
           <h2 id="vault-narrative" className="text-2xl font-medium tracking-tight text-tf-text">
-            One study, one vault lane
+            {copy.vault.heading}
           </h2>
-          <p className="text-pretty text-tf-muted">
-            When you fund a study, USDC moves from your wallet into a program-controlled account tied
-            to that study ID. Other brands cannot touch it. You can trace deposits and payouts on a
-            Solana explorer.
-          </p>
+          <p className="text-pretty text-tf-muted">{copy.vault.body}</p>
         </div>
         <VaultIsolationDiagram />
         <p className="text-sm text-tf-muted">
           <Link
-            href="/how-it-works#money-map"
+            href="/money-map"
             className="rounded text-tf-link hover:text-tf-accent-dim focus-tf"
           >
             See the full money map
@@ -83,14 +82,11 @@ export default function BrandMarketingPage() {
 
       <section aria-labelledby="fees-heading" className="space-y-6">
         <div className="max-w-2xl space-y-3">
-          <p className="tf-section-label">Pricing</p>
+          <p className="tf-section-label">{copy.pricing.kicker}</p>
           <h2 id="fees-heading" className="text-2xl font-medium tracking-tight text-tf-text">
-            Transparent fees like a payout line item
+            {copy.pricing.heading}
           </h2>
-          <p className="text-pretty text-tf-muted">
-            Stripe-style clarity: you see what happens on deposit versus payout. No surprise charges
-            when you lock study budget.
-          </p>
+          <p className="text-pretty text-tf-muted">{copy.pricing.body}</p>
         </div>
         <BrandFeeTable feePercent={feePercent} />
       </section>
@@ -99,7 +95,7 @@ export default function BrandMarketingPage() {
         <div className="max-w-2xl space-y-3">
           <p className="tf-section-label">FAQ</p>
           <h2 id="brand-faq" className="text-2xl font-medium tracking-tight text-tf-text">
-            Common brand questions
+            {copy.faqHeading}
           </h2>
         </div>
         <FaqAccordion items={[...brandFaq]} />

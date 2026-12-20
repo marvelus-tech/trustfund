@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { isWaitlistMode } from "@/lib/launch";
+import { pressPageCopy } from "@/lib/marketing/prelaunch-copy";
 import { descriptions, pageMeta } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
@@ -18,20 +20,19 @@ const tokens = [
   { name: "Solana badge", value: "#0D9B6A", role: "Cluster chip only" },
 ] as const;
 
-const boilerplate =
-  "Trust Fund is a Solana marketplace for unmoderated remote usability tests. Brands lock study budgets in isolated USDC vaults. Testers record screen and microphone sessions in desktop Chrome and earn USDC when a brand approves. The platform fee is taken on payout, not on deposit. There is no email-first signup: a wallet session is the account.";
-
 export default function PressPage() {
+  const boilerplate =
+    pressPageCopy.boilerplate +
+    (isWaitlistMode() ? pressPageCopy.boilerplateWaitlistSuffix : "");
+
   return (
     <article className="mx-auto max-w-3xl space-y-16 pb-4">
       <header className="space-y-4">
-        <p className="tf-section-label">Press</p>
+        <p className="tf-section-label">{pressPageCopy.kicker}</p>
         <h1 className="text-4xl font-medium leading-[1.1] tracking-tight text-tf-text sm:text-5xl">
-          Name, colors, and copy you can reprint.
+          {pressPageCopy.headline}
         </h1>
-        <p className="max-w-xl text-pretty text-lg text-tf-muted">
-          Light theme, USDC blue, no fake logos. If a lockup is not on this page, do not invent one.
-        </p>
+        <p className="max-w-xl text-pretty text-lg text-tf-muted">{pressPageCopy.subhead}</p>
       </header>
 
       <section className="space-y-4" aria-labelledby="name-heading">

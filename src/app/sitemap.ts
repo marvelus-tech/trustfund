@@ -2,7 +2,14 @@ import type { MetadataRoute } from "next";
 
 import { SITE_URL } from "@/lib/site";
 
-const marketing = ["/", "/brand", "/tester", "/how-it-works", "/press"] as const;
+const marketing = [
+  "/",
+  "/brand",
+  "/tester",
+  "/how-it-works",
+  "/money-map",
+  "/press",
+] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();

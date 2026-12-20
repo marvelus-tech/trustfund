@@ -29,7 +29,7 @@ export function SiteHeader() {
             How it works
           </Link>
           <Link
-            href="/how-it-works#money-map"
+            href="/money-map"
             className="hidden shrink-0 rounded py-1 hover:text-tf-text focus-tf md:inline"
           >
             Money map

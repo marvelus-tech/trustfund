@@ -209,3 +209,28 @@ body {
 section[aria-labelledby="home-hero-heading"] .focus-tf:focus-visible {
   --tw-ring-offset-color: #0f1419;
 }
+
+.waitlist-wizard-panel {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .waitlist-wizard-panel {
+    animation: waitlist-wizard-enter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .waitlist-segment-choice:hover,
+  .waitlist-segment-choice:focus-visible {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes waitlist-wizard-enter {
+  from {
+    transform: translateY(8px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}

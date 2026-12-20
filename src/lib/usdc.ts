@@ -1,5 +1,7 @@
 import { Decimal } from "@prisma/client/runtime/library";
 
+import { computeRequiredDepositUsdc as depositWithFee } from "@/lib/monetization";
+
 const USDC_DECIMALS = 6;
 
 export function usdcToBaseUnits(amount: Decimal | string | number): bigint {
@@ -16,8 +18,9 @@ export function baseUnitsToUsdc(amount: bigint): Decimal {
 export function computeRequiredDepositUsdc(
   totalSlots: number,
   payoutUsdcPerTester: Decimal,
+  platformFeeBps: number,
 ): Decimal {
-  return payoutUsdcPerTester.mul(totalSlots);
+  return depositWithFee(totalSlots, payoutUsdcPerTester, platformFeeBps);
 }
 
 export { USDC_DECIMALS };

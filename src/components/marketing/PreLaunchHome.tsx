@@ -1,32 +1,20 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { HeroStudyPreviewCard } from "@/components/marketing/HeroStudyPreviewCard";
+import { PreLaunchContrasts } from "@/components/marketing/PreLaunchContrasts";
 import { PreLaunchCountdown } from "@/components/marketing/PreLaunchCountdown";
 import { WaitlistForm } from "@/components/marketing/WaitlistForm";
 import { WaitlistWebMcp } from "@/components/marketing/WaitlistWebMcp";
 import { SectionReveal } from "@/components/motion/SectionReveal";
+import { impliesTestUsdcOnly } from "@/lib/marketing/payout-honesty";
+import { prelaunchHome } from "@/lib/marketing/prelaunch-copy";
 import { getLaunchAtIso } from "@/lib/launch";
-
-const explainerSteps = [
-  {
-    index: "01",
-    title: "Fund into a lane",
-    body: "Brands lock USDC per study in program-controlled vaults. No shared hot wallet.",
-  },
-  {
-    index: "02",
-    title: "Record on desktop",
-    body: "Testers share screen and mic, walk through prototypes, and upload when done.",
-  },
-  {
-    index: "03",
-    title: "Approve to pay",
-    body: "Review recordings in-app. Approved submissions release USDC from that vault only.",
-  },
-] as const;
 
 export function PreLaunchHome() {
   const launchAtIso = getLaunchAtIso();
+  const { sectionA, steps } = prelaunchHome;
+  const showClusterNote = impliesTestUsdcOnly();
 
   return (
     <div className="prelaunch-page -mt-10 space-y-20 pb-4 sm:-mt-12 sm:space-y-24">
@@ -50,18 +38,19 @@ export function PreLaunchHome() {
           <div className="relative z-[1] mx-auto flex min-h-[min(70vh,620px)] max-w-6xl flex-col justify-end px-4 pb-16 pt-24 sm:pb-20 sm:pt-28">
             <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end">
               <div className="max-w-2xl space-y-5 text-white">
-                <p className="editorial-hero__label">Launching soon</p>
+                <p className="editorial-hero__label">{sectionA.eyebrow}</p>
                 <h1
                   id="prelaunch-hero-heading"
                   className="editorial-hero__headline text-balance text-4xl leading-[1.05] tracking-tight sm:text-5xl"
                 >
-                  USDC usability research, vault by vault.
+                  {sectionA.headline}
                 </h1>
-                <p className="max-w-xl text-pretty text-lg text-white/88">
-                  Trust Fund connects brands and testers on Solana with isolated study budgets. Join
-                  the waitlist for early access when we flip live.
-                </p>
+                <p className="max-w-xl text-pretty text-lg text-white/88">{sectionA.subhead}</p>
+                {showClusterNote ? (
+                  <p className="max-w-xl text-sm text-white/75">{sectionA.clusterNote}</p>
+                ) : null}
                 <PreLaunchCountdown launchAtIso={launchAtIso} />
+                <HeroStudyPreviewCard />
                 <p className="text-sm text-white/75">
                   <Link href="/how-it-works" className="rounded underline-offset-2 hover:underline focus-tf">
                     Read how it works
@@ -80,21 +69,20 @@ export function PreLaunchHome() {
         </div>
       </section>
 
+      <PreLaunchContrasts />
+
       <section aria-labelledby="prelaunch-steps" className="space-y-10">
         <SectionReveal>
           <div className="max-w-2xl space-y-3">
-            <p className="tf-section-label">Under the hood</p>
+            <p className="tf-section-label">{steps.kicker}</p>
             <h2 id="prelaunch-steps" className="text-2xl font-medium tracking-tight text-tf-text">
-              Three steps when we launch
+              {steps.heading}
             </h2>
-            <p className="text-pretty text-tf-muted">
-              Same flow you will see on the live marketplace. Funds stay traceable on-chain per
-              study.
-            </p>
+            <p className="text-pretty text-tf-muted">{steps.subhead}</p>
           </div>
         </SectionReveal>
         <ol className="grid list-none gap-6 md:grid-cols-3">
-          {explainerSteps.map((step, i) => (
+          {steps.items.map((step, i) => (
             <li key={step.index}>
               <SectionReveal delayMs={i * 60}>
                 <div className="tf-card-elevated flex h-full flex-col gap-3 p-6">

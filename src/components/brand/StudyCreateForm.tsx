@@ -3,6 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import {
+  DEFAULT_PLATFORM_FEE_BPS,
+  formatFeePercent,
+  requiredDepositAmount,
+} from "@/lib/monetization-constants";
 import { STUDY_CATEGORIES } from "@/lib/study-categories";
 
 type TaskDraft = { id: string; title: string; instructions: string };
@@ -25,7 +30,8 @@ export function StudyCreateForm() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const totalUsdc = totalSlots * payout;
+  const totalUsdc = requiredDepositAmount(totalSlots, payout, DEFAULT_PLATFORM_FEE_BPS);
+  const feePercent = formatFeePercent(DEFAULT_PLATFORM_FEE_BPS);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -147,8 +153,9 @@ export function StudyCreateForm() {
             minimumFractionDigits: 2,
             maximumFractionDigits: 6,
           })}{" "}
-          USDC ({totalSlots} × {payout}). Platform fee applies on payout to
-          testers, not on this deposit.
+          USDC vault budget ({totalSlots} testers × ${payout} payout + {feePercent}%
+          buyer-side fee reserve). Testers keep the full ${payout}; fee is not taken
+          from their payout.
         </p>
       </div>
 

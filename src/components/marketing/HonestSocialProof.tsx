@@ -4,7 +4,7 @@ const stories = [
   {
     title: "One study, one vault token account",
     body: "Budgets sit in a program-controlled USDC account for that study ID. Other brands cannot spend it. Funded studies expose an explorer link.",
-    href: "/how-it-works#money-map",
+    href: "/money-map",
     cta: "Money map",
   },
   {

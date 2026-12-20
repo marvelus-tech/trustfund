@@ -20,9 +20,9 @@ const tiles = [
   {
     kicker: "Brands",
     title: "Approve payout",
-    body: "Review submissions in the app. Approved recordings release USDC from that study vault to the tester. Platform fee on payout only.",
+    body: "Review submissions in the app. Testers receive the listed USDC; buyer-side platform fee is on top when you approve.",
     fact: "Fee on payout, not deposit",
-    href: "/how-it-works#money-map",
+    href: "/money-map",
     cta: "Money map",
   },
 ] as const;

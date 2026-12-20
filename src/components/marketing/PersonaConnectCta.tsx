@@ -4,24 +4,35 @@ import Link from "next/link";
 
 import { WalletSignIn } from "@/components/auth/WalletSignIn";
 import { WalletConnectPanel } from "@/components/wallet/WalletConnectPanel";
+import { isWaitlistMode } from "@/lib/launch";
+import { mainnetPayoutDisclosure } from "@/lib/marketing/payout-honesty";
 
 type PersonaConnectCtaProps = {
   persona: "brand" | "tester";
 };
 
 export function PersonaConnectCta({ persona }: PersonaConnectCtaProps) {
+  const waitlist = isWaitlistMode();
+  const disclosure = mainnetPayoutDisclosure();
   const dashboardHref = persona === "brand" ? "/brand/dashboard" : "/tester/feed";
   const dashboardLabel = persona === "brand" ? "Open brand dashboard" : "Open tester feed";
 
   return (
     <div className="tf-card-inset space-y-4 p-6 sm:p-8">
       <div className="space-y-2">
-        <h2 className="text-xl font-medium text-tf-text">Connect wallet to continue</h2>
+        <h2 className="text-xl font-medium text-tf-text">
+          {waitlist ? "Try the devnet demo" : "Connect wallet to continue"}
+        </h2>
         <p className="text-sm text-pretty text-tf-muted">
-          {persona === "brand"
-            ? "Fund study vaults from your wallet, then manage studies from the brand dashboard."
-            : "Browse open studies, record sessions, and receive USDC when brands approve."}
+          {waitlist
+            ? persona === "brand"
+              ? "Wallet sign-in works for engineering demos on devnet. Join the home waitlist for mainnet launch access."
+              : "The feed and recordings are devnet demos with test USDC. Join the home waitlist for paid mainnet studies at launch."
+            : persona === "brand"
+              ? "Fund study vaults from your wallet, then manage studies from the brand dashboard."
+              : "Browse open studies, record sessions, and receive USDC when brands approve."}
         </p>
+        {disclosure ? <p className="text-xs text-tf-tertiary">{disclosure}</p> : null}
       </div>
       <WalletConnectPanel variant="full" />
       <WalletSignIn />

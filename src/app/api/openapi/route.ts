@@ -52,6 +52,7 @@ export async function GET() {
                     segment: { type: "string", enum: ["tester", "brand"] },
                     name: { type: "string" },
                     company: { type: "string" },
+                    whatToTest: { type: "string", maxLength: 500 },
                     website: {
                       type: "string",
                       description: "Honeypot; must be empty.",

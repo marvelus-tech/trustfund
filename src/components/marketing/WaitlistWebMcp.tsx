@@ -50,6 +50,7 @@ export function WaitlistWebMcp({ launchAtIso }: { launchAtIso: string | null }) 
           segment: { type: "string", enum: ["tester", "brand"] },
           name: { type: "string" },
           company: { type: "string" },
+          whatToTest: { type: "string" },
         },
         required: ["email", "segment"],
         additionalProperties: false,
