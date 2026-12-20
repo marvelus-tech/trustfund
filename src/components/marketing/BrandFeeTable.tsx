@@ -1,3 +1,5 @@
+import { monetizationCopy } from "@/lib/marketing/prelaunch-copy";
+
 type BrandFeeTableProps = {
   feePercent: string;
 };
@@ -6,18 +8,23 @@ export function BrandFeeTable({ feePercent }: BrandFeeTableProps) {
   const rows = [
     {
       label: "Deposit USDC into a study vault",
-      brand: "No platform fee",
-      note: "Full budget locks on-chain for that study only.",
+      brand: "Covers testers + fee reserve",
+      note: monetizationCopy.depositNote,
     },
     {
       label: "Tester payout after you approve",
-      brand: `${feePercent}% platform fee`,
-      note: "Fee is taken from the payout transfer, not from your deposit up front.",
+      brand: `${feePercent}% buyer-side fee on top`,
+      note: monetizationCopy.perTesterExample,
     },
     {
-      label: "Rejected or incomplete submissions",
-      brand: "$0 payout",
-      note: "USDC stays in the study vault until you approve other testers.",
+      label: "Rejected or unfilled submissions",
+      brand: "$0 payout · refund unused USDC",
+      note: monetizationCopy.refundPolicy,
+    },
+    {
+      label: "Study packs (launch pricing)",
+      brand: `${monetizationCopy.packs[0].price} / ${monetizationCopy.packs[0].label} · ${monetizationCopy.packs[1].price} / ${monetizationCopy.packs[1].label}`,
+      note: monetizationCopy.foundingLabel,
     },
     {
       label: "Wallet connection or sign-in",

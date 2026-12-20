@@ -3,6 +3,24 @@
  * Single source so UI, SEO, and agents stay aligned.
  */
 
+/** Locked monetization copy (20 Dec 2026). Plain USDC; buyer-side fee on top. */
+export const monetizationCopy = {
+  asset: "Plain USDC only on Solana. No points, no token rebates.",
+  listFeePercent: "20",
+  foundingFeePercent: "10",
+  foundingLabel: "Founding-10: first 10 Solana teams get 10% buyer-side fee vs 20% list.",
+  perTesterExample: "$25 to the tester + $5 platform fee = $30 per approved session.",
+  packs: [
+    { label: "5 testers", price: "$199" },
+    { label: "10 testers", price: "$349" },
+  ],
+  testerKeeps100: "Testers keep 100% of the payout shown on the study card.",
+  refundPolicy:
+    "Rejected or unfilled slots: unused USDC returns to the brand, including any unspent platform fee allocation. Zero fee on refund.",
+  depositNote:
+    "Study vault deposits cover tester payouts plus the buyer-side platform fee reserve. No fee on deposit beyond that budget math.",
+} as const;
+
 export const prelaunchHome = {
   /** Section A — hero */
   sectionA: {
@@ -84,7 +102,7 @@ export const prelaunchHome = {
       "I expected Connect here. The button was buried under the wallet menu, not on the home screen.",
     timestamp: "00:42",
     escrowPill: "USDC in escrow",
-    payoutHint: "$45 USDC · sample only",
+    payoutHint: "$25 USDC to tester · sample only",
     disclaimer: "Illustrative clip and numbers. Not a live study or testimonial.",
   },
   steps: {
@@ -106,7 +124,7 @@ export const prelaunchHome = {
       {
         index: "03",
         title: "Approve to pay",
-        body: "Review recordings in-app. Approved submissions release USDC from that vault only.",
+        body: "Review recordings in-app. Testers receive the listed USDC; the platform fee is buyer-side on top, still in that vault.",
       },
     ],
   },
@@ -127,7 +145,7 @@ export const brandPageCopy = {
   pricing: {
     kicker: "Pricing",
     heading: "Transparent fees like a payout line item",
-    body: "Stripe-style clarity: you see what happens on deposit versus payout. No surprise charges when you lock study budget.",
+    body: `Example: ${monetizationCopy.perTesterExample} List buyer-side fee is ${monetizationCopy.listFeePercent}%. ${monetizationCopy.testerKeeps100}`,
   },
   faqHeading: "Common brand questions",
 } as const;
@@ -169,7 +187,7 @@ export const pressPageCopy = {
   headline: "Name, colors, and copy you can reprint.",
   subhead: "Light theme, USDC blue, no fake logos. If a lockup is not on this page, do not invent one.",
   boilerplate:
-    "Trust Fund is a Solana marketplace for unmoderated remote usability tests. Brands lock study budgets in isolated USDC vaults. Testers record screen and microphone sessions in desktop Chrome and earn USDC when a brand approves. The platform fee is taken on payout, not on deposit. There is no email-first signup: a wallet session is the account.",
+    "Trust Fund is a Solana marketplace for unmoderated remote usability tests paid in plain USDC. Brands lock study budgets in isolated vaults. Testers keep 100% of the listed payout; a buyer-side platform fee (20% list) is charged on top when a brand approves. There is no email-first signup: a wallet session is the account.",
   boilerplateWaitlistSuffix:
     " The product is in a pre-launch waitlist phase; public demos may use Solana devnet and test USDC until mainnet go-live.",
 } as const;

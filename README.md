@@ -46,7 +46,7 @@ npm run dev
 | `SOLANA_RPC_URL` | Devnet RPC |
 | `USDC_MINT` / `NEXT_PUBLIC_USDC_MINT` | Devnet USDC mint |
 | `TRUSTFUND_PROGRAM_ID` / `NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID` | Deployed `trustfund` program |
-| `PLATFORM_FEE_BPS` | Fee on **payout** (not deposit), e.g. 500 = 5% |
+| `PLATFORM_FEE_BPS` | Buyer-side fee **on top** of tester payout (bps), default `2000` = 20% |
 | `NEXT_PUBLIC_APP_URL` | SIWS URI + domain line; on Vercel set to **production URL** (e.g. `https://trustfund.vercel.app`, no trailing slash) |
 | `NEXT_PUBLIC_LAUNCH_MODE` | `waitlist` (default) or `live`. Waitlist serves pre-launch `/`; live serves the marketplace home. |
 | `NEXT_PUBLIC_LAUNCH_AT` | Optional UTC ISO countdown target for pre-launch home. When unset, countdown targets 14 days after the Next.js build (`NEXT_PUBLIC_BUILD_TIMESTAMP`). |
@@ -71,7 +71,7 @@ Copy from [`.env.example`](.env.example) into the Vercel project (Production, an
 | `NEXT_PUBLIC_SOLANA_CLUSTER` | `devnet` until mainnet is approved |
 | `USDC_MINT` / `NEXT_PUBLIC_USDC_MINT` | Devnet USDC mint (must match cluster) |
 | `TRUSTFUND_PROGRAM_ID` / `NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID` | Deployed `trustfund` program id |
-| `PLATFORM_FEE_BPS` | e.g. `500` for 5% |
+| `PLATFORM_FEE_BPS` | e.g. `2000` for 20% buyer-side on top of tester payout |
 | `NEXT_PUBLIC_APP_URL` | **Production site URL** users open in the browser (SIWS domain/URI); update when you add a custom domain |
 | `MAX_RECORDING_UPLOAD_BYTES` | Default `524288000` |
 | `RECORDING_CHUNK_BYTES` | Default `5242880` |
@@ -120,7 +120,7 @@ Brands need USDC + SOL; testers receive USDC on approve (ATA created if needed, 
 |-------------|---------|
 | `create_study` | Init Study PDA + USDC vault ATA (PDA authority) |
 | `fund_study` | Brand `transfer_checked` USDC into vault |
-| `approve_payout` | Brand signs; gross USDC leaves study vault to tester ATA + platform fee vault PDA |
+| `approve_payout` | Brand signs; tester receives full `tester_payout_amount`; buyer-side fee on top; total debit leaves study vault |
 
 **PDA seeds:**
 

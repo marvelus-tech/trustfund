@@ -20,7 +20,7 @@ const testerFaq = [
   {
     question: "How much can I earn?",
     answer:
-      "Each study lists its USDC payout before you accept. You receive that amount minus any on-chain fees when the brand approves your recording.",
+      "Each study lists its USDC payout before you accept. You keep 100% of that amount when the brand approves; the platform fee is buyer-side and is not taken from your payout.",
   },
   {
     question: "What do I need to record?",

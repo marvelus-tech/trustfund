@@ -35,7 +35,7 @@ function loadServerEnv(): ServerEnv {
     TRUSTFUND_PROGRAM_ID:
       process.env.TRUSTFUND_PROGRAM_ID ??
       "HesUzke1bLkdcYvKKPBFcZd5ThYWLZ1E7ZU2rxNHZuxJ",
-    PLATFORM_FEE_BPS: process.env.PLATFORM_FEE_BPS ?? "500",
+    PLATFORM_FEE_BPS: process.env.PLATFORM_FEE_BPS ?? "2000",
     SUPABASE_URL: process.env.SUPABASE_URL ?? "",
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
     SUPABASE_STORAGE_BUCKET: process.env.SUPABASE_STORAGE_BUCKET ?? "recordings",

@@ -7,7 +7,8 @@ import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { PersonaConnectCta } from "@/components/marketing/PersonaConnectCta";
 import { VaultIsolationDiagram } from "@/components/marketing/VaultIsolationDiagram";
 
-import { brandPageCopy } from "@/lib/marketing/prelaunch-copy";
+import { brandPageCopy, monetizationCopy } from "@/lib/marketing/prelaunch-copy";
+import { formatFeePercent, platformFeeBpsFromEnv } from "@/lib/monetization";
 import { isWaitlistMode } from "@/lib/launch";
 import { descriptions, pageMeta } from "@/lib/seo";
 
@@ -26,7 +27,7 @@ const brandFaq = [
   {
     question: "When is the platform fee charged?",
     answer:
-      "Only when you approve a tester payout. Deposits into the study vault do not include a platform markup.",
+      `When you approve a recording. Testers keep 100% of the listed payout; the ${monetizationCopy.listFeePercent}% list fee is buyer-side on top (${monetizationCopy.perTesterExample}). Deposits fund payouts plus that fee reserve.`,
   },
   {
     question: "Can I get USDC back if a study underfills?",
@@ -41,8 +42,7 @@ const brandFaq = [
 ] as const;
 
 export default function BrandMarketingPage() {
-  const PLATFORM_FEE_BPS = Number(process.env.PLATFORM_FEE_BPS ?? "500");
-  const feePercent = (PLATFORM_FEE_BPS / 100).toFixed(PLATFORM_FEE_BPS % 100 === 0 ? 0 : 1);
+  const feePercent = formatFeePercent(platformFeeBpsFromEnv());
   const waitlist = isWaitlistMode();
   const copy = brandPageCopy;
 
@@ -72,7 +72,7 @@ export default function BrandMarketingPage() {
         <VaultIsolationDiagram />
         <p className="text-sm text-tf-muted">
           <Link
-            href="/how-it-works#money-map"
+            href="/money-map"
             className="rounded text-tf-link hover:text-tf-accent-dim focus-tf"
           >
             See the full money map

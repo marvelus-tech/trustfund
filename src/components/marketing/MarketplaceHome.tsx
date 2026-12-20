@@ -74,7 +74,7 @@ export function MarketplaceHome() {
                 <ul className="list-disc space-y-2 pl-5 text-sm text-tf-muted">
                   <li>Fund each usability study into its own vault, not a shared slush fund.</li>
                   <li>Review screen and microphone recordings before any payout.</li>
-                  <li>Transparent platform fee charged on payout, not on deposit.</li>
+                  <li>20% buyer-side platform fee on top of tester payout; testers keep 100%.</li>
                 </ul>
                 <div className="mt-auto pt-2">
                   <Link href="/brand" className="tf-btn-secondary focus-tf inline-flex">
@@ -159,7 +159,7 @@ export function MarketplaceHome() {
             <VaultIsolationDiagram />
             <p className="text-sm text-tf-muted">
               <Link
-                href="/how-it-works#money-map"
+                href="/money-map"
                 className="rounded text-tf-link hover:text-tf-accent-dim focus-tf"
               >
                 Read the full money map

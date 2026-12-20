@@ -19,31 +19,33 @@ export function PayoutTransparency({
       <div>
         <h3 className="text-sm font-semibold">Payout breakdown</h3>
         <p className="text-xs text-tf-muted">
-          Shown before you approve. Platform fee ({breakdown.feePercentLabel}%) is deducted
-          on-chain from the gross vault transfer.
+          Shown before you approve. Testers keep 100% of the listed payout; the{" "}
+          {breakdown.feePercentLabel}% platform fee is buyer-side on top.
         </p>
       </div>
       <dl className="space-y-2 text-sm">
         <div className="flex justify-between gap-4">
-          <dt className="text-tf-muted">Gross from study vault</dt>
-          <dd className="font-medium tabular-nums">{breakdown.grossUsdc} USDC</dd>
+          <dt className="text-tf-muted">Tester receives</dt>
+          <dd className="font-medium tabular-nums text-tf-success">
+            {breakdown.testerPayoutUsdc} USDC
+          </dd>
         </div>
         <div className="flex justify-between gap-4">
           <dt className="text-tf-muted">
-            Platform fee ({breakdown.platformFeeBps} bps)
+            Platform fee ({breakdown.platformFeeBps} bps, buyer-side)
           </dt>
-          <dd className="tabular-nums text-tf-muted">− {breakdown.platformFeeUsdc} USDC</dd>
+          <dd className="tabular-nums text-tf-muted">+ {breakdown.platformFeeUsdc} USDC</dd>
         </div>
         <div className="flex justify-between gap-4 border-t border-tf-border pt-2">
-          <dt className="font-medium">Net to tester</dt>
-          <dd className="font-semibold tabular-nums text-tf-success">
-            {breakdown.netToTesterUsdc} USDC
+          <dt className="font-medium">Total from study vault</dt>
+          <dd className="font-semibold tabular-nums text-tf-text">
+            {breakdown.brandDebitUsdc} USDC
           </dd>
         </div>
       </dl>
       <p className="text-xs">
-        <Link href="/how-it-works#money-map" className="text-tf-accent hover:underline">
-          How money moves on Trust Fund
+        <Link href="/money-map" className="text-tf-accent hover:underline">
+          Money map and pricing
         </Link>
       </p>
       {vaultAta ? (

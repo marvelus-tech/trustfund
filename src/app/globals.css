@@ -228,11 +228,9 @@ section[aria-labelledby="home-hero-heading"] .focus-tf:focus-visible {
 
 @keyframes waitlist-wizard-enter {
   from {
-    opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }

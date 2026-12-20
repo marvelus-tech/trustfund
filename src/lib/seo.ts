@@ -11,16 +11,16 @@ export const descriptions = {
     "Trust Fund is a Solana marketplace for unmoderated usability tests. Brands lock USDC in per-study vaults; testers record sessions and get paid on approval.",
   home: "Join the Trust Fund waitlist: USDC user testing with per-study vaults on Solana. Testers record screen and mic; brands approve before payout. Devnet demos use test USDC.",
   brand:
-    "Fund an isolated USDC vault for each Solana usability study. Review recordings, approve testers, and pay a transparent platform fee only on approved payouts.",
+    "Fund an isolated USDC vault per study in plain USDC. Testers keep 100% of the listed payout; a 20% buyer-side platform fee is charged on top when you approve recordings.",
   tester:
     "Earn USDC for Solana usability studies. Record desktop Chrome sessions with screen and microphone, keep self-custody, and get paid when brands approve.",
   howItWorks:
-    "See how Trust Fund holds study USDC in per-study Solana vaults, pays testers on approval, and takes a platform fee on payout rather than on the deposit.",
+    "How Trust Fund holds plain USDC per study on Solana: testers receive the full listed payout on approval and brands pay a buyer-side platform fee on top, not from tester earnings.",
   press:
     "Press kit for Trust Fund: product boilerplate, light-theme color tokens, wordmark usage, and downloadable social images for USDC studies on Solana chain.",
   feed: "Browse open USDC usability studies on Solana. Filter by category, compare payouts and duration, then start a desktop Chrome recording session on a study.",
   reviews:
-    "Approve or reject tester recordings in your brand review queue. Preview gross USDC, the platform fee, and net tester payout before you approve on Solana.",
+    "Approve or reject tester recordings in your brand review queue. Preview tester payout, buyer-side platform fee, and total vault debit before you approve on Solana.",
   reviewDetail:
     "Watch a tester recording, check duration and capture rules, then approve a USDC payout from the study vault or reject the session with written reason.",
   dashboard:

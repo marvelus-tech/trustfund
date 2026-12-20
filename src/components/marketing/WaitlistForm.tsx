@@ -279,7 +279,7 @@ function SegmentChoice({
         <span className="mt-1 block text-xs text-pretty text-tf-muted">{hint}</span>
       </span>
       <span
-        className="shrink-0 text-tf-accent opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+        className="shrink-0 text-tf-accent opacity-80 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
         aria-hidden
       >
         →

@@ -168,8 +168,8 @@ export function FundStudyPanel({
       <h3 className="font-semibold">Fund study vault</h3>
       <p className="text-sm text-tf-muted">
         Send {funding.requiredDepositUsdc} USDC to the study vault on devnet.
-        Platform fee ({funding.platformFeeBps / 100}%) is taken when testers are
-        paid, not now.
+        Deposit includes a {funding.platformFeeBps / 100}% buyer-side fee reserve per
+        tester. Testers keep 100% of the listed payout; fee moves on approve only.
       </p>
       <button
         type="button"
