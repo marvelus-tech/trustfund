@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 
+import { prelaunchHome } from "@/lib/marketing/prelaunch-copy";
 import type { WaitlistSegmentInput } from "@/lib/waitlist-schema";
+
+const { sectionB } = prelaunchHome;
 
 type FormState = "idle" | "loading" | "success" | "error";
 
@@ -60,11 +63,10 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
         role="status"
         aria-live="polite"
       >
-        <p className="text-lg font-medium text-tf-text">You are on the list.</p>
+        <p className="text-lg font-medium text-tf-text">{sectionB.successTitle}</p>
         <p className="mt-2 text-sm text-tf-muted">
-          We will email you at <span className="font-medium text-tf-text">{email.trim()}</span> when{" "}
-          {segment === "brand" ? "brand vault funding" : "tester studies"} open. One inbox, the right
-          lane.
+          We will email you at <span className="font-medium text-tf-text">{email.trim()}</span>.{" "}
+          {segment === "brand" ? sectionB.successBodyBrand : sectionB.successBodyTester}
         </p>
       </div>
     );
@@ -78,21 +80,21 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
       noValidate
     >
       <div className="space-y-2">
-        <p className="tf-section-label">Waitlist</p>
+        <p className="tf-section-label">{sectionB.kicker}</p>
         <fieldset>
           <legend className="sr-only">I am joining as</legend>
           <div className="flex flex-wrap gap-2">
             <SegmentToggle
               active={segment === "tester"}
               onClick={() => setSegment("tester")}
-              label="Tester"
-              hint="Earn USDC for sessions"
+              label={sectionB.tabs.tester.label}
+              hint={sectionB.tabs.tester.hint}
             />
             <SegmentToggle
               active={segment === "brand"}
               onClick={() => setSegment("brand")}
-              label="Brand"
-              hint="Fund per-study vaults"
+              label={sectionB.tabs.brand.label}
+              hint={sectionB.tabs.brand.hint}
             />
           </div>
         </fieldset>
@@ -161,11 +163,9 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
         disabled={state === "loading"}
         className="tf-btn-primary focus-tf w-full sm:w-auto disabled:opacity-60"
       >
-        {state === "loading" ? "Saving…" : "Join waitlist"}
+        {state === "loading" ? "Saving…" : sectionB.submitLabel}
       </button>
-      <p className="text-xs text-tf-muted">
-        No wallet required yet. We only use your email for launch updates.
-      </p>
+      <p className="text-xs text-tf-muted">{sectionB.footnote}</p>
     </form>
   );
 }

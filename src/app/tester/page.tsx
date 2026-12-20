@@ -6,6 +6,8 @@ import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { PersonaConnectCta } from "@/components/marketing/PersonaConnectCta";
 import { TrustChecklist } from "@/components/marketing/TrustChecklist";
 
+import { isWaitlistMode } from "@/lib/launch";
+import { testerPageCopy } from "@/lib/marketing/prelaunch-copy";
 import { descriptions, pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -57,19 +59,21 @@ const recordingRequirements = [
 ] as const;
 
 export default function TesterMarketingPage() {
+  const waitlist = isWaitlistMode();
+  const copy = testerPageCopy;
+
   return (
     <article className="space-y-16 pb-4">
       <PreLaunchPersonaBanner />
       <header className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-14">
         <div className="space-y-4">
-          <p className="tf-section-label">Testers</p>
+          <p className="tf-section-label">{copy.kicker}</p>
           <h1 className="text-4xl font-medium leading-[1.1] tracking-tight text-tf-text sm:text-5xl">
-            Earn USDC for thoughtful usability sessions.
+            {copy.headline}
           </h1>
         </div>
         <p className="text-pretty text-lg text-tf-muted lg:pt-8">
-          Browse open studies, record screen and microphone walkthroughs on your schedule, and receive
-          USDC when brands approve. No email signup: your wallet is your account.
+          {waitlist ? copy.waitlistSubhead : copy.subhead}
         </p>
       </header>
 
@@ -78,22 +82,29 @@ export default function TesterMarketingPage() {
         className="rounded-2xl border border-tf-border bg-tf-subtle p-6 sm:p-8"
       >
         <div className="max-w-2xl space-y-3">
-          <p className="tf-section-label">Earnings</p>
+          <p className="tf-section-label">{copy.earnings.kicker}</p>
           <h2 id="earnings-heading" className="text-2xl font-medium tracking-tight text-tf-text">
-            USDC payouts you can verify
+            {copy.earnings.heading}
           </h2>
           <p className="text-pretty text-tf-muted">
-            Compensation is shown up front on each study card. Approved payouts settle on Solana in USDC
-            to the wallet you connect. You can follow vault balances and payout transactions on an
-            explorer.
+            {waitlist ? copy.earnings.bodyWaitlist : copy.earnings.bodyLive}
           </p>
-          <p className="text-sm text-tf-muted">
-            Ready to browse live studies?{" "}
-            <Link href="/tester/feed" className="text-tf-link hover:text-tf-accent-dim focus-tf rounded">
-              Open the tester feed
-            </Link>{" "}
-            after you connect and sign in.
-          </p>
+          {!waitlist ? (
+            <p className="text-sm text-tf-muted">
+              Ready to browse live studies?{" "}
+              <Link href="/tester/feed" className="text-tf-link hover:text-tf-accent-dim focus-tf rounded">
+                Open the tester feed
+              </Link>{" "}
+              after you connect and sign in.
+            </p>
+          ) : (
+            <p className="text-sm text-tf-muted">
+              <Link href="/#waitlist" className="text-tf-link hover:text-tf-accent-dim focus-tf rounded">
+                Join the waitlist
+              </Link>{" "}
+              on the home page for launch email.
+            </p>
+          )}
         </div>
       </section>
 
@@ -101,7 +112,7 @@ export default function TesterMarketingPage() {
         <div className="max-w-2xl space-y-3">
           <p className="tf-section-label">Recording</p>
           <h2 id="recording-heading" className="text-2xl font-medium tracking-tight text-tf-text">
-            What you need before you hit record
+            {copy.recordingHeading}
           </h2>
         </div>
         <ul className="grid gap-4 md:grid-cols-2">
@@ -118,12 +129,9 @@ export default function TesterMarketingPage() {
         <div className="max-w-2xl space-y-3">
           <p className="tf-section-label">Privacy</p>
           <h2 id="privacy-heading" className="text-2xl font-medium tracking-tight text-tf-text">
-            Your data stays scoped to the study
+            {copy.privacy.heading}
           </h2>
-          <p className="text-pretty text-tf-muted">
-            Recordings are tied to a single submission. Brands review them for research quality, not for
-            resale. You control when capture starts by accepting a study and granting browser permissions.
-          </p>
+          <p className="text-pretty text-tf-muted">{copy.privacy.body}</p>
         </div>
       </section>
 
@@ -133,7 +141,7 @@ export default function TesterMarketingPage() {
         <div className="max-w-2xl space-y-3">
           <p className="tf-section-label">FAQ</p>
           <h2 id="tester-faq" className="text-2xl font-medium tracking-tight text-tf-text">
-            Common tester questions
+            {copy.faqHeading}
           </h2>
         </div>
         <FaqAccordion items={[...testerFaq]} />

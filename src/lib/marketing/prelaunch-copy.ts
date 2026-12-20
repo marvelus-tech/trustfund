@@ -1,0 +1,155 @@
+/**
+ * Pre-launch marketing copy deck (sections A–C on /, plus persona pages).
+ * Single source so UI, SEO, and agents stay aligned.
+ */
+
+export const prelaunchHome = {
+  /** Section A — hero */
+  sectionA: {
+    eyebrow: "Launching soon",
+    headline: "USDC user testing with money held until you approve.",
+    subhead:
+      "Brands fund one vault per study on Solana. Testers record screen and mic in desktop Chrome. Join the waitlist for early access when we go live.",
+    clusterNote:
+      "Today’s demos use Solana devnet and test USDC, not mainnet dollars. Countdown is for the public launch.",
+  },
+  /** Section B — waitlist card */
+  sectionB: {
+    kicker: "Waitlist",
+    tabs: {
+      tester: {
+        label: "Get paid to test",
+        hint: "Remote screen and mic sessions. Paid after brand review.",
+      },
+      brand: {
+        label: "Run user testing",
+        hint: "Lock USDC per study in its own vault. Pay only when you approve.",
+      },
+    },
+    submitLabel: "Join waitlist",
+    footnote: "No wallet required yet. We only use your email for launch updates.",
+    successTitle: "You are on the list.",
+    successBodyTester:
+      "We will email you when tester studies open. Payouts will use mainnet USDC once we launch live.",
+    successBodyBrand:
+      "We will email you when brand vault funding opens. Until then, demos stay on devnet test USDC.",
+  },
+  /** Section C — below-fold contrasts */
+  sectionC: {
+    kicker: "Why it is different",
+    heading: "Three contrasts worth checking",
+    subhead: "No fake logos, no pooled treasury story. These are product rules, not adjectives.",
+    contrasts: [
+      {
+        title: "Approve before payout",
+        body: "USDC stays in the study vault until a brand approves the recording. Rejected sessions do not trigger a payout.",
+        aside: "Versus panels that pay out before you review.",
+      },
+      {
+        title: "One vault per study",
+        body: "Each study budget sits in its own program-controlled token account. Other brands cannot spend your deposit.",
+        aside: "Versus omnibus wallets and spreadsheet IOUs.",
+      },
+      {
+        title: "Receipts you can open",
+        body: "Funded vaults and approved payouts link to a Solana explorer. We do not ask you to trust a black-box ledger.",
+        aside: "Versus “trust us” emails after the fact.",
+      },
+    ],
+  },
+  studyPreview: {
+    kicker: "Sample study preview",
+    studyTitle: "Wallet onboarding flow",
+    quote:
+      "I expected Connect here. The button was buried under the wallet menu, not on the home screen.",
+    timestamp: "00:42",
+    escrowPill: "USDC in escrow",
+    payoutHint: "$45 USDC · sample only",
+    disclaimer: "Illustrative clip and numbers. Not a live study or testimonial.",
+  },
+  steps: {
+    kicker: "Under the hood",
+    heading: "Three steps when we launch",
+    subhead:
+      "Same flow you will see on the live marketplace. Funds stay traceable on-chain per study.",
+    items: [
+      {
+        index: "01",
+        title: "Fund into a lane",
+        body: "Brands lock USDC per study in program-controlled vaults. No shared hot wallet.",
+      },
+      {
+        index: "02",
+        title: "Record on desktop",
+        body: "Testers share screen and mic, walk through prototypes, and upload when done.",
+      },
+      {
+        index: "03",
+        title: "Approve to pay",
+        body: "Review recordings in-app. Approved submissions release USDC from that vault only.",
+      },
+    ],
+  },
+} as const;
+
+export const brandPageCopy = {
+  kicker: "Brands",
+  headline: "Fund vaults, not a black box treasury.",
+  subhead:
+    "Post remote usability tasks, lock USDC per study on Solana, and pay testers only after you review their screen and microphone recordings.",
+  waitlistSubhead:
+    "Pre-launch: join the waitlist on the home page. Demos today run on Solana devnet with test USDC until we flip mainnet live.",
+  vault: {
+    kicker: "Vault model",
+    heading: "One study, one vault lane",
+    body: "When you fund a study, USDC moves from your wallet into a program-controlled account tied to that study ID. Other brands cannot touch it. You can trace deposits and payouts on a Solana explorer.",
+  },
+  pricing: {
+    kicker: "Pricing",
+    heading: "Transparent fees like a payout line item",
+    body: "Stripe-style clarity: you see what happens on deposit versus payout. No surprise charges when you lock study budget.",
+  },
+  faqHeading: "Common brand questions",
+} as const;
+
+export const testerPageCopy = {
+  kicker: "Testers",
+  headline: "Earn USDC for thoughtful usability sessions.",
+  subhead:
+    "Browse open studies, record screen and microphone walkthroughs on your schedule, and receive USDC when brands approve. No email signup: your wallet is your account.",
+  waitlistSubhead:
+    "Pre-launch: join the waitlist for first access. Until launch, wallet sign-in and the public feed are devnet demos with test USDC, not mainnet earnings.",
+  earnings: {
+    kicker: "Earnings",
+    heading: "USDC payouts you can verify",
+    bodyLive:
+      "Compensation is shown up front on each study card. Approved payouts settle on Solana in USDC to the wallet you connect. You can follow vault balances and payout transactions on an explorer.",
+    bodyWaitlist:
+      "Compensation will be listed on each study before you accept. After launch, approved payouts settle on Solana in USDC to your wallet. Devnet demos use test USDC only.",
+    feedCta: "Open the tester feed after you connect and sign in.",
+  },
+  recordingHeading: "What you need before you hit record",
+  privacy: {
+    heading: "Your data stays scoped to the study",
+    body: "Recordings are tied to a single submission. Brands review them for research quality, not for resale. You control when capture starts by accepting a study and granting browser permissions.",
+  },
+  faqHeading: "Common tester questions",
+} as const;
+
+export const howItWorksCopy = {
+  title: "How Trust Fund handles your money",
+  intro:
+    "Trust Fund connects brands and remote testers for unmoderated screen-and-mic sessions, with study budgets held in USDC on Solana, not in an opaque company wallet. You sign with your own wallet; on-chain rules decide when funds move.",
+  waitlistNote:
+    "While the site is in pre-launch waitlist mode, the marketplace and wallet flows may be limited to devnet demos with test USDC. Mainnet USDC payouts begin when we announce live launch.",
+} as const;
+
+export const pressPageCopy = {
+  kicker: "Press",
+  headline: "Name, colors, and copy you can reprint.",
+  subhead: "Light theme, USDC blue, no fake logos. If a lockup is not on this page, do not invent one.",
+  boilerplate:
+    "Trust Fund is a Solana marketplace for unmoderated remote usability tests. Brands lock study budgets in isolated USDC vaults. Testers record screen and microphone sessions in desktop Chrome and earn USDC when a brand approves. The platform fee is taken on payout, not on deposit. There is no email-first signup: a wallet session is the account.",
+  boilerplateWaitlistSuffix:
+    " The product is in a pre-launch waitlist phase; public demos may use Solana devnet and test USDC until mainnet go-live.",
+} as const;

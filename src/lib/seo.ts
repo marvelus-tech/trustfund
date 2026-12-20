@@ -9,7 +9,7 @@ export const AUTH_ROBOTS = { index: false, follow: false } as const;
 export const descriptions = {
   layout:
     "Trust Fund is a Solana marketplace for unmoderated usability tests. Brands lock USDC in per-study vaults; testers record sessions and get paid on approval.",
-  home: "Brands fund remote usability tests in isolated USDC vaults on Solana. Testers record screen and mic, then earn USDC when a brand approves the session.",
+  home: "Join the Trust Fund waitlist: USDC user testing with per-study vaults on Solana. Testers record screen and mic; brands approve before payout. Devnet demos use test USDC.",
   brand:
     "Fund an isolated USDC vault for each Solana usability study. Review recordings, approve testers, and pay a transparent platform fee only on approved payouts.",
   tester:

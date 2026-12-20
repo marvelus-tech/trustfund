@@ -49,7 +49,7 @@ npm run dev
 | `PLATFORM_FEE_BPS` | Fee on **payout** (not deposit), e.g. 500 = 5% |
 | `NEXT_PUBLIC_APP_URL` | SIWS URI + domain line; on Vercel set to **production URL** (e.g. `https://trustfund.vercel.app`, no trailing slash) |
 | `NEXT_PUBLIC_LAUNCH_MODE` | `waitlist` (default) or `live`. Waitlist serves pre-launch `/`; live serves the marketplace home. |
-| `NEXT_PUBLIC_LAUNCH_AT` | Optional UTC ISO countdown target for pre-launch home. |
+| `NEXT_PUBLIC_LAUNCH_AT` | Optional UTC ISO countdown target for pre-launch home. When unset, countdown targets 14 days after the Next.js build (`NEXT_PUBLIC_BUILD_TIMESTAMP`). |
 | `WAITLIST_WEBHOOK_URL` | Optional; used when `DATABASE_URL` is absent (otherwise 503 on waitlist POST). |
 | `ADMIN_EXPORT_TOKEN` | Optional Bearer for `GET /api/admin/waitlist` (also accepts `SEED_DEMO_TOKEN`). |
 

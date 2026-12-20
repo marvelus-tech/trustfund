@@ -55,11 +55,13 @@ export function PreLaunchCountdown({ launchAtIso }: { launchAtIso: string | null
   }
 
   return (
-    <div className="flex flex-wrap gap-3 sm:gap-4" role="timer" aria-live="off">
-      <CountdownUnit label="Days" value={pad(parts.days)} />
-      <CountdownUnit label="Hours" value={pad(parts.hours)} />
-      <CountdownUnit label="Minutes" value={pad(parts.minutes)} />
-      <CountdownUnit label="Seconds" value={pad(parts.seconds)} />
+    <div className="space-y-2">
+      <div className="flex flex-wrap gap-3 sm:gap-4" role="timer" aria-live="off">
+        <CountdownUnit label="Days" value={pad(parts.days)} />
+        <CountdownUnit label="Hours" value={pad(parts.hours)} />
+        <CountdownUnit label="Minutes" value={pad(parts.minutes)} />
+        <CountdownUnit label="Seconds" value={pad(parts.seconds)} />
+      </div>
     </div>
   );
 }

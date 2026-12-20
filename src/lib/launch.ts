@@ -15,13 +15,32 @@ export function isLiveMode(): boolean {
   return getLaunchMode() === "live";
 }
 
-/** Parsed launch instant (UTC ISO in env). Invalid/missing → null. */
-export function getLaunchAt(): Date | null {
-  const raw = process.env.NEXT_PUBLIC_LAUNCH_AT?.trim();
+const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
+
+function buildTimestampMs(): number | null {
+  const raw = process.env.NEXT_PUBLIC_BUILD_TIMESTAMP?.trim();
   if (!raw) return null;
   const ms = Date.parse(raw);
-  if (Number.isNaN(ms)) return null;
-  return new Date(ms);
+  return Number.isNaN(ms) ? null : ms;
+}
+
+/** Parsed launch instant (UTC ISO in env). Invalid/missing → 14 days after build time. */
+export function getLaunchAt(): Date | null {
+  const raw = process.env.NEXT_PUBLIC_LAUNCH_AT?.trim();
+  if (raw) {
+    const ms = Date.parse(raw);
+    if (!Number.isNaN(ms)) return new Date(ms);
+  }
+  const buildMs = buildTimestampMs();
+  if (buildMs === null) return null;
+  return new Date(buildMs + FOURTEEN_DAYS_MS);
+}
+
+/** True when launch target is inferred from build time, not explicit env. */
+export function isLaunchAtBuildDefault(): boolean {
+  const raw = process.env.NEXT_PUBLIC_LAUNCH_AT?.trim();
+  if (raw && !Number.isNaN(Date.parse(raw))) return false;
+  return buildTimestampMs() !== null;
 }
 
 export function getLaunchAtIso(): string | null {

@@ -5,6 +5,8 @@ import { ArchitectureDiagram } from "@/components/marketing/ArchitectureDiagram"
 import { MoneyFlowDiagram } from "@/components/marketing/MoneyFlowDiagram";
 import { VaultIsolationDiagram } from "@/components/marketing/VaultIsolationDiagram";
 
+import { howItWorksCopy } from "@/lib/marketing/prelaunch-copy";
+import { isWaitlistMode } from "@/lib/launch";
 import { descriptions, pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -38,13 +40,14 @@ export default function HowItWorksPage() {
     <article className="mx-auto max-w-3xl space-y-12">
       <header className="space-y-4">
         <h1 className="text-3xl font-medium tracking-tight text-tf-text md:text-4xl">
-          How Trust Fund handles your money
+          {howItWorksCopy.title}
         </h1>
-        <p className="text-lg text-tf-muted">
-          Trust Fund connects brands and remote testers for unmoderated screen-and-mic sessions,
-          with study budgets held in USDC on Solana, not in an opaque company wallet. You sign with
-          your own wallet; on-chain rules decide when funds move.
-        </p>
+        <p className="text-lg text-tf-muted">{howItWorksCopy.intro}</p>
+        {isWaitlistMode() ? (
+          <p className="rounded-lg border border-tf-border bg-tf-subtle px-4 py-3 text-sm text-tf-muted">
+            {howItWorksCopy.waitlistNote}
+          </p>
+        ) : null}
       </header>
 
       <section className="space-y-4" aria-labelledby="brands-heading">
