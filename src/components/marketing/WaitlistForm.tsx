@@ -1,22 +1,20 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 
 import { prelaunchHome } from "@/lib/marketing/prelaunch-copy";
-import { WAITLIST_REF_SESSION_KEY } from "@/lib/waitlist-referral-shared";
+import {
+  WAITLIST_REF_SESSION_KEY,
+  writeReferralSnapshot,
+  referralUrlForCode,
+} from "@/lib/waitlist-referral-shared";
 import type { WaitlistSegmentInput } from "@/lib/waitlist-schema";
 
 const { sectionB } = prelaunchHome;
 
-type FormState = "idle" | "loading" | "success" | "error";
+type FormState = "idle" | "loading" | "error";
 type WizardStep = 1 | 2;
-
-type TesterReferralState = {
-  referralCode: string;
-  referralUrl: string;
-  pendingReferralsCount: number;
-  verifiedReferralsCount: number;
-};
 
 const inputClass =
   "w-full rounded-lg border border-tf-border bg-white px-3 py-2.5 text-sm text-tf-text shadow-sm focus-tf";
@@ -31,20 +29,8 @@ function readStoredReferralCode(): string | undefined {
   }
 }
 
-function clientReferralUrl(serverUrl: string): string {
-  const origin =
-    process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ||
-    (typeof window !== "undefined" ? window.location.origin : "");
-  if (!origin) return serverUrl;
-  try {
-    const parsed = new URL(serverUrl);
-    return `${origin}${parsed.pathname}${parsed.search}`;
-  } catch {
-    return serverUrl;
-  }
-}
-
 export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: WaitlistSegmentInput }) {
+  const router = useRouter();
   const [segment, setSegment] = useState<WaitlistSegmentInput>(defaultSegment);
   const [wizardStep, setWizardStep] = useState<WizardStep>(1);
   const [email, setEmail] = useState("");
@@ -54,8 +40,6 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
   const [website, setWebsite] = useState("");
   const [state, setState] = useState<FormState>("idle");
   const [error, setError] = useState<string | null>(null);
-  const [testerReferral, setTesterReferral] = useState<TesterReferralState | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const stepPanelId = useId();
   const stepFocusRef = useRef<HTMLButtonElement>(null);
@@ -113,20 +97,28 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
         setError(data.error ?? "Could not save your spot. Try again.");
         return;
       }
-      if (
-        segment === "tester" &&
-        data.referralCode &&
-        data.referralUrl &&
-        typeof data.pendingReferralsCount === "number"
-      ) {
-        setTesterReferral({
+
+      if (segment === "brand") {
+        router.push("/waitlist/confirmed?role=brand");
+        return;
+      }
+
+      if (data.referralCode) {
+        const referralUrl =
+          typeof window !== "undefined"
+            ? referralUrlForCode(data.referralCode, window.location.origin)
+            : (data.referralUrl ?? referralUrlForCode(data.referralCode));
+        writeReferralSnapshot({
           referralCode: data.referralCode,
-          referralUrl: clientReferralUrl(data.referralUrl),
-          pendingReferralsCount: data.pendingReferralsCount,
+          referralUrl,
+          pendingReferralsCount: data.pendingReferralsCount ?? 0,
           verifiedReferralsCount: data.verifiedReferralsCount ?? 0,
         });
+        router.push(`/waitlist/confirmed?code=${encodeURIComponent(data.referralCode)}`);
+        return;
       }
-      setState("success");
+
+      router.push("/waitlist/confirmed?role=tester");
     } catch {
       setState("error");
       setError("Network error. Check your connection and try again.");
@@ -135,105 +127,6 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
 
   const shellClass =
     "space-y-5 rounded-2xl border border-tf-border bg-tf-bg p-5 shadow-sm sm:p-6";
-
-  if (state === "success" && segment === "tester" && testerReferral) {
-    const refCopy = sectionB.testerReferral;
-    const shareUrl = `https://twitter.com/intent/tweet?${new URLSearchParams({
-      text: `${refCopy.shareTweet} ${testerReferral.referralUrl}`,
-    }).toString()}`;
-
-    return (
-      <div id="waitlist" className={shellClass} role="status" aria-live="polite">
-        <p className="tf-section-label">{refCopy.step3Eyebrow}</p>
-        <p className="text-lg font-medium text-tf-text">{refCopy.successTitle}</p>
-        <p className="text-sm text-tf-muted">
-          {refCopy.successLead} We will email{" "}
-          <span className="font-medium text-tf-text">{email.trim()}</span> at launch.
-        </p>
-
-        <div className="space-y-2 rounded-xl border border-tf-border bg-white p-4">
-          <p className="text-sm font-medium text-tf-text">{refCopy.linkLabel}</p>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <input
-              readOnly
-              value={testerReferral.referralUrl}
-              className={`${inputClass} font-mono text-xs sm:flex-1`}
-              onFocus={(e) => e.target.select()}
-            />
-            <button
-              type="button"
-              className="tf-btn-secondary focus-tf shrink-0 px-4 py-2.5 text-sm"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(testerReferral.referralUrl);
-                  setCopied(true);
-                  window.setTimeout(() => setCopied(false), 2000);
-                } catch {
-                  setCopied(false);
-                }
-              }}
-            >
-              {copied ? "Copied" : refCopy.copyLabel}
-            </button>
-          </div>
-          <a
-            href={shareUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex text-sm font-medium text-tf-link hover:text-tf-accent-dim focus-tf"
-          >
-            {refCopy.shareLabel}
-          </a>
-        </div>
-
-        <dl className="grid grid-cols-2 gap-3 text-sm">
-          <div className="rounded-lg border border-tf-border bg-white px-3 py-2.5">
-            <dt className="text-tf-muted">{refCopy.pendingLabel}</dt>
-            <dd className="text-xl font-medium tabular-nums text-tf-text">
-              {testerReferral.pendingReferralsCount}
-            </dd>
-          </div>
-          <div className="rounded-lg border border-tf-border bg-white px-3 py-2.5">
-            <dt className="text-tf-muted">{refCopy.verifiedLabel}</dt>
-            <dd className="text-xl font-medium tabular-nums text-tf-text">
-              {testerReferral.verifiedReferralsCount}
-            </dd>
-          </div>
-        </dl>
-
-        <div className="space-y-3">
-          <p className="text-sm font-medium text-tf-text">{refCopy.ladderHeading}</p>
-          <p className="text-xs text-tf-muted">{refCopy.ladderNote}</p>
-          <ul className="space-y-2">
-            {refCopy.tiers.map((tier) => (
-              <li
-                key={tier.threshold}
-                className="rounded-lg border border-tf-border bg-white px-3 py-2.5 text-sm"
-              >
-                <p className="font-medium text-tf-text">{tier.title}</p>
-                <p className="mt-0.5 text-pretty text-tf-muted">{tier.body}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs text-pretty text-tf-muted">{refCopy.topTenNote}</p>
-        </div>
-
-        <p className="text-xs text-pretty text-tf-muted">{refCopy.antiSybil}</p>
-      </div>
-    );
-  }
-
-  if (state === "success") {
-    return (
-      <div id="waitlist" className={shellClass} role="status" aria-live="polite">
-        <p className="text-lg font-medium text-tf-text">{sectionB.successTitle}</p>
-        <p className="text-sm text-tf-muted">
-          We will email you at <span className="font-medium text-tf-text">{email.trim()}</span>.{" "}
-          {segment === "brand" ? sectionB.successBodyBrand : sectionB.successBodyTester}
-        </p>
-      </div>
-    );
-  }
 
   return (
     <div id="waitlist" className={shellClass}>

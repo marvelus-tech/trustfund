@@ -4,6 +4,8 @@ import { WaitlistSegment } from "@prisma/client";
 
 import { prisma } from "@/lib/db";
 import { SITE_URL } from "@/lib/site";
+import { normalizeReferralCode } from "@/lib/waitlist-referral-shared";
+import { hasWaitlistDatabase } from "@/lib/waitlist-persist";
 
 export { WAITLIST_REF_SESSION_KEY, normalizeReferralCode } from "@/lib/waitlist-referral-shared";
 
@@ -58,6 +60,33 @@ export async function resolveValidReferrerCode(
 }
 
 /** Pre-launch: verified referrals stay 0 until wallet + sample test at launch. */
+export type WaitlistReferralStatusPayload = {
+  referralCode: string;
+  referralUrl: string;
+  pendingReferralsCount: number;
+  verifiedReferralsCount: number;
+};
+
+export async function getReferralStatusForCode(
+  rawCode: string,
+): Promise<WaitlistReferralStatusPayload | null> {
+  const code = normalizeReferralCode(rawCode);
+  if (!code || !hasWaitlistDatabase()) return null;
+
+  const lead = await prisma.waitlistLead.findFirst({
+    where: { referralCode: code, segment: WaitlistSegment.TESTER },
+    select: { referralCode: true },
+  });
+  if (!lead?.referralCode) return null;
+
+  const counts = await countReferralsForCode(lead.referralCode);
+  return {
+    referralCode: lead.referralCode,
+    referralUrl: buildReferralUrl(lead.referralCode),
+    ...counts,
+  };
+}
+
 export async function countReferralsForCode(referralCode: string): Promise<{
   pendingReferralsCount: number;
   verifiedReferralsCount: number;

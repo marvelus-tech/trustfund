@@ -77,6 +77,25 @@ export async function GET() {
           },
         },
       },
+      "/api/waitlist/status": {
+        get: {
+          operationId: "getWaitlistReferralStatus",
+          summary: "Non-PII referral counts for a tester code",
+          parameters: [
+            {
+              name: "code",
+              in: "query",
+              required: true,
+              schema: { type: "string" },
+            },
+          ],
+          responses: {
+            "200": { description: "Referral status" },
+            "400": { description: "Invalid code" },
+            "404": { description: "Unknown code" },
+          },
+        },
+      },
     },
   };
 
