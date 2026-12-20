@@ -37,7 +37,7 @@ export async function GET(request: Request) {
   });
 
   if (format === "csv") {
-    const header = "id,email,segment,name,company,source,created_at";
+    const header = "id,email,segment,name,company,what_to_test,source,created_at";
     const lines = rows.map((r) =>
       [
         r.id,
@@ -45,6 +45,7 @@ export async function GET(request: Request) {
         r.segment,
         csvEscape(r.name ?? ""),
         csvEscape(r.company ?? ""),
+        csvEscape(r.whatToTest ?? ""),
         csvEscape(r.source ?? ""),
         r.createdAt.toISOString(),
       ].join(","),

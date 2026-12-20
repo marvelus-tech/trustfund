@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 
 import { prelaunchHome } from "@/lib/marketing/prelaunch-copy";
 import type { WaitlistSegmentInput } from "@/lib/waitlist-schema";
@@ -8,15 +8,36 @@ import type { WaitlistSegmentInput } from "@/lib/waitlist-schema";
 const { sectionB } = prelaunchHome;
 
 type FormState = "idle" | "loading" | "success" | "error";
+type WizardStep = 1 | 2;
+
+const inputClass =
+  "w-full rounded-lg border border-tf-border bg-white px-3 py-2.5 text-sm text-tf-text shadow-sm focus-tf";
 
 export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: WaitlistSegmentInput }) {
   const [segment, setSegment] = useState<WaitlistSegmentInput>(defaultSegment);
+  const [wizardStep, setWizardStep] = useState<WizardStep>(1);
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
+  const [whatToTest, setWhatToTest] = useState("");
   const [website, setWebsite] = useState("");
   const [state, setState] = useState<FormState>("idle");
   const [error, setError] = useState<string | null>(null);
+
+  const stepPanelId = useId();
+  const stepFocusRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (wizardStep !== 2) return;
+    const id = requestAnimationFrame(() => stepFocusRef.current?.focus());
+    return () => cancelAnimationFrame(id);
+  }, [wizardStep, segment]);
+
+  function chooseSegment(next: WaitlistSegmentInput) {
+    setSegment(next);
+    setError(null);
+    setWizardStep(2);
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -39,6 +60,7 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
           segment,
           name: name.trim() || undefined,
           company: company.trim() || undefined,
+          whatToTest: whatToTest.trim() || undefined,
           website,
           source: "prelaunch-home",
         }),
@@ -56,15 +78,14 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
     }
   }
 
+  const shellClass =
+    "space-y-5 rounded-2xl border border-tf-border bg-tf-bg p-5 shadow-sm sm:p-6";
+
   if (state === "success") {
     return (
-      <div
-        className="rounded-2xl border border-tf-accent/30 bg-tf-accent/5 p-6"
-        role="status"
-        aria-live="polite"
-      >
+      <div id="waitlist" className={shellClass} role="status" aria-live="polite">
         <p className="text-lg font-medium text-tf-text">{sectionB.successTitle}</p>
-        <p className="mt-2 text-sm text-tf-muted">
+        <p className="text-sm text-tf-muted">
           We will email you at <span className="font-medium text-tf-text">{email.trim()}</span>.{" "}
           {segment === "brand" ? sectionB.successBodyBrand : sectionB.successBodyTester}
         </p>
@@ -73,127 +94,196 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
   }
 
   return (
-    <form
-      id="waitlist"
-      onSubmit={onSubmit}
-      className="space-y-5 rounded-2xl border border-tf-border bg-tf-bg p-6 shadow-sm sm:p-8"
-      noValidate
-    >
-      <div className="space-y-2">
-        <p className="tf-section-label">{sectionB.kicker}</p>
-        <fieldset>
-          <legend className="sr-only">I am joining as</legend>
-          <div className="flex flex-wrap gap-2">
-            <SegmentToggle
-              active={segment === "tester"}
-              onClick={() => setSegment("tester")}
+    <div id="waitlist" className={shellClass}>
+      {wizardStep === 1 ? (
+        <MotionPanel key="step1" className="space-y-4">
+          <div className="space-y-2">
+            <p className="tf-section-label">{sectionB.step1Eyebrow}</p>
+            <h2 className="text-lg font-medium tracking-tight text-tf-text">{sectionB.step1Question}</h2>
+          </div>
+          <MotionPanel role="group" aria-label={sectionB.step1Question} className="space-y-3">
+            <SegmentChoice
               label={sectionB.tabs.tester.label}
               hint={sectionB.tabs.tester.hint}
+              onChoose={() => chooseSegment("tester")}
             />
-            <SegmentToggle
-              active={segment === "brand"}
-              onClick={() => setSegment("brand")}
+            <SegmentChoice
               label={sectionB.tabs.brand.label}
               hint={sectionB.tabs.brand.hint}
+              onChoose={() => chooseSegment("brand")}
             />
-          </div>
-        </fieldset>
-      </div>
+          </MotionPanel>
+          <p className="text-xs text-tf-muted">{sectionB.footnote}</p>
+        </MotionPanel>
+      ) : (
+        <form onSubmit={onSubmit} noValidate className="space-y-4">
+          <MotionPanel key="step2" id={stepPanelId} className="space-y-4">
+            <MotionPanel className="flex flex-wrap items-center gap-3">
+              <button
+                ref={stepFocusRef}
+                type="button"
+                data-step-focus
+                className="inline-flex items-center gap-1 rounded text-sm font-medium text-tf-link hover:text-tf-accent-dim focus-tf"
+                onClick={() => {
+                  setWizardStep(1);
+                  setError(null);
+                  setState("idle");
+                }}
+              >
+                <span aria-hidden>←</span> {sectionB.backLabel}
+              </button>
+              <p className="tf-section-label" aria-live="polite">
+                {segment === "brand" ? sectionB.step2Brand : sectionB.step2Tester}
+              </p>
+            </MotionPanel>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block space-y-1.5 sm:col-span-2">
-          <span className="text-sm font-medium text-tf-text">Email</span>
-          <input
-            type="email"
-            name="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg border border-tf-border bg-white px-3 py-2.5 text-sm text-tf-text shadow-sm focus-tf"
-            placeholder="you@company.com"
-          />
-        </label>
-        <label className="block space-y-1.5">
-          <span className="text-sm font-medium text-tf-text">Name (optional)</span>
-          <input
-            type="text"
-            name="name"
-            autoComplete="name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-lg border border-tf-border bg-white px-3 py-2.5 text-sm text-tf-text shadow-sm focus-tf"
-          />
-        </label>
-        {segment === "brand" ? (
-          <label className="block space-y-1.5">
-            <span className="text-sm font-medium text-tf-text">Company (optional)</span>
-            <input
-              type="text"
-              name="company"
-              autoComplete="organization"
-              value={company}
-              onChange={(e) => setCompany(e.target.value)}
-              className="w-full rounded-lg border border-tf-border bg-white px-3 py-2.5 text-sm text-tf-text shadow-sm focus-tf"
-            />
-          </label>
-        ) : (
-          <div className="hidden sm:block" aria-hidden />
-        )}
-      </div>
+            {segment === "tester" ? (
+              <MotionPanel className="space-y-4">
+                <label className="block space-y-1.5">
+                  <span className="text-sm font-medium text-tf-text">
+                    {sectionB.fields.tester.email}
+                  </span>
+                  <input
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className={inputClass}
+                    placeholder={sectionB.fields.tester.emailPlaceholder}
+                  />
+                </label>
+                <label className="block space-y-1.5">
+                  <span className="text-sm font-medium text-tf-text">
+                    {sectionB.fields.tester.name}
+                  </span>
+                  <input
+                    type="text"
+                    name="name"
+                    autoComplete="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className={inputClass}
+                  />
+                </label>
+              </MotionPanel>
+            ) : (
+              <MotionPanel className="space-y-4">
+                <label className="block space-y-1.5">
+                  <span className="text-sm font-medium text-tf-text">
+                    {sectionB.fields.brand.email}
+                  </span>
+                  <input
+                    type="email"
+                    name="email"
+                    autoComplete="work email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className={inputClass}
+                    placeholder={sectionB.fields.brand.emailPlaceholder}
+                  />
+                </label>
+                <label className="block space-y-1.5">
+                  <span className="text-sm font-medium text-tf-text">
+                    {sectionB.fields.brand.businessName}
+                  </span>
+                  <input
+                    type="text"
+                    name="company"
+                    autoComplete="organization"
+                    value={company}
+                    onChange={(e) => setCompany(e.target.value)}
+                    className={inputClass}
+                  />
+                </label>
+                <label className="block space-y-1.5">
+                  <span className="text-sm font-medium text-tf-text">
+                    {sectionB.fields.brand.whatToTest}
+                  </span>
+                  <textarea
+                    name="whatToTest"
+                    rows={3}
+                    value={whatToTest}
+                    onChange={(e) => setWhatToTest(e.target.value)}
+                    className={`${inputClass} resize-y min-h-[5rem]`}
+                  />
+                </label>
+              </MotionPanel>
+            )}
 
-      <label className="sr-only" aria-hidden>
-        Website
-        <input
-          tabIndex={-1}
-          autoComplete="off"
-          value={website}
-          onChange={(e) => setWebsite(e.target.value)}
-        />
-      </label>
+            <label className="sr-only" aria-hidden>
+              Website
+              <input
+                tabIndex={-1}
+                autoComplete="off"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+              />
+            </label>
 
-      {error ? (
-        <p className="text-sm text-red-700" role="alert">
-          {error}
-        </p>
-      ) : null}
+            {error ? (
+              <p className="text-sm text-red-700" role="alert">
+                {error}
+              </p>
+            ) : null}
 
-      <button
-        type="submit"
-        disabled={state === "loading"}
-        className="tf-btn-primary focus-tf w-full sm:w-auto disabled:opacity-60"
-      >
-        {state === "loading" ? "Saving…" : sectionB.submitLabel}
-      </button>
-      <p className="text-xs text-tf-muted">{sectionB.footnote}</p>
-    </form>
+            <button
+              type="submit"
+              disabled={state === "loading"}
+              className="tf-btn-primary focus-tf w-full disabled:opacity-60"
+            >
+              {state === "loading"
+                ? "Saving…"
+                : segment === "brand"
+                  ? sectionB.submitBrand
+                  : sectionB.submitTester}
+            </button>
+          </MotionPanel>
+        </form>
+      )}
+    </div>
   );
 }
 
-function SegmentToggle({
-  active,
-  onClick,
+function MotionPanel({
+  children,
+  className = "",
+  ...props
+}: HTMLAttributes<HTMLDivElement> & { children: ReactNode }) {
+  return (
+    <div className={`waitlist-wizard-panel ${className}`} {...props}>
+      {children}
+    </div>
+  );
+}
+
+function SegmentChoice({
   label,
   hint,
+  onChoose,
 }: {
-  active: boolean;
-  onClick: () => void;
   label: string;
   hint: string;
+  onChoose: () => void;
 }) {
   return (
     <button
       type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`rounded-xl border px-4 py-3 text-left transition-colors focus-tf ${
-        active
-          ? "border-tf-accent bg-tf-accent/10 text-tf-text"
-          : "border-tf-border bg-white text-tf-muted hover:border-tf-accent/40"
-      }`}
+      onClick={onChoose}
+      className="group waitlist-segment-choice flex w-full items-center justify-between gap-4 rounded-xl border border-tf-border bg-white px-4 py-3.5 text-left transition-[border-color,box-shadow] duration-200 focus-tf hover:border-tf-accent/45 hover:shadow-sm"
     >
-      <span className="block text-sm font-medium">{label}</span>
-      <span className="block text-xs opacity-80">{hint}</span>
+      <span className="min-w-0">
+        <span className="block text-sm font-medium text-tf-text">{label}</span>
+        <span className="mt-1 block text-xs text-pretty text-tf-muted">{hint}</span>
+      </span>
+      <span
+        className="shrink-0 text-tf-accent opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+        aria-hidden
+      >
+        →
+      </span>
     </button>
   );
 }

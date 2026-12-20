@@ -16,6 +16,11 @@ export const prelaunchHome = {
   /** Section B — waitlist card */
   sectionB: {
     kicker: "Waitlist",
+    step1Eyebrow: "STEP 1 OF 2",
+    step1Question: "How do you want to join?",
+    step2Tester: "Step 2 of 2 · Tester",
+    step2Brand: "Step 2 of 2 · Brand",
+    backLabel: "Back",
     tabs: {
       tester: {
         label: "Get paid to test",
@@ -26,6 +31,21 @@ export const prelaunchHome = {
         hint: "Lock USDC per study in its own vault. Pay only when you approve.",
       },
     },
+    fields: {
+      tester: {
+        email: "Email",
+        name: "Name (optional)",
+        emailPlaceholder: "you@email.com",
+      },
+      brand: {
+        email: "Work email",
+        businessName: "Business name",
+        whatToTest: "What do you want to test?",
+        emailPlaceholder: "you@company.com",
+      },
+    },
+    submitTester: "Join waitlist",
+    submitBrand: "Join waitlist",
     submitLabel: "Join waitlist",
     footnote: "No wallet required yet. We only use your email for launch updates.",
     successTitle: "You are on the list.",

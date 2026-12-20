@@ -8,6 +8,7 @@ export const waitlistSubmitSchema = z.object({
   segment: waitlistSegmentSchema,
   name: z.string().trim().max(120).optional(),
   company: z.string().trim().max(160).optional(),
+  whatToTest: z.string().trim().max(500).optional(),
   /** Honeypot — bots fill this; server ignores non-empty values. */
   website: z.string().optional(),
   source: z.string().trim().max(80).optional(),
