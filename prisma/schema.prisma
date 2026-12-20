@@ -162,19 +162,22 @@ model Payment {
 }
 
 model WaitlistLead {
-  id        String          @id @default(cuid())
-  email     String
-  segment   WaitlistSegment
-  name        String?
-  company     String?
-  whatToTest  String?         @map("what_to_test")
-  source      String?
-  ipHash    String?         @map("ip_hash")
-  userAgent String?         @map("user_agent")
-  createdAt DateTime        @default(now()) @map("created_at")
-  updatedAt DateTime        @updatedAt @map("updated_at")
+  id             String          @id @default(cuid())
+  email          String
+  segment        WaitlistSegment
+  name           String?
+  company        String?
+  whatToTest     String?         @map("what_to_test")
+  source         String?
+  referralCode   String?         @unique @map("referral_code")
+  referredByCode String?         @map("referred_by_code")
+  ipHash         String?         @map("ip_hash")
+  userAgent      String?         @map("user_agent")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
 
   @@unique([email, segment])
   @@index([segment])
+  @@index([referredByCode])
   @@map("waitlist_leads")
 }

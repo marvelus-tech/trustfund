@@ -72,6 +72,47 @@ export const prelaunchHome = {
     successBodyBrand:
       "We will email you when brand vault funding opens. Until then, demos stay on devnet test USDC.",
   },
+  waitlistConfirmed: {
+    backHome: "← Back to home",
+    tester: {
+      title: "You're on the tester waitlist.",
+      lead: "Share your link to move up. We email you when studies open.",
+      linkLabel: "Your referral link",
+      copyLabel: "Copy link",
+      shareLabel: "Share on X",
+      shareTweet:
+        "Joined the Trust Fund tester waitlist — paid USDC usability studies on Solana after brand approval. Early access link:",
+      pendingLabel: "Pending",
+      verifiedLabel: "Verified",
+      ladderHeading: "Referral ladder",
+      tiers: [
+        {
+          title: "1–2 verified",
+          body: "Priority queue when studies open.",
+        },
+        {
+          title: "3 verified",
+          body: "Early access wave before the public feed.",
+        },
+        {
+          title: "5 verified",
+          body: "First pick on new studies when we launch.",
+        },
+      ],
+      topTenNote:
+        "Top 10: Founding Cohort with guaranteed first-pick on opening studies.",
+      antiSybil:
+        "Pending counts email signups from your link. Verified means wallet connected plus sample test passed at launch. Duplicate or junk accounts do not count.",
+    },
+    brand: {
+      title: "You're on the brand waitlist.",
+      lead: "We will email you when vault funding opens for live studies.",
+      foundingNote:
+        "Founding-10: the first 10 Solana teams on the waitlist lock in 10% buyer-side fee vs 20% list. See how fees and USDC flow on the money map.",
+      homeLink: "Back to home",
+      moneyMapLink: "Read the money map",
+    },
+  },
   /** Section C — below-fold contrasts */
   sectionC: {
     kicker: "Why it is different",

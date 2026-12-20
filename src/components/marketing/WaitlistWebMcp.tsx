@@ -51,6 +51,10 @@ export function WaitlistWebMcp({ launchAtIso }: { launchAtIso: string | null }) 
           name: { type: "string" },
           company: { type: "string" },
           whatToTest: { type: "string" },
+          referredByCode: {
+            type: "string",
+            description: "Optional tester referral code (8 chars).",
+          },
         },
         required: ["email", "segment"],
         additionalProperties: false,

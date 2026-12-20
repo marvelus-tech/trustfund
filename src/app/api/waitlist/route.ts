@@ -48,6 +48,7 @@ export async function POST(request: Request) {
       ok: true,
       created: result.created,
       id: result.id,
+      ...(result.referral ? result.referral : {}),
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Persist failed";

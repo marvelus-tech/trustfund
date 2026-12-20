@@ -58,16 +58,41 @@ export async function GET() {
                       description: "Honeypot; must be empty.",
                     },
                     source: { type: "string" },
+                    referredByCode: {
+                      type: "string",
+                      description: "Tester referral code; ignored for brand segment.",
+                    },
                   },
                 },
               },
             },
           },
           responses: {
-            "200": { description: "Accepted" },
+            "200": {
+              description: "Accepted; tester responses include referralCode, referralUrl, counts.",
+            },
             "400": { description: "Validation error" },
             "429": { description: "Rate limited" },
             "503": { description: "Storage not configured" },
+          },
+        },
+      },
+      "/api/waitlist/status": {
+        get: {
+          operationId: "getWaitlistReferralStatus",
+          summary: "Non-PII referral counts for a tester code",
+          parameters: [
+            {
+              name: "code",
+              in: "query",
+              required: true,
+              schema: { type: "string" },
+            },
+          ],
+          responses: {
+            "200": { description: "Referral status" },
+            "400": { description: "Invalid code" },
+            "404": { description: "Unknown code" },
           },
         },
       },

@@ -12,6 +12,8 @@ export const waitlistSubmitSchema = z.object({
   /** Honeypot — bots fill this; server ignores non-empty values. */
   website: z.string().optional(),
   source: z.string().trim().max(80).optional(),
+  /** Tester referral code from ?ref= or sessionStorage; ignored for brand segment. */
+  referredByCode: z.string().trim().max(8).optional(),
 });
 
 export type WaitlistSubmitInput = z.infer<typeof waitlistSubmitSchema>;

@@ -1,19 +1,36 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 
 import { prelaunchHome } from "@/lib/marketing/prelaunch-copy";
+import {
+  WAITLIST_REF_SESSION_KEY,
+  writeReferralSnapshot,
+  referralUrlForCode,
+} from "@/lib/waitlist-referral-shared";
 import type { WaitlistSegmentInput } from "@/lib/waitlist-schema";
 
 const { sectionB } = prelaunchHome;
 
-type FormState = "idle" | "loading" | "success" | "error";
+type FormState = "idle" | "loading" | "error";
 type WizardStep = 1 | 2;
 
 const inputClass =
   "w-full rounded-lg border border-tf-border bg-white px-3 py-2.5 text-sm text-tf-text shadow-sm focus-tf";
 
+function readStoredReferralCode(): string | undefined {
+  if (typeof sessionStorage === "undefined") return undefined;
+  try {
+    const raw = sessionStorage.getItem(WAITLIST_REF_SESSION_KEY);
+    return raw?.trim() || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: WaitlistSegmentInput }) {
+  const router = useRouter();
   const [segment, setSegment] = useState<WaitlistSegmentInput>(defaultSegment);
   const [wizardStep, setWizardStep] = useState<WizardStep>(1);
   const [email, setEmail] = useState("");
@@ -51,6 +68,8 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
       return;
     }
 
+    const referredByCode = segment === "tester" ? readStoredReferralCode() : undefined;
+
     try {
       const res = await fetch("/api/waitlist", {
         method: "POST",
@@ -62,16 +81,44 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
           company: company.trim() || undefined,
           whatToTest: whatToTest.trim() || undefined,
           website,
+          referredByCode,
           source: "prelaunch-home",
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        referralCode?: string;
+        referralUrl?: string;
+        pendingReferralsCount?: number;
+        verifiedReferralsCount?: number;
+      };
       if (!res.ok) {
         setState("error");
         setError(data.error ?? "Could not save your spot. Try again.");
         return;
       }
-      setState("success");
+
+      if (segment === "brand") {
+        router.push("/waitlist/confirmed?role=brand");
+        return;
+      }
+
+      if (data.referralCode) {
+        const referralUrl =
+          typeof window !== "undefined"
+            ? referralUrlForCode(data.referralCode, window.location.origin)
+            : (data.referralUrl ?? referralUrlForCode(data.referralCode));
+        writeReferralSnapshot({
+          referralCode: data.referralCode,
+          referralUrl,
+          pendingReferralsCount: data.pendingReferralsCount ?? 0,
+          verifiedReferralsCount: data.verifiedReferralsCount ?? 0,
+        });
+        router.push(`/waitlist/confirmed?code=${encodeURIComponent(data.referralCode)}`);
+        return;
+      }
+
+      router.push("/waitlist/confirmed?role=tester");
     } catch {
       setState("error");
       setError("Network error. Check your connection and try again.");
@@ -80,18 +127,6 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
 
   const shellClass =
     "space-y-5 rounded-2xl border border-tf-border bg-tf-bg p-5 shadow-sm sm:p-6";
-
-  if (state === "success") {
-    return (
-      <div id="waitlist" className={shellClass} role="status" aria-live="polite">
-        <p className="text-lg font-medium text-tf-text">{sectionB.successTitle}</p>
-        <p className="text-sm text-tf-muted">
-          We will email you at <span className="font-medium text-tf-text">{email.trim()}</span>.{" "}
-          {segment === "brand" ? sectionB.successBodyBrand : sectionB.successBodyTester}
-        </p>
-      </div>
-    );
-  }
 
   return (
     <div id="waitlist" className={shellClass}>
