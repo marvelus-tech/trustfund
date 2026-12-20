@@ -7,7 +7,9 @@ export const APP_WALLET_NETWORK: WalletAdapterNetwork =
       ? WalletAdapterNetwork.Testnet
       : WalletAdapterNetwork.Devnet) as WalletAdapterNetwork;
 
-export function clusterLabel(cluster = process.env.NEXT_PUBLIC_SOLANA_CLUSTER ?? "devnet"): string {
+export function clusterLabel(
+  cluster = process.env.NEXT_PUBLIC_SOLANA_CLUSTER ?? "mainnet-beta",
+): string {
   switch (cluster) {
     case "mainnet-beta":
       return "mainnet";
@@ -18,7 +20,9 @@ export function clusterLabel(cluster = process.env.NEXT_PUBLIC_SOLANA_CLUSTER ??
   }
 }
 
-export function clusterHumanLabel(cluster = process.env.NEXT_PUBLIC_SOLANA_CLUSTER ?? "devnet"): string {
+export function clusterHumanLabel(
+  cluster = process.env.NEXT_PUBLIC_SOLANA_CLUSTER ?? "mainnet-beta",
+): string {
   switch (cluster) {
     case "mainnet-beta":
       return "Solana mainnet";

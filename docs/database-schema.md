@@ -11,6 +11,7 @@ Postgres via `DATABASE_URL`. Supabase is a valid host for Postgres and Storage b
 | `studies` | Brand study metadata, tasks JSON, funding fields, vault addresses |
 | `submissions` | Tester participation rows (fill logic Phase 3) |
 | `payments` | Deposit, hold, payout, refund, fee tracking |
+| `waitlist_leads` | Pre-launch segmented waitlist (`TESTER` \| `BRAND`), unique on `(email, segment)` |
 
 See `prisma/schema.prisma` for fields and enums.
 

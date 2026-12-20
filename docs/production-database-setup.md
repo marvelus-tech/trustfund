@@ -23,6 +23,8 @@ npx prisma db push
 npm run db:seed
 ```
 
+`prisma db push` also creates the `waitlist_leads` table used by the pre-launch segmented waitlist (`POST /api/waitlist`).
+
 Or on production after deploy (token is in Vercel env, not in git):
 
 ```bash
