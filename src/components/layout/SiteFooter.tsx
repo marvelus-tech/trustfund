@@ -27,7 +27,7 @@ export function SiteFooter() {
           <Link href="/how-it-works" className="inline-flex min-h-11 items-center hover:text-tf-muted focus-tf rounded">
             How it works
           </Link>
-          <Link href="/how-it-works#money-map" className="inline-flex min-h-11 items-center hover:text-tf-muted focus-tf rounded">
+          <Link href="/money-map" className="inline-flex min-h-11 items-center hover:text-tf-muted focus-tf rounded">
             Money map
           </Link>
           <Link href="/press" className="inline-flex min-h-11 items-center hover:text-tf-muted focus-tf rounded">

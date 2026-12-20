@@ -5,6 +5,9 @@ import { ArchitectureDiagram } from "@/components/marketing/ArchitectureDiagram"
 import { MoneyFlowDiagram } from "@/components/marketing/MoneyFlowDiagram";
 import { VaultIsolationDiagram } from "@/components/marketing/VaultIsolationDiagram";
 
+import { howItWorksCopy, monetizationCopy } from "@/lib/marketing/prelaunch-copy";
+import { formatFeePercent, platformFeeBpsFromEnv } from "@/lib/monetization";
+import { isWaitlistMode } from "@/lib/launch";
 import { descriptions, pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -18,7 +21,7 @@ function shortProgramId(programId: string): string {
 }
 
 export default function HowItWorksPage() {
-  const PLATFORM_FEE_BPS = Number(process.env.PLATFORM_FEE_BPS ?? "500");
+  const PLATFORM_FEE_BPS = platformFeeBpsFromEnv();
   const NEXT_PUBLIC_SOLANA_CLUSTER =
     process.env.NEXT_PUBLIC_SOLANA_CLUSTER ?? "devnet";
   const NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID =
@@ -26,7 +29,7 @@ export default function HowItWorksPage() {
     process.env.TRUSTFUND_PROGRAM_ID ??
     "HesUzke1bLkdcYvKKPBFcZd5ThYWLZ1E7ZU2rxNHZuxJ";
 
-  const feePercent = (PLATFORM_FEE_BPS / 100).toFixed(PLATFORM_FEE_BPS % 100 === 0 ? 0 : 1);
+  const feePercent = formatFeePercent(PLATFORM_FEE_BPS);
   const clusterLabel =
     NEXT_PUBLIC_SOLANA_CLUSTER === "devnet"
       ? "Solana devnet (test USDC)"
@@ -38,13 +41,14 @@ export default function HowItWorksPage() {
     <article className="mx-auto max-w-3xl space-y-12">
       <header className="space-y-4">
         <h1 className="text-3xl font-medium tracking-tight text-tf-text md:text-4xl">
-          How Trust Fund handles your money
+          {howItWorksCopy.title}
         </h1>
-        <p className="text-lg text-tf-muted">
-          Trust Fund connects brands and remote testers for unmoderated screen-and-mic sessions,
-          with study budgets held in USDC on Solana, not in an opaque company wallet. You sign with
-          your own wallet; on-chain rules decide when funds move.
-        </p>
+        <p className="text-lg text-tf-muted">{howItWorksCopy.intro}</p>
+        {isWaitlistMode() ? (
+          <p className="rounded-lg border border-tf-border bg-tf-subtle px-4 py-3 text-sm text-tf-muted">
+            {howItWorksCopy.waitlistNote}
+          </p>
+        ) : null}
       </header>
 
       <section className="space-y-4" aria-labelledby="brands-heading">
@@ -65,8 +69,8 @@ export default function HowItWorksPage() {
           </li>
           <li>
             On <strong className="font-medium text-tf-text">approve</strong>, the program transfers
-            USDC from the same study vault to the tester (minus a {feePercent}% platform fee taken
-            only on successful payouts). Rejections do not pay the tester.
+            the full listed payout to the tester plus a {feePercent}% buyer-side platform fee on top
+            ({monetizationCopy.perTesterExample}). Rejections do not pay the tester.
           </li>
           <li>
             <strong className="font-medium text-tf-text">Unused balance:</strong> when a study wraps
@@ -80,8 +84,13 @@ export default function HowItWorksPage() {
           </li>
         </ol>
         <div id="money-map" className="scroll-mt-20">
-          <MoneyFlowDiagram />
+          <MoneyFlowDiagram feePercent={feePercent} />
         </div>
+        <p className="text-sm">
+          <Link href="/money-map" className="text-tf-link hover:text-tf-accent-dim">
+            Full money map and pack pricing
+          </Link>
+        </p>
       </section>
 
       <section className="space-y-4" aria-labelledby="testers-heading">
@@ -125,8 +134,8 @@ export default function HowItWorksPage() {
             us.
           </li>
           <li>
-            Platform fee applies on <strong className="font-medium text-tf-text">payout</strong>,
-            not when you top up a study.
+            Buyer-side platform fee applies on <strong className="font-medium text-tf-text">approve</strong>
+            only ({monetizationCopy.testerKeeps100}). {monetizationCopy.refundPolicy}
           </li>
           <li>
             Postgres stores payment intents (deposit, hold, payout, fee) with{" "}

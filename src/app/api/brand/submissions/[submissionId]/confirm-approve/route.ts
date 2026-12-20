@@ -83,7 +83,7 @@ export async function POST(request: Request, context: RouteContext) {
     usdcMint: env.USDC_MINT,
     brandWallet: auth.user!.walletAddress,
     chainStudyIdHex: submission.study.chainStudyId,
-    expectedGrossUsdc: submission.study.payoutUsdcPerTester,
+    expectedTesterPayoutUsdc: submission.study.payoutUsdcPerTester,
     platformFeeBps: env.PLATFORM_FEE_BPS,
     testerWallet: submission.tester.walletAddress,
     txSignature: parsed.data.txSignature,
@@ -97,7 +97,7 @@ export async function POST(request: Request, context: RouteContext) {
     );
   }
 
-  const grossUsdc = baseUnitsToUsdc(verification.grossBaseUnits);
+  const brandDebitUsdc = baseUnitsToUsdc(verification.brandDebitBaseUnits);
   const testerUsdc = baseUnitsToUsdc(verification.testerBaseUnits);
   const feeUsdc = baseUnitsToUsdc(verification.feeBaseUnits);
 
@@ -147,7 +147,7 @@ export async function POST(request: Request, context: RouteContext) {
       });
     }
 
-    void grossUsdc;
+    void brandDebitUsdc;
     await refreshStudyReviewStatus(submission.studyId, tx);
   });
 

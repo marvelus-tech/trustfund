@@ -1,31 +1,35 @@
 import { Decimal } from "@prisma/client/runtime/library";
 
+import {
+  brandDebitPerTesterUsdc,
+  buyerSideFeeUsdc,
+  formatFeePercent,
+} from "@/lib/monetization";
+
 export type PayoutBreakdown = {
-  grossUsdc: string;
+  /** Tester receives this full amount (listed study payout). */
+  testerPayoutUsdc: string;
   platformFeeBps: number;
   platformFeeUsdc: string;
-  netToTesterUsdc: string;
+  /** Total debit from study vault (tester + buyer-side fee). */
+  brandDebitUsdc: string;
   feePercentLabel: string;
 };
 
-export function formatFeePercent(platformFeeBps: number): string {
-  const pct = platformFeeBps / 100;
-  return pct % 1 === 0 ? pct.toFixed(0) : pct.toFixed(2);
-}
-
-/** Fee is taken from gross tester payout (matches on-chain approve_payout). */
+/** Buyer-side fee: testers keep 100%; brand pays fee on top. */
 export function computePayoutBreakdown(
-  grossUsdc: Decimal | string | number,
+  testerPayoutUsdc: Decimal | string | number,
   platformFeeBps: number,
 ): PayoutBreakdown {
-  const gross = new Decimal(grossUsdc);
-  const fee = gross.mul(platformFeeBps).div(10_000);
-  const net = gross.minus(fee);
+  const tester = new Decimal(testerPayoutUsdc);
+  const fee = buyerSideFeeUsdc(tester, platformFeeBps);
+  const debit = brandDebitPerTesterUsdc(tester, platformFeeBps);
+  const fmt = (d: Decimal) => d.toFixed(6).replace(/\.?0+$/, "") || "0";
   return {
-    grossUsdc: gross.toFixed(6).replace(/\.?0+$/, "") || "0",
+    testerPayoutUsdc: fmt(tester),
     platformFeeBps,
-    platformFeeUsdc: fee.toFixed(6).replace(/\.?0+$/, "") || "0",
-    netToTesterUsdc: net.toFixed(6).replace(/\.?0+$/, "") || "0",
+    platformFeeUsdc: fmt(fee),
+    brandDebitUsdc: fmt(debit),
     feePercentLabel: formatFeePercent(platformFeeBps),
   };
 }

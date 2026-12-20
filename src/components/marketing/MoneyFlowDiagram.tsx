@@ -1,5 +1,9 @@
-/** USDC path: brand wallet → per-study vault → tester + platform fee on approve. */
-export function MoneyFlowDiagram() {
+/** USDC path: brand wallet → per-study vault → tester + buyer-side platform fee on approve. */
+type Props = {
+  feePercent?: string;
+};
+
+export function MoneyFlowDiagram({ feePercent = "20" }: Props) {
   const canvas = "var(--tf-subtle)";
   const panel = "var(--tf-surface)";
   const stroke = "var(--tf-border)";
@@ -18,8 +22,9 @@ export function MoneyFlowDiagram() {
       >
         <title id="money-flow-title">Study USDC money flow</title>
         <desc id="money-flow-desc">
-          Brand deposits USDC into a study-specific vault. On approval, USDC moves to
-          the tester wallet and a small platform fee; unused funds can return to the brand.
+          Brand deposits USDC into a study-specific vault covering tester payouts plus a buyer-side
+          fee reserve. On approval, testers receive 100% of the listed payout and the platform fee
+          moves separately; unused USDC can return to the brand with zero fee on refund.
         </desc>
         <defs>
           <linearGradient id="mf-accent" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -54,7 +59,7 @@ export function MoneyFlowDiagram() {
           PDA-owned USDC
         </text>
         <text x="300" y="138" textAnchor="middle" fill={muted} fontSize="10">
-          one vault per study
+          payout + fee reserve
         </text>
 
         <rect x="436" y="40" width="124" height="64" rx="12" fill={panel} stroke={success} strokeWidth="1.2" />
@@ -62,7 +67,7 @@ export function MoneyFlowDiagram() {
           Tester
         </text>
         <text x="498" y="90" textAnchor="middle" fill={muted} fontSize="10">
-          net payout
+          100% of payout
         </text>
 
         <rect x="436" y="116" width="124" height="64" rx="12" fill={panel} stroke={stroke} />
@@ -70,7 +75,7 @@ export function MoneyFlowDiagram() {
           Platform fee
         </text>
         <text x="498" y="166" textAnchor="middle" fill={muted} fontSize="10">
-          on approve only
+          {feePercent}% buyer-side
         </text>
 
         <path
@@ -108,7 +113,7 @@ export function MoneyFlowDiagram() {
           Refund
         </text>
         <text x="642" y="126" textAnchor="middle" fill={muted} fontSize="10">
-          unused USDC
+          zero fee
         </text>
 
         <path
@@ -120,17 +125,18 @@ export function MoneyFlowDiagram() {
           markerEnd="url(#mf-arrow)"
         />
         <text x="470" y="198" textAnchor="middle" fill={muted} fontSize="9">
-          when study ends (roadmap)
+          unused USDC to brand
         </text>
 
         <rect x="24" y="16" width="672" height="28" rx="6" fill="url(#mf-accent)" />
         <text x="360" y="34" textAnchor="middle" fill={text} fontSize="11">
-          No commingled hot wallet. Study funds stay in that study{"'"}s vault until rules fire.
+          Plain USDC. Testers keep the listed payout; fee is on top when you approve.
         </text>
       </svg>
       <figcaption className="border-t border-tf-border px-4 py-3 text-sm text-tf-muted">
-        Every funded study gets its own on-chain USDC account. We only take a fee when you approve a
-        payout, not when you deposit.
+        Example at list price: $25 to the tester plus a {feePercent}% buyer-side fee ($5) = $30
+        leaves the vault per approved session. Rejected or unfilled slots refund unused USDC with no
+        platform fee.
       </figcaption>
     </figure>
   );

@@ -43,6 +43,7 @@ export async function upsertWaitlistLead(
         segment,
         name: input.name ?? null,
         company: input.company ?? null,
+        whatToTest: input.whatToTest ?? null,
         source: input.source ?? null,
         ipHash,
         userAgent: meta.userAgent,
@@ -50,6 +51,7 @@ export async function upsertWaitlistLead(
       update: {
         name: input.name ?? undefined,
         company: input.company ?? undefined,
+        whatToTest: input.whatToTest ?? undefined,
         source: input.source ?? undefined,
         ipHash,
         userAgent: meta.userAgent,
@@ -76,6 +78,7 @@ async function postWaitlistWebhook(
       segment: segment.toLowerCase(),
       name: input.name ?? null,
       company: input.company ?? null,
+      whatToTest: input.whatToTest ?? null,
       source: input.source ?? null,
       ipHash: hashIp(meta.ip),
       userAgent: meta.userAgent,

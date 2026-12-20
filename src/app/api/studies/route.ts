@@ -28,7 +28,7 @@ export async function GET() {
     studies,
     platformFeeBps: PLATFORM_FEE_BPS,
     feeNote:
-      "Platform fee is taken on tester payout, not on your deposit (see money map).",
+      "Buyer-side platform fee is on top of each tester payout; testers keep 100%. Deposit covers payouts plus fees (see money map).",
   });
 }
 
@@ -55,7 +55,12 @@ export async function POST(request: Request) {
 
   const data = parsed.data;
   const payout = new Decimal(data.payoutUsdcPerTester);
-  const requiredDeposit = computeRequiredDepositUsdc(data.totalSlots, payout);
+  const { PLATFORM_FEE_BPS } = getServerEnv();
+  const requiredDeposit = computeRequiredDepositUsdc(
+    data.totalSlots,
+    payout,
+    PLATFORM_FEE_BPS,
+  );
   const chainId = generateChainStudyId();
 
   const study = await prisma.study.create({

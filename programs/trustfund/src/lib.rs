@@ -87,17 +87,18 @@ pub mod trustfund {
         Ok(())
     }
 
-    /// Brand approves a tester payout: gross USDC leaves study vault; platform fee to fee vault PDA.
+    /// Brand approves a tester payout: `tester_payout_amount` is paid in full to the tester;
+    /// platform fee is buyer-side (additional USDC on top) to the fee vault PDA.
     pub fn approve_payout(
         ctx: Context<ApprovePayout>,
-        payout_amount: u64,
+        tester_payout_amount: u64,
         platform_fee_bps: u16,
     ) -> Result<()> {
         require!(
             platform_fee_bps <= 10_000,
             TrustfundError::InvalidFeeBps
         );
-        require!(payout_amount > 0, TrustfundError::InvalidAmount);
+        require!(tester_payout_amount > 0, TrustfundError::InvalidAmount);
         require_keys_eq!(
             ctx.accounts.brand.key(),
             ctx.accounts.study.brand,
@@ -109,17 +110,18 @@ pub mod trustfund {
             TrustfundError::WrongMint
         );
 
-        let fee_amount = payout_amount
+        let fee_amount = tester_payout_amount
             .checked_mul(platform_fee_bps as u64)
             .ok_or(TrustfundError::Overflow)?
             .checked_div(10_000)
             .ok_or(TrustfundError::Overflow)?;
-        let tester_amount = payout_amount
-            .checked_sub(fee_amount)
+        let tester_amount = tester_payout_amount;
+        let total_debit = tester_amount
+            .checked_add(fee_amount)
             .ok_or(TrustfundError::Overflow)?;
 
         require!(
-            ctx.accounts.study_vault.amount >= payout_amount,
+            ctx.accounts.study_vault.amount >= total_debit,
             TrustfundError::InsufficientVault
         );
 
@@ -170,7 +172,7 @@ pub mod trustfund {
             study: ctx.accounts.study.key(),
             brand: ctx.accounts.brand.key(),
             tester: ctx.accounts.tester.key(),
-            gross_amount: payout_amount,
+            gross_amount: total_debit,
             tester_amount,
             fee_amount,
             platform_fee_vault: ctx.accounts.platform_fee_vault.key(),

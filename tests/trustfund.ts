@@ -146,7 +146,7 @@ describe("trustfund fund flow", () => {
     }
   });
 
-  it("approve_payout splits gross to tester and platform fee vault", async () => {
+  it("approve_payout pays tester in full and buyer-side fee on top", async () => {
     const tester = Keypair.generate();
     await provider.connection.requestAirdrop(
       tester.publicKey,
@@ -154,10 +154,10 @@ describe("trustfund fund flow", () => {
     );
     await new Promise((r) => setTimeout(r, 1000));
 
-    const payoutGross = new BN(10_000_000);
-    const platformFeeBps = 500;
-    const fee = payoutGross.mul(new BN(platformFeeBps)).div(new BN(10_000));
-    const testerNet = payoutGross.sub(fee);
+    const testerPayout = new BN(10_000_000);
+    const platformFeeBps = 2000;
+    const fee = testerPayout.mul(new BN(platformFeeBps)).div(new BN(10_000));
+    const totalDebit = testerPayout.add(fee);
 
     const [platformFeeAuthority] = PublicKey.findProgramAddressSync(
       [Buffer.from("platform_fee"), usdcMint.toBuffer()],
@@ -178,7 +178,7 @@ describe("trustfund fund flow", () => {
     const vaultBefore = await getAccount(provider.connection, vaultAta);
 
     await program.methods
-      .approvePayout(payoutGross, platformFeeBps)
+      .approvePayout(testerPayout, platformFeeBps)
       .accounts({
         brand: brand.publicKey,
         study: studyPda,
@@ -197,11 +197,11 @@ describe("trustfund fund flow", () => {
     const vaultAfter = await getAccount(provider.connection, vaultAta);
     assert.equal(
       (vaultBefore.amount - vaultAfter.amount).toString(),
-      payoutGross.toString(),
+      totalDebit.toString(),
     );
 
     const testerBal = await getAccount(provider.connection, testerUsdc);
-    assert.equal(testerBal.amount.toString(), testerNet.toString());
+    assert.equal(testerBal.amount.toString(), testerPayout.toString());
 
     const feeBal = await getAccount(provider.connection, platformFeeVault);
     assert.equal(feeBal.amount.toString(), fee.toString());
