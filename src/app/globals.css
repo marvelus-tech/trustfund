@@ -119,6 +119,10 @@ body {
   .tf-reveal-in {
     animation: tf-section-fade 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+
+  .tf-page-enter {
+    animation: tf-page-fade-in 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }
 
 @keyframes landing-vault-pulse {
@@ -150,6 +154,15 @@ body {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes tf-page-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 

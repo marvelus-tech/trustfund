@@ -22,24 +22,6 @@ export function SiteHeader() {
           <Link href="/tester" className="shrink-0 rounded py-1 hover:text-tf-text focus-tf">
             Testers
           </Link>
-          <Link
-            href="/how-it-works"
-            className="hidden shrink-0 rounded py-1 hover:text-tf-text focus-tf sm:inline"
-          >
-            How it works
-          </Link>
-          <Link
-            href="/how-it-works#money-map"
-            className="hidden shrink-0 rounded py-1 hover:text-tf-text focus-tf md:inline"
-          >
-            Money map
-          </Link>
-          <Link
-            href="/press"
-            className="hidden shrink-0 rounded py-1 hover:text-tf-text focus-tf lg:inline"
-          >
-            Press
-          </Link>
           <span className="hidden h-4 w-px bg-tf-border sm:inline" aria-hidden />
           <HeaderWalletConnect />
         </nav>

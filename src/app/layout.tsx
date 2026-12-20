@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
 
 import { AppProviders } from "@/components/providers/AppProviders";
+import { RoutePageShell } from "@/components/layout/RoutePageShell";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ClusterBanner } from "@/components/trust/ClusterBanner";
@@ -69,7 +70,7 @@ export default function RootLayout({
             <SiteHeader />
           </div>
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:py-12">
-            {children}
+            <RoutePageShell>{children}</RoutePageShell>
           </main>
           <SiteFooter />
         </AppProviders>
