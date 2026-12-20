@@ -1,5 +1,5 @@
 /**
- * Pre-launch marketing copy deck (sections A–C on /, plus persona pages).
+ * Pre-launch marketing copy deck (sections on /, plus persona pages).
  * Single source so UI, SEO, and agents stay aligned.
  */
 
@@ -22,31 +22,23 @@ export const monetizationCopy = {
 } as const;
 
 export const prelaunchHome = {
-  /** Section A — hero */
   sectionA: {
-    eyebrow: "Launching soon",
-    headline: "USDC user testing with money held until you approve.",
+    headline: "Real Solana users.",
+    headlineMuted: "Paid only when approved.",
     subhead:
-      "Brands fund one vault per study on Solana. Testers record screen and mic in desktop Chrome. Join the waitlist for early access when we go live.",
-    clusterNote:
-      "Today’s demos use Solana devnet and test USDC, not mainnet dollars. Countdown is for the public launch.",
+      "Vetted Solana users test products in their browser and get paid in USDC once approved.",
+    countdownLabel: "LAUNCHING SOON",
   },
-  /** Section B — waitlist card */
   sectionB: {
-    kicker: "Waitlist",
-    step1Eyebrow: "STEP 1 OF 2",
-    step1Question: "How do you want to join?",
-    step2Tester: "Step 2 of 2 · Tester",
-    step2Brand: "Step 2 of 2 · Brand",
-    backLabel: "Back",
+    title: "Join our waitlist",
     tabs: {
       tester: {
         label: "Get paid to test",
-        hint: "Remote screen and mic sessions. Paid after brand review.",
+        hint: "Keep 100% of listed USDC",
       },
       brand: {
         label: "Run user testing",
-        hint: "Lock USDC per study in its own vault. Pay only when you approve.",
+        hint: "Escrowed per study, approve to pay",
       },
     },
     fields: {
@@ -62,47 +54,38 @@ export const prelaunchHome = {
         emailPlaceholder: "you@company.com",
       },
     },
-    submitTester: "Join waitlist",
-    submitBrand: "Join waitlist",
-    submitLabel: "Join waitlist",
-    footnote: "No wallet required yet. We only use your email for launch updates.",
-    successTitle: "You are on the list.",
-    successBodyTester:
-      "We will email you when tester studies open. Payouts will use mainnet USDC once we launch live.",
-    successBodyBrand:
-      "We will email you when brand vault funding opens. Until then, demos stay on devnet test USDC.",
+    submitTester: "Join the tester waitlist",
+    submitBrand: "Join the brand waitlist",
+    backLabel: "BACK",
+    footnote: "Email only for launch updates.",
+    trustMicro: "Early access at launch · Unsubscribe anytime",
   },
   waitlistConfirmed: {
-    backHome: "← Back to home",
+    eyebrow: "WAITLIST · CONFIRMED",
     tester: {
-      title: "You're on the tester waitlist.",
-      lead: "Share your link to move up. We email you when studies open.",
+      title: "Move up the queue",
+      lead: "You're on the tester waitlist. Share your link. Verified referrals move you up for early access.",
       linkLabel: "Your referral link",
       copyLabel: "Copy link",
+      copiedLabel: "Copied",
       shareLabel: "Share on X",
       shareTweet:
-        "Joined the Trust Fund tester waitlist — paid USDC usability studies on Solana after brand approval. Early access link:",
-      pendingLabel: "Pending",
-      verifiedLabel: "Verified",
-      ladderHeading: "Referral ladder",
+        "Joined the Trust Fund tester waitlist for paid USDC usability studies on Solana after brand approval. Early access link:",
+      pendingLabel: "Pending referrals",
+      verifiedLabel: "Verified referrals",
+      currentTierLabel: "Current tier",
+      ladderHeading: "Priority ladder",
       tiers: [
-        {
-          title: "1–2 verified",
-          body: "Priority queue when studies open.",
-        },
-        {
-          title: "3 verified",
-          body: "Early access wave before the public feed.",
-        },
-        {
-          title: "5 verified",
-          body: "First pick on new studies when we launch.",
-        },
+        { threshold: "1–2", perk: "Priority queue", status: "done" as const },
+        { threshold: "3", perk: "Early access", status: "current" as const },
+        { threshold: "5", perk: "Founding tester badge", status: "next" as const },
+        { threshold: "Top 10", perk: "Founding cohort perks", status: "locked" as const },
       ],
-      topTenNote:
-        "Top 10: Founding Cohort with guaranteed first-pick on opening studies.",
       antiSybil:
-        "Pending counts email signups from your link. Verified means wallet connected plus sample test passed at launch. Duplicate or junk accounts do not count.",
+        "Self-referrals and duplicate accounts do not count. Referrals are verified before they move you up.",
+      emptyTitle: "You're on the tester waitlist.",
+      emptyBody: "Open this page from the link in your confirmation, or join the waitlist below.",
+      emptyCta: "Join the waitlist",
     },
     brand: {
       title: "You're on the brand waitlist.",
@@ -112,29 +95,7 @@ export const prelaunchHome = {
       homeLink: "Back to home",
       moneyMapLink: "Read the money map",
     },
-  },
-  /** Section C — below-fold contrasts */
-  sectionC: {
-    kicker: "Why it is different",
-    heading: "Three contrasts worth checking",
-    subhead: "No fake logos, no pooled treasury story. These are product rules, not adjectives.",
-    contrasts: [
-      {
-        title: "Approve before payout",
-        body: "USDC stays in the study vault until a brand approves the recording. Rejected sessions do not trigger a payout.",
-        aside: "Versus panels that pay out before you review.",
-      },
-      {
-        title: "One vault per study",
-        body: "Each study budget sits in its own program-controlled token account. Other brands cannot spend your deposit.",
-        aside: "Versus omnibus wallets and spreadsheet IOUs.",
-      },
-      {
-        title: "Receipts you can open",
-        body: "Funded vaults and approved payouts link to a Solana explorer. We do not ask you to trust a black-box ledger.",
-        aside: "Versus “trust us” emails after the fact.",
-      },
-    ],
+    backHome: "← Back to home",
   },
   studyPreview: {
     kicker: "Sample study preview",
@@ -142,32 +103,139 @@ export const prelaunchHome = {
     quote:
       "I expected Connect here. The button was buried under the wallet menu, not on the home screen.",
     timestamp: "00:42",
-    escrowPill: "USDC in escrow",
+    escrowPill: "HELD IN ESCROW",
     payoutHint: "$25 USDC to tester · sample only",
     disclaimer: "Illustrative clip and numbers. Not a live study or testimonial.",
   },
-  steps: {
-    kicker: "Under the hood",
-    heading: "Three steps when we launch",
-    subhead:
-      "Same flow you will see on the live marketplace. Funds stay traceable on-chain per study.",
-    items: [
+  sectionC: {
+    kicker: "Why it is different",
+    heading: "Three contrasts worth checking",
+    subhead: "No fake logos, no pooled treasury story. These are product rules, not adjectives.",
+    contrasts: [
       {
-        index: "01",
-        title: "Fund into a lane",
-        body: "Brands lock USDC per study in program-controlled vaults. No shared hot wallet.",
+        title: "Approve before payout",
+        body: "USDC stays in the study vault until a brand approves the recording.",
+        aside: "Versus panels that pay out before you review.",
       },
       {
-        index: "02",
-        title: "Record on desktop",
-        body: "Testers share screen and mic, walk through prototypes, and upload when done.",
+        title: "One vault per study",
+        body: "Each study budget sits in its own program-controlled token account.",
+        aside: "Versus omnibus wallets and spreadsheet IOUs.",
       },
       {
-        index: "03",
-        title: "Approve to pay",
-        body: "Review recordings in-app. Testers receive the listed USDC; the platform fee is buyer-side on top, still in that vault.",
+        title: "Receipts you can open",
+        body: "Funded vaults and approved payouts link to a Solana explorer.",
+        aside: "Versus trust us emails after the fact.",
       },
     ],
+  },
+  editorial: {
+    eyebrow: "BUILT FOR BOTH SIDES OF THE SESSION",
+    heading: "A real person records.",
+    headingMuted: "A real person decides.",
+    intro:
+      "Every study has two people in it: the tester who hits the friction, and the team who watches it happen. Trust Fund pays the first only when the second approves.",
+    cards: [
+      {
+        role: "THE TESTER",
+        title: "Real Solana users, paid straight to their wallet.",
+        body: "Testers record their screen and voice on desktop, pin the moments that broke, and keep every dollar of the listed USDC once approved.",
+        image: "/images/tester-recording.png",
+        imageAlt: "A tester wearing headphones while testing a web app on a laptop",
+        photoTag: "SCREEN + VOICE, RECORDING",
+        strip: ["5-min desktop recording", "$25.00 USDC", "100% kept"],
+      },
+      {
+        role: "THE TEAM RUNNING THE TEST",
+        title: "Watch real friction, approve only what helps.",
+        body: "Founders and UX leads review the pinned clips, approve the sessions that delivered, and unused or rejected slots return to the study vault.",
+        image: "/images/founder-reviewing.png",
+        imageAlt: "A product lead reviewing a recorded user test session",
+        photoTag: "REVIEW, AWAITING APPROVAL",
+        strip: ["Clip 00:42 pinned", "Approve to release", "Rejected slots refund"],
+      },
+    ],
+  },
+  comparison: {
+    eyebrow: "WHY IT IS DIFFERENT",
+    heading: "Product rules,",
+    headingMuted: "not adjectives.",
+    intro:
+      "Every promise on this page maps to something you can check: a vault address, a receipt, a refund. No pooled treasury, no payout before review.",
+    tableTitle: "Trust Fund vs. legacy panels",
+    tableKicker: "SIDE-BY-SIDE LEDGER",
+    trustFundCol: "TRUST FUND",
+    legacyCol: "LEGACY PANELS",
+    tableFoot: "Every row is checkable on devnet",
+    rows: [
+      { dim: "Custody", trust: "Per-study PDA escrow", legacy: "Pooled treasury" },
+      { dim: "Payout timing", trust: "Approve-before-payout", legacy: "Pay upfront for fluff" },
+      { dim: "Tester share", trust: "100% to tester", legacy: "Hidden platform cuts" },
+      { dim: "Who tests", trust: "Real on-chain Solana users", legacy: "Professional survey clickers" },
+    ],
+    receiptLines: [
+      { label: "Program ID", value: "HesUzke1…NHZuxJ" },
+      { label: "Vault PDA", value: "7xK9vQ2f…m3Qp" },
+      { label: "Payout tx", value: "5xK9…m3Qp" },
+    ],
+    receiptFees: [
+      { label: "Tester payout", value: "$25.00 USDC", emphasis: "text-tf-escrow" },
+      { label: "Buyer fee (20%)", value: "$5.00 USDC" },
+    ],
+  },
+  stepsShowcase: {
+    eyebrow: "UNDER THE HOOD",
+    heading: "Three steps.",
+    headingMuted: "Funds stay traceable.",
+    items: [
+      {
+        id: "01",
+        title: "Fund into a lane",
+        body: "Lock the study budget in its own vault before a single session starts.",
+      },
+      {
+        id: "02",
+        title: "Record on desktop",
+        body: "Testers record screen and voice in a desktop browser. No extension.",
+      },
+      {
+        id: "03",
+        title: "Approve to pay",
+        body: "Approve a recording to release USDC. Rejected slots reopen and refund.",
+      },
+    ],
+  },
+  fees: {
+    eyebrow: "FEES, IN PLAIN USDC",
+    heading: "Testers keep 100%.",
+    headingMuted: "The fee sits on top.",
+    intro:
+      "Upfront pricing per approved session. No credits, no annual contract, and unused USDC returns to the brand.",
+    rows: [
+      {
+        key: "STUDY PACKS",
+        value: "$199 / 5 testers · $349 / 10 testers (plain USDC, no credits)",
+      },
+      {
+        key: "FOUNDING-10",
+        value: "10% buyer fee for the first 10 Solana teams on the waitlist",
+      },
+      {
+        key: "SINGLE TESTER",
+        value: "$25.00 to tester + $5.00 buyer fee = $30.00 escrowed per approval",
+      },
+      {
+        key: "REFUNDS",
+        value: "Rejected or unfilled slots return to the brand, zero fee",
+      },
+    ],
+    footNote: "LAUNCH PRICING, SUBJECT TO CHANGE BEFORE MAINNET",
+  },
+  closing: {
+    heading: "Get early access",
+    headingMuted: "when we go live.",
+    body: "We'll email you once, when early access opens.",
+    devnetNote: "Pre-launch. Demos run on Solana devnet with test USDC",
   },
 } as const;
 

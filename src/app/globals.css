@@ -4,6 +4,24 @@
 @tailwind utilities;
 
 :root {
+  --tf-paper: #f6f4ef;
+  --tf-band: #eeeae2;
+  --tf-band-cool: #edf1f5;
+  --tf-surface-2: #fbfaf7;
+  --tf-ink: #111418;
+  --tf-ink-2: #4a515b;
+  --tf-ink-3: #5f6670;
+  --tf-line: #e1dcd2;
+  --tf-line-strong: #cfc8ba;
+  --tf-line-on-white: #e8e5de;
+  --tf-accent-soft: #e6eff9;
+  --tf-escrow: #0f7a4a;
+  --tf-escrow-soft: #e4f3eb;
+  --tf-pending: #8a5a00;
+  --tf-pending-soft: #fbf1dc;
+  --tf-shadow-1: 0 1px 1px rgba(17, 20, 24, 0.04), 0 2px 6px rgba(17, 20, 24, 0.05);
+  --tf-shadow-2: 0 1px 2px rgba(17, 20, 24, 0.05), 0 12px 32px -8px rgba(17, 20, 24, 0.07);
+  --tf-shadow-3: 0 2px 4px rgba(17, 20, 24, 0.05), 0 24px 48px -12px rgba(17, 20, 24, 0.16);
   --tf-bg: #ffffff;
   --tf-subtle: #f7f8fa;
   --tf-grouped: #f4f5f7;
@@ -21,6 +39,9 @@
   --tf-danger: #c41e3a;
   --tf-badge: #0d9b6a;
   --tf-shadow-elevated: 0 1px 3px rgba(15, 20, 25, 0.08);
+  --font-geist-mono: var(--font-mono);
+  --font-geist-sans: var(--font-sans);
+  --font-display-serif: var(--font-serif);
 }
 
 html,
@@ -245,5 +266,225 @@ section[aria-labelledby="home-hero-heading"] .focus-tf:focus-visible {
   }
   to {
     transform: translateY(0);
+  }
+}
+
+/* Study Ledger · waitlist marketing */
+body.ledger-waitlist {
+  --tf-bg: var(--tf-paper);
+  --tf-text: var(--tf-ink);
+  --tf-muted: var(--tf-ink-2);
+  --tf-tertiary: var(--tf-ink-3);
+  --tf-border: var(--tf-line);
+  --tf-border-strong: var(--tf-line-strong);
+  color: var(--tf-ink);
+  background: var(--tf-paper);
+}
+
+.ledger-main {
+  width: 100%;
+}
+
+.ledger-frame {
+  position: relative;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .ledger-frame {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+
+  .ledger-frame::before,
+  .ledger-frame::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--tf-line);
+    pointer-events: none;
+  }
+
+  .ledger-frame::before {
+    left: 0;
+  }
+
+  .ledger-frame::after {
+    right: 0;
+  }
+}
+
+.ledger-header {
+  border-bottom: 1px solid var(--tf-line);
+  background: color-mix(in srgb, var(--tf-paper) 86%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.ledger-devnet-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 1.875rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--tf-escrow);
+  background: var(--tf-escrow-soft);
+}
+
+.ledger-eyebrow {
+  @apply font-mono text-xs font-medium uppercase tracking-[0.08em] text-tf-ink-3;
+}
+
+.ledger-display-h1 {
+  @apply text-balance text-[2.625rem] font-medium leading-[1.04] tracking-[-0.035em] text-tf-ink md:text-[3.125rem];
+}
+
+.ledger-display-h2 {
+  @apply text-balance text-[2.125rem] font-medium leading-[1.08] tracking-[-0.03em] text-tf-ink md:text-[3.25rem] md:leading-[3.5rem];
+}
+
+.ledger-section {
+  @apply border-t border-tf-line py-[4.5rem] md:py-28;
+}
+
+.ledger-band-warm {
+  background: var(--tf-band);
+}
+
+.ledger-band-cool {
+  background: var(--tf-band-cool);
+}
+
+.ledger-card {
+  border-radius: 1rem;
+  background: var(--tf-surface);
+  box-shadow: var(--tf-shadow-2), 0 0 0 1px rgba(17, 20, 24, 0.06);
+}
+
+.ledger-waitlist-card {
+  border-radius: 1rem;
+  background: var(--tf-surface);
+  padding: 1.25rem 1.5rem 1.125rem;
+  box-shadow: var(--tf-shadow-3), 0 0 0 1px rgba(17, 20, 24, 0.06);
+}
+
+.ledger-lbar {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 2fr;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  border: 1px solid var(--tf-line);
+  background: #fff;
+  box-shadow: var(--tf-shadow-2);
+}
+
+.ledger-lbar-label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.125rem;
+  padding: 0 1.75rem;
+  background: var(--tf-surface-2);
+  border-right: 1px solid var(--tf-line);
+}
+
+.ledger-lbar-cells {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.ledger-lbar-cell {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 0;
+  border-right: 1px solid var(--tf-line-on-white);
+}
+
+.ledger-lbar-cell:last-child {
+  border-right: 0;
+}
+
+.ledger-lbar-cell b {
+  @apply font-mono text-[1.75rem] font-semibold tabular-nums tracking-tight text-tf-ink md:text-[2rem];
+}
+
+.ledger-lbar-cell span {
+  @apply font-mono text-[0.65rem] font-medium uppercase tracking-[0.09em] text-tf-ink-3 md:text-[0.7rem];
+}
+
+.ledger-lbar-cell-sec b {
+  @apply text-tf-accent;
+}
+
+.ledger-btn-primary {
+  @apply inline-flex h-12 w-full items-center justify-center rounded-[10px] bg-tf-accent text-[0.9375rem] font-medium text-white transition-colors hover:bg-tf-accent-dim disabled:opacity-60;
+}
+
+.ledger-btn-ink {
+  @apply inline-flex h-12 items-center justify-center rounded-[10px] bg-tf-ink px-5 text-[0.9375rem] font-medium text-white transition-opacity hover:opacity-90;
+}
+
+.ledger-btn-outline {
+  @apply inline-flex items-center justify-center rounded-[10px] border border-tf-line-strong bg-white px-4 text-sm font-medium text-tf-ink;
+}
+
+.ledger-form-input {
+  @apply h-12 w-full rounded-[10px] border border-tf-line-strong bg-tf-surface-2 px-3 text-sm text-tf-ink shadow-none focus-tf;
+}
+
+.ledger-segment-choice {
+  @apply flex min-h-[4.375rem] w-full items-center gap-3.5 rounded-xl border border-tf-line-on-white bg-tf-surface-2 px-3.5 py-3 text-left transition-[border-color,box-shadow,transform] duration-150 focus-tf hover:-translate-y-px hover:border-tf-line-strong hover:shadow-[var(--tf-shadow-1)];
+}
+
+.ledger-segment-choice:hover .ledger-segment-arrow,
+.ledger-segment-choice:focus-visible .ledger-segment-arrow {
+  @apply bg-tf-accent text-white;
+}
+
+.ledger-segment-arrow {
+  @apply ml-auto flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-tf-line-strong text-tf-ink-3 transition-colors;
+}
+
+.ledger-step-prog i {
+  display: block;
+  width: 1.5rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--tf-line-strong);
+}
+
+.ledger-step-prog i.on {
+  background: var(--tf-accent);
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  .ledger-lbar {
+    grid-template-columns: 1fr;
+  }
+
+  .ledger-lbar-label {
+    padding: 0.75rem 1rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--tf-line);
+  }
+
+  .ledger-lbar-cell {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    padding: 0.5rem 0;
   }
 }

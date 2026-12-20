@@ -1,10 +1,32 @@
 import Link from "next/link";
 
 import { HeaderWalletConnect } from "@/components/layout/HeaderWalletConnect";
+import { LedgerFrame } from "@/components/marketing/ledger/LedgerFrame";
 import { isWaitlistMode } from "@/lib/launch";
+import { isMainnet } from "@/lib/site";
 
 export function SiteHeader() {
   const waitlist = isWaitlistMode();
+
+  if (waitlist) {
+    return (
+      <header className="ledger-header">
+        <LedgerFrame className="flex h-14 items-center justify-between gap-3 md:h-16">
+          <Link
+            href="/"
+            className="rounded text-lg font-medium tracking-tight text-tf-ink focus-tf"
+          >
+            Trust Fund
+          </Link>
+          {!isMainnet() ? (
+            <span className="ledger-devnet-pill" role="status">
+              Devnet live
+            </span>
+          ) : null}
+        </LedgerFrame>
+      </header>
+    );
+  }
 
   return (
     <header className="border-b border-tf-border bg-tf-bg">
@@ -15,21 +37,19 @@ export function SiteHeader() {
         >
           Trust Fund
         </Link>
-        {!waitlist ? (
-          <nav
-            aria-label="Main"
-            className="flex min-w-0 items-center justify-end gap-x-3 text-sm text-tf-muted sm:gap-x-4"
-          >
-            <Link href="/brand" className="shrink-0 rounded py-1 hover:text-tf-text focus-tf">
-              Brands
-            </Link>
-            <Link href="/tester" className="shrink-0 rounded py-1 hover:text-tf-text focus-tf">
-              Testers
-            </Link>
-            <span className="hidden h-4 w-px bg-tf-border sm:inline" aria-hidden />
-            <HeaderWalletConnect />
-          </nav>
-        ) : null}
+        <nav
+          aria-label="Main"
+          className="flex min-w-0 items-center justify-end gap-x-3 text-sm text-tf-muted sm:gap-x-4"
+        >
+          <Link href="/brand" className="shrink-0 rounded py-1 hover:text-tf-text focus-tf">
+            Brands
+          </Link>
+          <Link href="/tester" className="shrink-0 rounded py-1 hover:text-tf-text focus-tf">
+            Testers
+          </Link>
+          <span className="hidden h-4 w-px bg-tf-border sm:inline" aria-hidden />
+          <HeaderWalletConnect />
+        </nav>
       </div>
     </header>
   );
