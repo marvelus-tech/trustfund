@@ -29,7 +29,8 @@ export function PreLaunchCountdown({ launchAtIso }: { launchAtIso: string | null
     () => (launchAtIso ? Date.parse(launchAtIso) : null),
     [launchAtIso],
   );
-  const [parts, setParts] = useState(() => partsFromTarget(targetMs, Date.now()));
+  /** Defer live clock to client to avoid SSR/client Date.now() hydration mismatch. */
+  const [parts, setParts] = useState<Parts | null>(null);
 
   useEffect(() => {
     const tick = () => setParts(partsFromTarget(targetMs, Date.now()));
@@ -46,11 +47,24 @@ export function PreLaunchCountdown({ launchAtIso }: { launchAtIso: string | null
     );
   }
 
-  if (parts.launched) {
+  if (parts?.launched) {
     return (
       <p className="text-lg font-medium text-tf-accent" role="status" aria-live="polite">
         Launching now
       </p>
+    );
+  }
+
+  if (!parts) {
+    return (
+      <div className="space-y-2" role="status" aria-busy="true">
+        <div className="flex flex-wrap gap-3 sm:gap-4" aria-hidden>
+          <CountdownUnit label="Days" value="--" />
+          <CountdownUnit label="Hours" value="--" />
+          <CountdownUnit label="Minutes" value="--" />
+          <CountdownUnit label="Seconds" value="--" />
+        </div>
+      </div>
     );
   }
 

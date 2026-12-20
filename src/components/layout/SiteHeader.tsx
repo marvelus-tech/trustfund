@@ -1,8 +1,11 @@
 import Link from "next/link";
 
 import { HeaderWalletConnect } from "@/components/layout/HeaderWalletConnect";
+import { isWaitlistMode } from "@/lib/launch";
 
 export function SiteHeader() {
+  const waitlist = isWaitlistMode();
+
   return (
     <header className="border-b border-tf-border bg-tf-bg">
       <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-3 px-4 py-2">
@@ -12,19 +15,21 @@ export function SiteHeader() {
         >
           Trust Fund
         </Link>
-        <nav
-          aria-label="Main"
-          className="flex min-w-0 items-center justify-end gap-x-3 text-sm text-tf-muted sm:gap-x-4"
-        >
-          <Link href="/brand" className="shrink-0 rounded py-1 hover:text-tf-text focus-tf">
-            Brands
-          </Link>
-          <Link href="/tester" className="shrink-0 rounded py-1 hover:text-tf-text focus-tf">
-            Testers
-          </Link>
-          <span className="hidden h-4 w-px bg-tf-border sm:inline" aria-hidden />
-          <HeaderWalletConnect />
-        </nav>
+        {!waitlist ? (
+          <nav
+            aria-label="Main"
+            className="flex min-w-0 items-center justify-end gap-x-3 text-sm text-tf-muted sm:gap-x-4"
+          >
+            <Link href="/brand" className="shrink-0 rounded py-1 hover:text-tf-text focus-tf">
+              Brands
+            </Link>
+            <Link href="/tester" className="shrink-0 rounded py-1 hover:text-tf-text focus-tf">
+              Testers
+            </Link>
+            <span className="hidden h-4 w-px bg-tf-border sm:inline" aria-hidden />
+            <HeaderWalletConnect />
+          </nav>
+        ) : null}
       </div>
     </header>
   );
