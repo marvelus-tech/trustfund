@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PreLaunchPersonaBanner } from "@/components/marketing/PreLaunchPersonaBanner";
 import { BrandFeeTable } from "@/components/marketing/BrandFeeTable";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { PersonaConnectCta } from "@/components/marketing/PersonaConnectCta";
@@ -43,6 +44,7 @@ export default function BrandMarketingPage() {
 
   return (
     <article className="space-y-16 pb-4">
+      <PreLaunchPersonaBanner />
       <header className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-14">
         <div className="space-y-4">
           <p className="tf-section-label">Brands</p>

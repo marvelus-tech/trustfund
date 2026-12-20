@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
 
-import { getServerEnv } from "@/lib/env";
+import { getServerEnv, hasSupabaseStorageConfig } from "@/lib/env";
 
 const LOCAL_UPLOAD_ROOT = path.join(process.cwd(), ".uploads");
 
@@ -63,30 +63,35 @@ function recordingFinalKey(submissionId: string): string {
 }
 
 function hasSupabaseConfig(): boolean {
-  const env = getServerEnv();
-  return Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY);
+  return hasSupabaseStorageConfig();
+}
+
+function supabaseEnv() {
+  const url = process.env.SUPABASE_URL?.trim();
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const bucket = process.env.SUPABASE_STORAGE_BUCKET?.trim() || "recordings";
+  if (!url || !key) {
+    throw new Error("Supabase storage is not configured");
+  }
+  return { url, key, bucket };
 }
 
 async function supabaseSignedReadUrl(objectKey: string): Promise<string> {
-  const env = getServerEnv();
-  const bucket = env.SUPABASE_STORAGE_BUCKET ?? "recordings";
-  const res = await fetch(
-    `${env.SUPABASE_URL}/storage/v1/object/sign/${bucket}/${objectKey}`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ expiresIn: 900 }),
+  const { url, key, bucket } = supabaseEnv();
+  const res = await fetch(`${url}/storage/v1/object/sign/${bucket}/${objectKey}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
     },
-  );
+    body: JSON.stringify({ expiresIn: 900 }),
+  });
   if (!res.ok) {
     const text = await res.text();
     throw new Error(`Supabase signed read failed: ${text}`);
   }
   const json = (await res.json()) as { signedURL: string };
-  return `${env.SUPABASE_URL}/storage/v1${json.signedURL}`;
+  return `${url}/storage/v1${json.signedURL}`;
 }
 
 export async function createPartUploadTarget(
@@ -136,20 +141,16 @@ async function uploadBytesToSupabase(
   data: Buffer,
   contentType: string,
 ): Promise<void> {
-  const env = getServerEnv();
-  const bucket = env.SUPABASE_STORAGE_BUCKET ?? "recordings";
-  const res = await fetch(
-    `${env.SUPABASE_URL}/storage/v1/object/${bucket}/${objectKey}`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-        "Content-Type": contentType,
-        "x-upsert": "true",
-      },
-      body: new Uint8Array(data),
+  const { url, key, bucket } = supabaseEnv();
+  const res = await fetch(`${url}/storage/v1/object/${bucket}/${objectKey}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": contentType,
+      "x-upsert": "true",
     },
-  );
+    body: new Uint8Array(data),
+  });
   if (!res.ok) {
     const text = await res.text();
     throw new Error(`Supabase upload failed: ${text}`);
@@ -164,8 +165,15 @@ export async function assembleRecordingFromParts(
   const merged = await readMergedParts(submissionId, partCount);
 
   if (hasSupabaseConfig()) {
-    await uploadBytesToSupabase(finalKey, merged, "video/webm");
-    return finalKey;
+    try {
+      await uploadBytesToSupabase(finalKey, merged, "video/webm");
+      return finalKey;
+    } catch (err) {
+      console.warn(
+        "[storage] Supabase assemble failed; falling back to local disk:",
+        err instanceof Error ? err.message : err,
+      );
+    }
   }
 
   const dir = path.join(LOCAL_UPLOAD_ROOT, submissionId);
@@ -217,7 +225,14 @@ export async function createPlaybackUrl(
   appUrl: string,
 ): Promise<string> {
   if (hasSupabaseConfig()) {
-    return supabaseSignedReadUrl(recordingKey);
+    try {
+      return await supabaseSignedReadUrl(recordingKey);
+    } catch (err) {
+      console.warn(
+        "[storage] Supabase playback URL failed; using local playback route:",
+        err instanceof Error ? err.message : err,
+      );
+    }
   }
 
   const token = signPlaybackToken(recordingKey, Date.now() + 900_000);

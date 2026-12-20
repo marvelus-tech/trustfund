@@ -54,6 +54,11 @@ enum PaymentStatus {
   RELEASED
 }
 
+enum WaitlistSegment {
+  TESTER
+  BRAND
+}
+
 model User {
   id            String   @id @default(cuid())
   walletAddress String   @unique @map("wallet_address")
@@ -154,4 +159,21 @@ model Payment {
   updatedAt       DateTime      @updatedAt @map("updated_at")
 
   @@map("payments")
+}
+
+model WaitlistLead {
+  id        String          @id @default(cuid())
+  email     String
+  segment   WaitlistSegment
+  name      String?
+  company   String?
+  source    String?
+  ipHash    String?         @map("ip_hash")
+  userAgent String?         @map("user_agent")
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  @@unique([email, segment])
+  @@index([segment])
+  @@map("waitlist_leads")
 }

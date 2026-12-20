@@ -7,11 +7,11 @@ export const SITE_URL = (
 export type SolanaCluster = "devnet" | "mainnet-beta" | "testnet";
 
 export function getSolanaCluster(): SolanaCluster {
-  const raw = process.env.NEXT_PUBLIC_SOLANA_CLUSTER ?? "devnet";
+  const raw = process.env.NEXT_PUBLIC_SOLANA_CLUSTER;
   if (raw === "mainnet-beta" || raw === "testnet" || raw === "devnet") {
     return raw;
   }
-  return "devnet";
+  return "mainnet-beta";
 }
 
 export function isMainnet(): boolean {

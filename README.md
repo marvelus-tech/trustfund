@@ -48,6 +48,12 @@ npm run dev
 | `TRUSTFUND_PROGRAM_ID` / `NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID` | Deployed `trustfund` program |
 | `PLATFORM_FEE_BPS` | Fee on **payout** (not deposit), e.g. 500 = 5% |
 | `NEXT_PUBLIC_APP_URL` | SIWS URI + domain line; on Vercel set to **production URL** (e.g. `https://trustfund.vercel.app`, no trailing slash) |
+| `NEXT_PUBLIC_LAUNCH_MODE` | `waitlist` (default) or `live`. Waitlist serves pre-launch `/`; live serves the marketplace home. |
+| `NEXT_PUBLIC_LAUNCH_AT` | Optional UTC ISO countdown target for pre-launch home. |
+| `WAITLIST_WEBHOOK_URL` | Optional; used when `DATABASE_URL` is absent (otherwise 503 on waitlist POST). |
+| `ADMIN_EXPORT_TOKEN` | Optional Bearer for `GET /api/admin/waitlist` (also accepts `SEED_DEMO_TOKEN`). |
+
+Agent discovery: `/.well-known/agent.json` and `GET /api/openapi`. WebMCP tools on pre-launch home: `get_launch_status`, `submit_waitlist_lead`.
 
 ## Deploy on Vercel
 

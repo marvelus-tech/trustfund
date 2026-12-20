@@ -1,0 +1,77 @@
+import { NextResponse } from "next/server";
+
+import { SITE_URL } from "@/lib/site";
+
+export async function GET() {
+  const spec = {
+    openapi: "3.1.0",
+    info: {
+      title: "Trust Fund waitlist API",
+      version: "1.0.0",
+      description: "Pre-launch waitlist and launch status for Trust Fund.",
+    },
+    servers: [{ url: SITE_URL }],
+    paths: {
+      "/api/launch/status": {
+        get: {
+          operationId: "getLaunchStatus",
+          summary: "Launch mode and countdown",
+          responses: {
+            "200": {
+              description: "Launch status",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      mode: { type: "string", enum: ["waitlist", "live"] },
+                      launchAt: { type: ["string", "null"], format: "date-time" },
+                      launched: { type: "boolean" },
+                      secondsUntilLaunch: { type: ["integer", "null"] },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/waitlist": {
+        post: {
+          operationId: "submitWaitlistLead",
+          summary: "Join the segmented waitlist",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["email", "segment"],
+                  properties: {
+                    email: { type: "string", format: "email" },
+                    segment: { type: "string", enum: ["tester", "brand"] },
+                    name: { type: "string" },
+                    company: { type: "string" },
+                    website: {
+                      type: "string",
+                      description: "Honeypot; must be empty.",
+                    },
+                    source: { type: "string" },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "Accepted" },
+            "400": { description: "Validation error" },
+            "429": { description: "Rate limited" },
+            "503": { description: "Storage not configured" },
+          },
+        },
+      },
+    },
+  };
+
+  return NextResponse.json(spec);
+}

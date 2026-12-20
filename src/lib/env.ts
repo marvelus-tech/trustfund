@@ -19,6 +19,8 @@ const publicSchema = z.object({
   NEXT_PUBLIC_SOLANA_CLUSTER: z.enum(["devnet", "mainnet-beta", "testnet"]),
   NEXT_PUBLIC_USDC_MINT: z.string().min(32),
   NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID: z.string().min(32),
+  NEXT_PUBLIC_LAUNCH_MODE: z.enum(["waitlist", "live"]).optional(),
+  NEXT_PUBLIC_LAUNCH_AT: z.string().optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverSchema>;
@@ -48,13 +50,23 @@ export function getServerEnv(): ServerEnv {
 }
 
 export function getPublicEnv(): PublicEnv {
+  const cluster = process.env.NEXT_PUBLIC_SOLANA_CLUSTER;
   return publicSchema.parse({
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
-    NEXT_PUBLIC_SOLANA_CLUSTER: process.env.NEXT_PUBLIC_SOLANA_CLUSTER ?? "devnet",
+    NEXT_PUBLIC_SOLANA_CLUSTER: cluster === "devnet" || cluster === "testnet" ? cluster : "mainnet-beta",
     NEXT_PUBLIC_USDC_MINT: process.env.NEXT_PUBLIC_USDC_MINT,
     NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID:
       process.env.NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID ??
       process.env.TRUSTFUND_PROGRAM_ID ??
       "HesUzke1bLkdcYvKKPBFcZd5ThYWLZ1E7ZU2rxNHZuxJ",
+    NEXT_PUBLIC_LAUNCH_MODE: process.env.NEXT_PUBLIC_LAUNCH_MODE,
+    NEXT_PUBLIC_LAUNCH_AT: process.env.NEXT_PUBLIC_LAUNCH_AT,
   });
+}
+
+/** Recording storage: Supabase when fully configured, otherwise local disk on the server. */
+export function hasSupabaseStorageConfig(): boolean {
+  const url = process.env.SUPABASE_URL?.trim();
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  return Boolean(url && key);
 }
