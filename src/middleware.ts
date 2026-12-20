@@ -2,10 +2,18 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
+import { isWaitlistMode } from "@/lib/launch";
 import { SESSION_COOKIE, type SessionPayload } from "@/lib/session";
 
 const BRAND_PREFIX = "/brand";
 const TESTER_PREFIX = "/tester";
+
+function isPersonaRoute(pathname: string): boolean {
+  return pathname === BRAND_PREFIX
+    || pathname.startsWith(`${BRAND_PREFIX}/`)
+    || pathname === TESTER_PREFIX
+    || pathname.startsWith(`${TESTER_PREFIX}/`);
+}
 
 /** Public marketing routes under /brand and /tester (no session required). */
 function isPublicPersonaLanding(pathname: string): boolean {
@@ -45,6 +53,13 @@ async function readSession(request: NextRequest): Promise<SessionPayload | null>
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (isWaitlistMode() && isPersonaRoute(pathname)) {
+    const home = new URL("/", request.url);
+    const ref = request.nextUrl.searchParams.get("ref");
+    if (ref) home.searchParams.set("ref", ref);
+    return NextResponse.redirect(home);
+  }
 
   if (!isProtected(pathname)) {
     return NextResponse.next();
