@@ -1,30 +1,34 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
+import { Geist_Mono, Instrument_Sans, Source_Serif_4 } from "next/font/google";
 
 import { AppProviders } from "@/components/providers/AppProviders";
 import { RoutePageShell } from "@/components/layout/RoutePageShell";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ClusterBanner } from "@/components/trust/ClusterBanner";
+import { isWaitlistMode } from "@/lib/launch";
 import { descriptions } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const instrumentSans = Instrument_Sans({
+  variable: "--font-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+  variable: "--font-mono",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const sourceSerif = Source_Serif_4({
-  variable: "--font-display-serif",
+  variable: "--font-serif",
   subsets: ["latin"],
-  weight: ["500", "600"],
+  style: ["italic"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -59,17 +63,19 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const waitlist = isWaitlistMode();
+
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable} flex min-h-screen flex-col antialiased`}
+        className={`${instrumentSans.variable} ${geistMono.variable} ${sourceSerif.variable} flex min-h-screen flex-col font-sans antialiased ${waitlist ? "ledger-waitlist" : ""}`}
       >
         <AppProviders>
           <div className="sticky top-0 z-40">
-            <ClusterBanner />
+            {!waitlist ? <ClusterBanner /> : null}
             <SiteHeader />
           </div>
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:py-12">
+          <main className={waitlist ? "ledger-main flex-1" : "mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:py-12"}>
             <RoutePageShell>{children}</RoutePageShell>
           </main>
           <SiteFooter />

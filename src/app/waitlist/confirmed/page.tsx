@@ -17,17 +17,17 @@ export default function WaitlistConfirmedPage() {
   const launchAtIso = getLaunchAtIso();
 
   return (
-    <main className="mx-auto min-h-[50vh] max-w-6xl px-4 py-16 sm:py-20">
+    <>
       <WaitlistWebMcp launchAtIso={launchAtIso} />
       <Suspense
         fallback={
-          <p className="mx-auto max-w-xl text-sm text-tf-muted" role="status">
+          <p className="mx-auto max-w-xl px-5 py-16 text-sm text-tf-ink-3" role="status">
             Loading…
           </p>
         }
       >
         <WaitlistConfirmed />
       </Suspense>
-    </main>
+    </>
   );
 }

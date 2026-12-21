@@ -16,9 +16,6 @@ const { sectionB } = prelaunchHome;
 type FormState = "idle" | "loading" | "error";
 type WizardStep = 1 | 2;
 
-const inputClass =
-  "w-full rounded-lg border border-tf-border bg-white px-3 py-2.5 text-sm text-tf-text shadow-sm focus-tf";
-
 function readStoredReferralCode(): string | undefined {
   if (typeof sessionStorage === "undefined") return undefined;
   try {
@@ -125,18 +122,15 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
     }
   }
 
-  const shellClass =
-    "space-y-5 rounded-2xl border border-tf-border bg-tf-bg p-5 shadow-sm sm:p-6";
-
   return (
-    <div id="waitlist" className={shellClass}>
+    <div id="waitlist" className="ledger-waitlist-card max-w-[36rem]">
       {wizardStep === 1 ? (
-        <MotionPanel key="step1" className="space-y-4">
-          <div className="space-y-2">
-            <p className="tf-section-label">{sectionB.step1Eyebrow}</p>
-            <h2 className="text-lg font-medium tracking-tight text-tf-text">{sectionB.step1Question}</h2>
+        <MotionPanel key="step1" className="space-y-3.5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-xl font-medium tracking-tight text-tf-ink">{sectionB.title}</h2>
+            <StepProgress step={1} />
           </div>
-          <MotionPanel role="group" aria-label={sectionB.step1Question} className="space-y-3">
+          <MotionPanel role="radiogroup" aria-label={sectionB.title} className="space-y-2.5">
             <SegmentChoice
               label={sectionB.tabs.tester.label}
               hint={sectionB.tabs.tester.hint}
@@ -148,34 +142,27 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
               onChoose={() => chooseSegment("brand")}
             />
           </MotionPanel>
-          <p className="text-xs text-tf-muted">{sectionB.footnote}</p>
+          <p className="flex items-center justify-center gap-1.5 text-center font-mono text-[0.6875rem] tracking-wide text-tf-ink-3">
+            <LockIcon />
+            {sectionB.footnote}
+          </p>
         </MotionPanel>
       ) : (
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           <MotionPanel key="step2" id={stepPanelId} className="space-y-4">
-            <MotionPanel className="flex flex-wrap items-center gap-3">
-              <button
-                ref={stepFocusRef}
-                type="button"
-                data-step-focus
-                className="inline-flex items-center gap-1 rounded text-sm font-medium text-tf-link hover:text-tf-accent-dim focus-tf"
-                onClick={() => {
-                  setWizardStep(1);
-                  setError(null);
-                  setState("idle");
-                }}
-              >
-                <span aria-hidden>←</span> {sectionB.backLabel}
-              </button>
-              <p className="tf-section-label" aria-live="polite">
-                {segment === "brand" ? sectionB.step2Brand : sectionB.step2Tester}
-              </p>
-            </MotionPanel>
+            <Step2Header
+              stepFocusRef={stepFocusRef}
+              onBack={() => {
+                setWizardStep(1);
+                setError(null);
+                setState("idle");
+              }}
+            />
 
             {segment === "tester" ? (
               <MotionPanel className="space-y-4">
                 <label className="block space-y-1.5">
-                  <span className="text-sm font-medium text-tf-text">
+                  <span className="text-[0.8125rem] font-medium text-tf-ink">
                     {sectionB.fields.tester.email}
                   </span>
                   <input
@@ -185,12 +172,12 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className={inputClass}
+                    className="ledger-form-input"
                     placeholder={sectionB.fields.tester.emailPlaceholder}
                   />
                 </label>
                 <label className="block space-y-1.5">
-                  <span className="text-sm font-medium text-tf-text">
+                  <span className="text-[0.8125rem] font-medium text-tf-ink">
                     {sectionB.fields.tester.name}
                   </span>
                   <input
@@ -199,14 +186,14 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
                     autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className={inputClass}
+                    className="ledger-form-input"
                   />
                 </label>
               </MotionPanel>
             ) : (
               <MotionPanel className="space-y-4">
                 <label className="block space-y-1.5">
-                  <span className="text-sm font-medium text-tf-text">
+                  <span className="text-[0.8125rem] font-medium text-tf-ink">
                     {sectionB.fields.brand.email}
                   </span>
                   <input
@@ -216,12 +203,12 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className={inputClass}
+                    className="ledger-form-input"
                     placeholder={sectionB.fields.brand.emailPlaceholder}
                   />
                 </label>
                 <label className="block space-y-1.5">
-                  <span className="text-sm font-medium text-tf-text">
+                  <span className="text-[0.8125rem] font-medium text-tf-ink">
                     {sectionB.fields.brand.businessName}
                   </span>
                   <input
@@ -230,11 +217,11 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
                     autoComplete="organization"
                     value={company}
                     onChange={(e) => setCompany(e.target.value)}
-                    className={inputClass}
+                    className="ledger-form-input"
                   />
                 </label>
                 <label className="block space-y-1.5">
-                  <span className="text-sm font-medium text-tf-text">
+                  <span className="text-[0.8125rem] font-medium text-tf-ink">
                     {sectionB.fields.brand.whatToTest}
                   </span>
                   <textarea
@@ -242,7 +229,7 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
                     rows={3}
                     value={whatToTest}
                     onChange={(e) => setWhatToTest(e.target.value)}
-                    className={`${inputClass} resize-y min-h-[5rem]`}
+                    className="ledger-form-input min-h-[5rem] resize-y py-2.5"
                   />
                 </label>
               </MotionPanel>
@@ -259,26 +246,56 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
             </label>
 
             {error ? (
-              <p className="text-sm text-red-700" role="alert">
+              <p className="text-sm text-tf-danger" role="alert">
                 {error}
               </p>
             ) : null}
 
-            <button
-              type="submit"
-              disabled={state === "loading"}
-              className="tf-btn-primary focus-tf w-full disabled:opacity-60"
-            >
+            <button type="submit" disabled={state === "loading"} className="ledger-btn-primary focus-tf">
               {state === "loading"
-                ? "Saving…"
+                ? "Joining…"
                 : segment === "brand"
                   ? sectionB.submitBrand
                   : sectionB.submitTester}
             </button>
+            <p className="text-center font-mono text-[0.6875rem] tracking-wide text-tf-ink-3">
+              {sectionB.trustMicro}
+            </p>
           </MotionPanel>
         </form>
       )}
     </div>
+  );
+}
+
+function Step2Header({
+  stepFocusRef,
+  onBack,
+}: {
+  stepFocusRef: React.RefObject<HTMLButtonElement | null>;
+  onBack: () => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <button
+        ref={stepFocusRef}
+        type="button"
+        className="font-mono text-xs font-medium tracking-[0.08em] text-tf-accent-dim hover:underline focus-tf"
+        onClick={onBack}
+      >
+        ← {sectionB.backLabel}
+      </button>
+      <StepProgress step={2} />
+    </div>
+  );
+}
+
+function StepProgress({ step }: { step: WizardStep }) {
+  return (
+    <span className="ledger-step-prog flex gap-1" role="img" aria-label={`Step ${step} of 2`}>
+      <i className={step >= 1 ? "on" : ""} />
+      <i className={step >= 2 ? "on" : ""} />
+    </span>
   );
 }
 
@@ -304,21 +321,28 @@ function SegmentChoice({
   onChoose: () => void;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onChoose}
-      className="group waitlist-segment-choice flex w-full items-center justify-between gap-4 rounded-xl border border-tf-border bg-white px-4 py-3.5 text-left transition-[border-color,box-shadow] duration-200 focus-tf hover:border-tf-accent/45 hover:shadow-sm"
-    >
-      <span className="min-w-0">
-        <span className="block text-sm font-medium text-tf-text">{label}</span>
-        <span className="mt-1 block text-xs text-pretty text-tf-muted">{hint}</span>
+    <button type="button" onClick={onChoose} className="ledger-segment-choice focus-tf group">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[0.625rem] bg-tf-band text-tf-ink">
+        <span className="text-sm font-medium" aria-hidden>
+          {label.startsWith("Get") ? "$" : "◫"}
+        </span>
       </span>
-      <span
-        className="shrink-0 text-tf-accent opacity-80 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
-        aria-hidden
-      >
+      <span className="min-w-0 text-left">
+        <span className="block text-[0.97rem] font-medium leading-snug text-tf-ink">{label}</span>
+        <span className="mt-0.5 block text-[0.84rem] text-tf-ink-2">{hint}</span>
+      </span>
+      <span className="ledger-segment-arrow" aria-hidden>
         →
       </span>
     </button>
+  );
+}
+
+function LockIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+      <rect x="4" y="10" width="16" height="11" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </svg>
   );
 }

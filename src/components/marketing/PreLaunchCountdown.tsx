@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { prelaunchHome } from "@/lib/marketing/prelaunch-copy";
+
 type Parts = { days: number; hours: number; minutes: number; seconds: number; launched: boolean };
 
 function partsFromTarget(targetMs: number | null, now: number): Parts {
@@ -29,7 +31,6 @@ export function PreLaunchCountdown({ launchAtIso }: { launchAtIso: string | null
     () => (launchAtIso ? Date.parse(launchAtIso) : null),
     [launchAtIso],
   );
-  /** Defer live clock to client to avoid SSR/client Date.now() hydration mismatch. */
   const [parts, setParts] = useState<Parts | null>(null);
 
   useEffect(() => {
@@ -39,54 +40,82 @@ export function PreLaunchCountdown({ launchAtIso }: { launchAtIso: string | null
     return () => window.clearInterval(id);
   }, [targetMs]);
 
+  const label = prelaunchHome.sectionA.countdownLabel;
+
   if (targetMs === null) {
     return (
-      <p className="text-sm text-tf-muted" role="status">
-        Launch date coming soon. Join the waitlist to get first access.
-      </p>
-    );
-  }
-
-  if (parts?.launched) {
-    return (
-      <p className="text-lg font-medium text-tf-accent" role="status" aria-live="polite">
-        Launching now
-      </p>
-    );
-  }
-
-  if (!parts) {
-    return (
-      <div className="space-y-2" role="status" aria-busy="true">
-        <div className="flex flex-wrap gap-3 sm:gap-4" aria-hidden>
-          <CountdownUnit label="Days" value="--" />
-          <CountdownUnit label="Hours" value="--" />
-          <CountdownUnit label="Minutes" value="--" />
-          <CountdownUnit label="Seconds" value="--" />
+      <div className="ledger-lbar">
+        <div className="ledger-lbar-label">
+          <span className="font-mono text-[0.8125rem] font-semibold tracking-[0.09em] text-tf-ink">
+            {label}
+          </span>
+        </div>
+        <div className="ledger-lbar-cells font-mono" role="status">
+          <div className="ledger-lbar-cell">
+            <b>--</b>
+            <span>DAYS</span>
+          </div>
+          <div className="ledger-lbar-cell">
+            <b>--</b>
+            <span>HRS</span>
+          </div>
+          <div className="ledger-lbar-cell">
+            <b>--</b>
+            <span>MIN</span>
+          </div>
+          <div className="ledger-lbar-cell ledger-lbar-cell-sec">
+            <b>--</b>
+            <span>SEC</span>
+          </div>
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap gap-3 sm:gap-4" role="timer" aria-live="off">
-        <CountdownUnit label="Days" value={pad(parts.days)} />
-        <CountdownUnit label="Hours" value={pad(parts.hours)} />
-        <CountdownUnit label="Minutes" value={pad(parts.minutes)} />
-        <CountdownUnit label="Seconds" value={pad(parts.seconds)} />
+  if (parts?.launched) {
+    return (
+      <div className="ledger-lbar" role="status" aria-live="polite">
+        <div className="ledger-lbar-label">
+          <span className="font-mono text-[0.8125rem] font-semibold tracking-[0.09em] text-tf-escrow">
+            LIVE NOW
+          </span>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
-function CountdownUnit({ label, value }: { label: string; value: string }) {
+  const show = parts ?? { days: 0, hours: 0, minutes: 0, seconds: 0, launched: false };
+
   return (
-    <div className="min-w-[4.5rem] rounded-xl border border-tf-border bg-tf-bg px-3 py-2 text-center shadow-sm">
-      <p className="font-mono text-2xl font-medium tabular-nums tracking-tight text-tf-text">
-        {value}
-      </p>
-      <p className="text-[0.65rem] font-medium uppercase tracking-wide text-tf-muted">{label}</p>
+    <div
+      className="ledger-lbar"
+      role="timer"
+      aria-live="off"
+      aria-label={`${label}. ${show.days} days, ${show.hours} hours, ${show.minutes} minutes, ${show.seconds} seconds.`}
+    >
+      <div className="ledger-lbar-label">
+        <span className="font-mono text-[0.8125rem] font-semibold tracking-[0.09em] text-tf-ink">
+          {label}
+        </span>
+      </div>
+      <div className="ledger-lbar-cells">
+        <div className="ledger-lbar-cell">
+          <b>{pad(show.days)}</b>
+          <span>DAYS</span>
+        </div>
+        <div className="ledger-lbar-cell">
+          <b>{pad(show.hours)}</b>
+          <span>HRS</span>
+        </div>
+        <div className="ledger-lbar-cell">
+          <b>{pad(show.minutes)}</b>
+          <span>MIN</span>
+        </div>
+        <div className="ledger-lbar-cell ledger-lbar-cell-sec">
+          <b>{pad(show.seconds)}</b>
+          <span>SEC</span>
+        </div>
+      </div>
     </div>
   );
 }

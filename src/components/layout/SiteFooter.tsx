@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { LedgerFrame } from "@/components/marketing/ledger/LedgerFrame";
 import { isWaitlistMode } from "@/lib/launch";
 import { clusterLabel, isMainnet } from "@/lib/site";
 
@@ -10,76 +11,58 @@ export function SiteFooter() {
     ? "Live on Solana mainnet."
     : `${clusterLabel()} demo. Not mainnet USDC.`;
 
+  if (waitlist) {
+    return (
+      <footer className="mt-auto border-t border-tf-line bg-tf-band">
+        <LedgerFrame className="flex flex-col gap-4 py-6 text-sm text-tf-ink-2 md:h-[5.5rem] md:flex-row md:items-center md:justify-between md:py-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-medium text-tf-ink">Trust Fund</span>
+            <span className="font-mono text-[0.6875rem] tracking-wide text-tf-ink-3">
+              USDC user testing on Solana
+            </span>
+          </div>
+          <nav className="flex flex-wrap items-center gap-6" aria-label="Footer">
+            <Link href="/how-it-works" className="rounded hover:text-tf-ink focus-tf">
+              How it works
+            </Link>
+            <Link href="/money-map" className="rounded hover:text-tf-ink focus-tf">
+              Money map
+            </Link>
+            <span className="font-mono text-[0.6875rem] uppercase tracking-[0.07em] text-tf-ink-3">
+              Launching soon
+            </span>
+          </nav>
+        </LedgerFrame>
+      </footer>
+    );
+  }
+
   return (
     <footer className="mt-auto border-t border-tf-border bg-tf-subtle">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-tf-tertiary sm:flex-row sm:items-center sm:justify-between">
-        {waitlist ? (
-          <p className="text-tf-tertiary">
-            <span className="font-medium text-tf-text">Trust Fund</span>
-            <span className="mx-2 text-tf-border-strong">·</span>
-            USDC user testing on Solana
-            <span className="mx-2 text-tf-border-strong">·</span>
-            Launching soon
-          </p>
-        ) : (
-          <p>
-            <span className="font-medium text-tf-text">Trust Fund</span>
-            <span className="mx-2 text-tf-border-strong">·</span>
-            USDC user testing on Solana
-            <span className="mx-2 text-tf-border-strong">·</span>
-            {network}
-          </p>
-        )}
+        <p>
+          <span className="font-medium text-tf-text">Trust Fund</span>
+          <span className="mx-2 text-tf-border-strong">·</span>
+          USDC user testing on Solana
+          <span className="mx-2 text-tf-border-strong">·</span>
+          {network}
+        </p>
         <nav className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Footer">
-          {waitlist ? (
-            <>
-              <Link
-                href="/how-it-works"
-                className="inline-flex min-h-11 items-center rounded hover:text-tf-muted focus-tf"
-              >
-                How it works
-              </Link>
-              <Link
-                href="/money-map"
-                className="inline-flex min-h-11 items-center rounded hover:text-tf-muted focus-tf"
-              >
-                Money map
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link
-                href="/brand"
-                className="inline-flex min-h-11 items-center rounded hover:text-tf-muted focus-tf"
-              >
-                Brands
-              </Link>
-              <Link
-                href="/tester"
-                className="inline-flex min-h-11 items-center rounded hover:text-tf-muted focus-tf"
-              >
-                Testers
-              </Link>
-              <Link
-                href="/how-it-works"
-                className="inline-flex min-h-11 items-center rounded hover:text-tf-muted focus-tf"
-              >
-                How it works
-              </Link>
-              <Link
-                href="/money-map"
-                className="inline-flex min-h-11 items-center rounded hover:text-tf-muted focus-tf"
-              >
-                Money map
-              </Link>
-              <Link
-                href="/press"
-                className="inline-flex min-h-11 items-center rounded hover:text-tf-muted focus-tf"
-              >
-                Press
-              </Link>
-            </>
-          )}
+          <Link href="/brand" className="inline-flex min-h-11 items-center rounded hover:text-tf-muted focus-tf">
+            Brands
+          </Link>
+          <Link href="/tester" className="inline-flex min-h-11 items-center rounded hover:text-tf-muted focus-tf">
+            Testers
+          </Link>
+          <Link href="/how-it-works" className="inline-flex min-h-11 items-center rounded hover:text-tf-muted focus-tf">
+            How it works
+          </Link>
+          <Link href="/money-map" className="inline-flex min-h-11 items-center rounded hover:text-tf-muted focus-tf">
+            Money map
+          </Link>
+          <Link href="/press" className="inline-flex min-h-11 items-center rounded hover:text-tf-muted focus-tf">
+            Press
+          </Link>
         </nav>
       </div>
     </footer>
