@@ -224,6 +224,7 @@ export function HeroBrowserVignette() {
             }}
           >
             <StudyApprovalModule
+              enterT={beat3EnterT}
               approved={beat3Approved}
               pressing={beat3Pressing}
               showCursor={beat3ShowCursor}
@@ -508,6 +509,7 @@ function WaveformBars({
 }
 
 function StudyApprovalModule({
+  enterT,
   approved,
   pressing,
   showCursor,
@@ -515,6 +517,7 @@ function StudyApprovalModule({
   cursorOpacity,
   clickPulse,
 }: {
+  enterT: number;
   approved: boolean;
   pressing: boolean;
   showCursor: boolean;
@@ -524,9 +527,17 @@ function StudyApprovalModule({
 }) {
   const cursorX = 28 + cursorGlideT * 198;
   const cursorY = 218 + cursorGlideT * 6;
+  const enterOpacity = 0.4 + enterT * 0.6;
+  const enterY = (1 - enterT) * 8;
 
   return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[0.875rem] bg-white shadow-[0_8px_28px_rgba(17,20,24,0.10),0_1px_2px_rgba(17,20,24,0.06),0_0_0_1px_rgba(17,20,24,0.05)] motion-safe:animate-[hero-paid-in_400ms_ease-out] motion-reduce:animate-none">
+    <div
+      className="relative flex h-full w-full flex-col overflow-hidden rounded-[0.875rem] bg-white shadow-[0_8px_28px_rgba(17,20,24,0.10),0_1px_2px_rgba(17,20,24,0.06),0_0_0_1px_rgba(17,20,24,0.05)] motion-reduce:transform-none"
+      style={{
+        opacity: enterOpacity,
+        transform: `translateY(${enterY}px)`,
+      }}
+    >
       <div className="border-b border-tf-line-on-white px-3.5 py-3 md:px-4 md:py-3.5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
