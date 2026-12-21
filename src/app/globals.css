@@ -473,9 +473,23 @@ body.ledger-waitlist {
 /* Hero stage · three-beat product loop */
 .hero-stage-cursor {
   filter: drop-shadow(0 1px 1.5px rgba(17, 20, 24, 0.32));
-  transition:
-    left 80ms linear,
-    top 80ms linear;
+}
+
+.hero-stage-cursor-pulse {
+  background: rgba(15, 122, 74, 0.22);
+  box-shadow: 0 0 0 2px rgba(15, 122, 74, 0.35);
+  animation: hero-cursor-pulse 420ms ease-out infinite;
+}
+
+@keyframes hero-cursor-pulse {
+  0% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.35);
+  }
 }
 
 .hero-wave-bar {
@@ -510,6 +524,10 @@ body.ledger-waitlist {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-wave-bar--active {
+    animation: none;
+  }
+
+  .hero-stage-cursor-pulse {
     animation: none;
   }
 }
