@@ -470,6 +470,56 @@ body.ledger-waitlist {
   font-variant-numeric: tabular-nums;
 }
 
+/* Hero stage · three-beat product loop */
+.hero-stage-cursor {
+  width: 1.125rem;
+  height: 1.375rem;
+  border-radius: 1px;
+  box-shadow:
+    0 0 0 1px rgba(17, 20, 24, 0.85),
+    1px 3px 0 rgba(17, 20, 24, 0.25);
+  background: #fff;
+  transition:
+    left 80ms linear,
+    top 80ms linear;
+}
+
+.hero-wave-bar {
+  height: var(--bar-h, 8px);
+  transform-origin: center bottom;
+}
+
+.hero-wave-bar--active {
+  animation: hero-wave-pulse 520ms ease-in-out infinite;
+}
+
+@keyframes hero-wave-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.55);
+  }
+  50% {
+    transform: scaleY(1.08);
+  }
+}
+
+@keyframes hero-paid-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-wave-bar--active {
+    animation: none;
+  }
+}
+
 @media (max-width: 767px) {
   .ledger-lbar {
     grid-template-columns: 1fr;
