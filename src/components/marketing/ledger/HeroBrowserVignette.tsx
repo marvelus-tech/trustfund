@@ -395,11 +395,15 @@ function SwapViewport({
 function HeroPointerCursor({
   left,
   top,
+  right,
+  bottom,
   opacity = 1,
   clickPulse = false,
 }: {
-  left: number;
-  top: number;
+  left?: number;
+  top?: number;
+  right?: number;
+  bottom?: number;
   opacity?: number;
   clickPulse?: boolean;
 }) {
@@ -407,8 +411,10 @@ function HeroPointerCursor({
     <div
       className="pointer-events-none absolute z-20"
       style={{
-        left: `${left}px`,
-        top: `${top}px`,
+        ...(left !== undefined ? { left: `${left}px` } : {}),
+        ...(top !== undefined ? { top: `${top}px` } : {}),
+        ...(right !== undefined ? { right: `${right}px` } : {}),
+        ...(bottom !== undefined ? { bottom: `${bottom}px` } : {}),
         opacity,
         transition: "opacity 260ms ease-out",
       }}
@@ -508,6 +514,10 @@ function WaveformBars({
   );
 }
 
+function lerpCoord(start: number, end: number, t: number): number {
+  return start + (end - start) * t;
+}
+
 function StudyApprovalModule({
   enterT,
   approved,
@@ -525,8 +535,23 @@ function StudyApprovalModule({
   cursorOpacity: number;
   clickPulse: boolean;
 }) {
-  const cursorX = 28 + cursorGlideT * 198;
-  const cursorY = 218 + cursorGlideT * 6;
+  const [stackedFooter, setStackedFooter] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const apply = () => setStackedFooter(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+
+  const glide = cursorGlideT;
+  const cursorRight = stackedFooter
+    ? lerpCoord(28, 168, glide)
+    : lerpCoord(180, 76, glide);
+  const cursorBottom = stackedFooter
+    ? lerpCoord(96, 30, glide)
+    : lerpCoord(72, 26, glide);
   const enterOpacity = 0.4 + enterT * 0.6;
   const enterY = (1 - enterT) * 8;
 
@@ -538,6 +563,14 @@ function StudyApprovalModule({
         transform: `translateY(${enterY}px)`,
       }}
     >
+      {showCursor ? (
+        <HeroPointerCursor
+          right={cursorRight}
+          bottom={cursorBottom}
+          opacity={cursorOpacity}
+          clickPulse={clickPulse}
+        />
+      ) : null}
       <div className="border-b border-tf-line-on-white px-3.5 py-3 md:px-4 md:py-3.5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
@@ -578,15 +611,7 @@ function StudyApprovalModule({
         ))}
       </div>
 
-      <div className="relative mt-auto border-t border-tf-line-on-white px-3.5 py-3 md:px-4 md:py-3.5">
-        {showCursor ? (
-          <HeroPointerCursor
-            left={cursorX}
-            top={cursorY}
-            opacity={cursorOpacity}
-            clickPulse={clickPulse}
-          />
-        ) : null}
+      <div className="mt-auto border-t border-tf-line-on-white px-3.5 py-3 md:px-4 md:py-3.5">
         {approved ? (
           <div className="space-y-1.5">
             <span className="font-mono text-xs font-semibold tracking-wide text-tf-escrow">
