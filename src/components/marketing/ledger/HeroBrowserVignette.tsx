@@ -11,12 +11,13 @@ import {
   type KeyboardEvent,
 } from "react";
 
-const BEAT_DURATIONS_MS = [3400, 3800, 4000] as const;
-const BEAT_LABELS = ["Testing", "Voice note", "USDC payout"] as const;
+const BEAT_COUNT = 4;
+const BEAT_DURATIONS_MS = [3200, 3600, 3200, 4000] as const;
+const BEAT_LABELS = ["Testing", "Voice note", "Approved", "Wallet paid"] as const;
 
 const STAGE_HEIGHT_CLASS = "h-[28.125rem] md:h-[24.625rem]";
 
-type BeatIndex = 0 | 1 | 2;
+type BeatIndex = 0 | 1 | 2 | 3;
 
 function formatRecTime(totalSeconds: number): string {
   const clamped = Math.min(42, Math.max(40, totalSeconds));
@@ -58,7 +59,7 @@ export function HeroBrowserVignette() {
       setBeatProgress(progress);
 
       if (elapsed >= duration) {
-        const next = ((beat + 1) % 3) as BeatIndex;
+        const next = ((beat + 1) % BEAT_COUNT) as BeatIndex;
         setBeat(next);
         setBeatProgress(0);
         beatStartRef.current = Date.now();
@@ -80,21 +81,23 @@ export function HeroBrowserVignette() {
 
   const beat3Phase =
     beat === 2
-      ? beatProgress < 0.22
+      ? beatProgress < 0.2
         ? "locked"
-        : beatProgress < 0.32
+        : beatProgress < 0.3
           ? "pressing"
-          : "paid"
+          : "approved"
       : "locked";
+
+  const walletBeatProgress = beat === 3 ? beatProgress : 0.65;
 
   const handleStageKeyDown = (e: KeyboardEvent) => {
     if (e.key === "ArrowRight") {
       e.preventDefault();
-      jumpToBeat(((beat + 1) % 3) as BeatIndex);
+      jumpToBeat(((beat + 1) % BEAT_COUNT) as BeatIndex);
     }
     if (e.key === "ArrowLeft") {
       e.preventDefault();
-      jumpToBeat(((beat + 2) % 3) as BeatIndex);
+      jumpToBeat(((beat + BEAT_COUNT - 1) % BEAT_COUNT) as BeatIndex);
     }
   };
 
@@ -159,16 +162,28 @@ export function HeroBrowserVignette() {
             className="hero-beat-layer absolute inset-0 flex items-stretch transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none"
             style={{
               opacity: beat === 2 ? 1 : 0,
-              transform: beat === 2 ? "translateY(0)" : "translateY(12px)",
+              transform:
+                beat === 2 ? "translateY(0)" : beat === 3 ? "translateY(-10px)" : "translateY(12px)",
               pointerEvents: beat === 2 ? "auto" : "none",
             }}
           >
-            <ApprovalPayoutModule phase={beat3Phase} />
+            <StudyApprovalModule phase={beat3Phase} />
+          </div>
+
+          <div
+            className="hero-beat-layer absolute inset-0 flex items-stretch transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none"
+            style={{
+              opacity: beat === 3 ? 1 : 0,
+              transform: beat === 3 ? "translateY(0)" : "translateY(12px)",
+              pointerEvents: beat === 3 ? "auto" : "none",
+            }}
+          >
+            <WalletPaidModule progress={walletBeatProgress} />
           </div>
         </div>
 
         <div className="mt-4 border-t border-[#DCD6C9]/80 pt-3" id={controlsId} role="tablist" aria-label="Preview beats">
-          <div className="flex gap-2 md:gap-3">
+          <div className="flex flex-nowrap gap-0.5 md:gap-3">
             {BEAT_LABELS.map((label, index) => {
               const i = index as BeatIndex;
               const active = beat === i;
@@ -181,11 +196,11 @@ export function HeroBrowserVignette() {
                   role="tab"
                   aria-selected={active}
                   id={`${controlsId}-tab-${index}`}
-                  className="group flex min-w-0 flex-1 flex-col gap-1.5 rounded-md px-1 py-1 text-left focus-tf"
+                  className="group flex min-w-0 flex-1 flex-col gap-1 rounded-md px-0.5 py-1 text-left focus-tf md:gap-1.5 md:px-1"
                   onClick={() => jumpToBeat(i)}
                 >
                   <span
-                    className={`text-[0.68rem] font-medium tracking-wide transition-colors md:text-[0.72rem] ${
+                    className={`truncate whitespace-nowrap text-[0.56rem] font-medium tracking-wide transition-colors sm:text-[0.62rem] md:text-[0.72rem] ${
                       active ? "text-tf-ink" : "text-tf-ink-3 group-hover:text-tf-ink-2"
                     }`}
                   >
@@ -403,12 +418,12 @@ function WaveformBars({
   );
 }
 
-function ApprovalPayoutModule({
+function StudyApprovalModule({
   phase,
 }: {
-  phase: "locked" | "pressing" | "paid";
+  phase: "locked" | "pressing" | "approved";
 }) {
-  const paid = phase === "paid";
+  const approved = phase === "approved";
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden rounded-[0.875rem] bg-white shadow-[0_8px_28px_rgba(17,20,24,0.10),0_1px_2px_rgba(17,20,24,0.06),0_0_0_1px_rgba(17,20,24,0.05)]">
@@ -454,21 +469,16 @@ function ApprovalPayoutModule({
 
       <div
         className={`mt-auto border-t border-tf-line-on-white px-3.5 py-3 transition-[opacity,transform] duration-300 motion-reduce:transition-none md:px-4 md:py-3.5 ${
-          paid ? "motion-safe:animate-[hero-paid-in_400ms_ease-out]" : ""
+          approved ? "motion-safe:animate-[hero-paid-in_400ms_ease-out]" : ""
         }`}
       >
-        {paid ? (
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs font-semibold tracking-wide text-[#0F7A4A]">
-                PAID
-              </span>
-              <span className="font-mono text-base font-semibold tabular-nums text-[#0F7A4A] md:text-lg">
-                $25.00 USDC
-              </span>
-            </div>
-            <p className="font-mono text-[0.65rem] tabular-nums text-tf-ink-2 md:text-[0.68rem]">
-              Tx 4nR9…k8Vz · Confirmed on Solana
+        {approved ? (
+          <div className="space-y-1.5">
+            <span className="font-mono text-xs font-semibold tracking-wide text-tf-escrow">
+              APPROVED
+            </span>
+            <p className="font-mono text-[0.78rem] font-semibold tabular-nums text-tf-ink md:text-sm">
+              Releasing $25.00 USDC to tester
             </p>
           </div>
         ) : (
@@ -486,6 +496,65 @@ function ApprovalPayoutModule({
             </span>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+function WalletPaidModule({ progress }: { progress: number }) {
+  const balanceUsd = 140 + easeInOutCubic(Math.min(1, progress)) * 25;
+  const balanceLabel = `$${balanceUsd.toFixed(2)} USDC`;
+
+  return (
+    <div className="flex h-full w-full flex-col overflow-hidden rounded-[0.875rem] bg-white shadow-[0_8px_28px_rgba(17,20,24,0.10),0_1px_2px_rgba(17,20,24,0.06),0_0_0_1px_rgba(17,20,24,0.05)]">
+      <div className="flex items-center justify-between gap-2 border-b border-tf-line-on-white px-3.5 py-3 md:px-4">
+        <span className="font-mono text-[0.625rem] font-medium tracking-[0.1em] text-tf-ink-3 md:text-[0.6875rem]">
+          SOLANA WALLET
+        </span>
+        <span className="font-mono text-[0.7rem] tabular-nums text-tf-ink md:text-xs">7xKX…9pQ2</span>
+      </div>
+
+      <div className="flex flex-1 flex-col px-3.5 py-4 md:px-4 md:py-5">
+        <div className="space-y-2 text-center">
+          <span className="inline-flex h-6 items-center rounded-full bg-[#E8F5EE] px-2.5 font-mono text-[0.62rem] font-semibold tracking-wide text-[#0F7A4A] md:text-[0.66rem]">
+            DEPOSIT CONFIRMED
+          </span>
+          <p className="font-mono text-xl font-bold tabular-nums text-[#0F7A4A] md:text-2xl">
+            +$25.00 USDC
+          </p>
+          <p className="text-[0.78rem] font-medium text-tf-ink-2 md:text-sm">
+            USDC arrived in your wallet
+          </p>
+        </div>
+
+        <div className="mt-5 rounded-lg border border-tf-line-on-white bg-tf-surface-2 px-3 py-3 md:mt-6">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[0.78rem] font-medium text-tf-ink-2 md:text-sm">USDC Balance</span>
+            <span className="font-mono text-[0.95rem] font-semibold tabular-nums text-tf-ink md:text-base">
+              {balanceLabel}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-4 space-y-0 text-[0.75rem] text-tf-ink-2 md:mt-5 md:text-[0.8rem]">
+          {[
+            { label: "From", value: "Trust Fund Study #042" },
+            { label: "Tester fee", value: "$0.00 (100% kept)" },
+            { label: "Tx", value: "4nR9…k8Vz · Confirmed on Solana", mono: true },
+          ].map((row) => (
+            <div
+              className="flex justify-between gap-3 border-b border-tf-line-on-white py-2 last:border-b-0"
+              key={row.label}
+            >
+              <span>{row.label}</span>
+              <span
+                className={`text-right ${row.mono ? "font-mono text-[0.68rem] tabular-nums md:text-[0.72rem]" : ""}`}
+              >
+                {row.value}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
