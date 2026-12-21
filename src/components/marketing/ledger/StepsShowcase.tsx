@@ -173,7 +173,10 @@ function BrowserBar({ url }: { url: string }) {
         <span className="h-2 w-2 rounded-full bg-[#E1DCD2]" />
       </div>
       <span className="max-w-[16rem] truncate font-mono text-[0.65rem] text-tf-ink-3">{url}</span>
-      <span className="ml-auto font-mono text-[0.65rem] font-medium text-[#B42318]">REC 00:42</span>
+      <span className="ml-auto inline-flex items-center gap-1.5 font-mono text-[0.65rem] font-medium text-[#B42318]">
+        <span>REC</span>
+        <span className="tabular-nums">00:42</span>
+      </span>
     </div>
   );
 }

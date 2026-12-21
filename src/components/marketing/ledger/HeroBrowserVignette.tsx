@@ -1,120 +1,565 @@
+"use client";
+
 import Image from "next/image";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 
-import { prelaunchHome } from "@/lib/marketing/prelaunch-copy";
+const BEAT_COUNT = 4;
+const BEAT_DURATIONS_MS = [3200, 3600, 3200, 4000] as const;
+const BEAT_LABELS = ["Testing", "Voice note", "Approved", "Wallet paid"] as const;
 
-const { studyPreview } = prelaunchHome;
+const STAGE_HEIGHT_CLASS = "h-[28.125rem] md:h-[24.625rem]";
+
+type BeatIndex = 0 | 1 | 2 | 3;
+
+function formatRecTime(totalSeconds: number): string {
+  const clamped = Math.min(42, Math.max(40, totalSeconds));
+  const m = Math.floor(clamped / 60);
+  const s = Math.floor(clamped % 60);
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
 
 export function HeroBrowserVignette() {
+  const [beat, setBeat] = useState<BeatIndex>(0);
+  const [beatProgress, setBeatProgress] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const beatStartRef = useRef<number>(Date.now());
+  const rafRef = useRef<number>(0);
+  const controlsId = useId();
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => setReduceMotion(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+
+  const jumpToBeat = useCallback((index: BeatIndex) => {
+    setBeat(index);
+    setBeatProgress(0);
+    beatStartRef.current = Date.now();
+  }, []);
+
+  useEffect(() => {
+    if (reduceMotion || paused) return;
+
+    const tick = () => {
+      const elapsed = Date.now() - beatStartRef.current;
+      const duration = BEAT_DURATIONS_MS[beat];
+      const progress = Math.min(1, elapsed / duration);
+      setBeatProgress(progress);
+
+      if (elapsed >= duration) {
+        const next = ((beat + 1) % BEAT_COUNT) as BeatIndex;
+        setBeat(next);
+        setBeatProgress(0);
+        beatStartRef.current = Date.now();
+      }
+      rafRef.current = requestAnimationFrame(tick);
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, [beat, paused, reduceMotion]);
+
+  const recSeconds = 40 + beatProgress * 2;
+  const beat1CalloutVisible = beat === 0 && beatProgress > 0.52;
+  const beat1CursorVisible = beat === 0;
+
+  const beat2Playing = beat === 1;
+  const beat2Playhead = beat === 1 ? Math.min(0.38, beatProgress * 0.42) : 0;
+  const beat2QuoteVisible = beat === 1 && beatProgress > 0.48;
+
+  const beat3Phase =
+    beat === 2
+      ? beatProgress < 0.2
+        ? "locked"
+        : beatProgress < 0.3
+          ? "pressing"
+          : "approved"
+      : "locked";
+
+  const walletBeatProgress = beat === 3 ? beatProgress : 0.65;
+
+  const handleStageKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      jumpToBeat(((beat + 1) % BEAT_COUNT) as BeatIndex);
+    }
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      jumpToBeat(((beat + BEAT_COUNT - 1) % BEAT_COUNT) as BeatIndex);
+    }
+  };
+
   return (
     <figure className="m-0 flex flex-col">
-      <div className="rounded-[1.375rem] border border-[#DCD6C9] bg-[#E9E5DC] p-[1.125rem] shadow-[inset_0_1px_2px_rgba(17,20,24,0.04)] md:p-5">
-        <div className="overflow-hidden rounded-[0.875rem] bg-white shadow-[0_8px_28px_rgba(17,20,24,0.10),0_1px_2px_rgba(17,20,24,0.06),0_0_0_1px_rgba(17,20,24,0.05)]">
-          <div className="flex h-[2.625rem] items-center gap-3 border-b border-tf-line-on-white px-3.5">
-            <div className="flex gap-1.5" aria-hidden>
-              <span className="h-2 w-2 rounded-full bg-[#E1DCD2]" />
-              <span className="h-2 w-2 rounded-full bg-[#E1DCD2]" />
-              <span className="h-2 w-2 rounded-full bg-[#E1DCD2]" />
-            </div>
-            <span className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-tf-line-on-white bg-tf-paper px-2 font-mono text-[0.6875rem] text-tf-ink-3">
-              app.protocol.xyz/swap
-            </span>
-            <span className="inline-flex h-6 items-center rounded-full bg-[#FDECEA] px-2 font-mono text-[0.6875rem] font-medium tracking-wide text-[#B42318]">
-              REC <b className="font-semibold tabular-nums">{studyPreview.timestamp}</b>
-            </span>
-          </div>
-
-          <div className="relative h-[250px] bg-gradient-to-b from-[#FCFBF9] to-[#F7F5F1] md:h-[270px]">
-            <div className="absolute left-3 top-4 w-[min(268px,72%)] rounded-[0.875rem] border border-black/[0.06] bg-white p-3.5 shadow-[0_10px_26px_-10px_rgba(17,20,24,0.14)] md:left-[1.625rem] md:top-6">
-              <p className="mb-2.5 flex justify-between text-sm font-semibold">
-                <span>Swap</span>
-              </p>
-              <div className="flex h-11 items-center justify-between rounded-[0.625rem] border border-tf-line-on-white bg-tf-surface-2 px-3 text-xs text-tf-ink-3">
-                <span>You pay</span>
-                <span className="font-mono text-[0.9375rem] font-medium text-tf-ink">
-                  250.00 <em className="not-italic text-tf-ink-3">USDC</em>
-                </span>
-              </div>
-              <div className="mt-1.5 flex h-11 items-center justify-between rounded-[0.625rem] border border-tf-line-on-white bg-tf-surface-2 px-3 text-xs text-tf-ink-3">
-                <span>You receive</span>
-                <span className="font-mono text-[0.9375rem] font-medium text-tf-ink">
-                  1.84 <em className="not-italic text-tf-ink-3">SOL</em>
-                </span>
-              </div>
-              <p className="mt-2 flex h-8 items-center gap-2 rounded-lg bg-tf-pending-soft px-2.5 text-[0.78rem] font-medium text-tf-pending outline outline-2 outline-[#D9912B] outline-offset-[3px]">
-                Slippage warning hidden
-              </p>
-              <div className="mt-3 grid h-[2.375rem] place-items-center rounded-[0.625rem] bg-tf-ink text-[0.8125rem] font-medium text-white">
-                Confirm swap
-              </div>
-            </div>
-
-            <div className="absolute bottom-3 right-3 h-[4.625rem] w-[6.5rem] overflow-hidden rounded-xl border-[2.5px] border-white bg-white shadow-[0_14px_30px_-8px_rgba(17,20,24,0.30)] md:bottom-5 md:right-[1.375rem] md:h-[6.25rem] md:w-[9.125rem]">
-              <Image
-                src="/images/tester-webcam-pov.png"
-                alt="Tester webcam while recording"
-                fill
-                sizes="(max-width: 768px) 104px, 146px"
-                className="object-cover object-[56%_30%]"
+      <div
+        className="rounded-[1.375rem] border border-[#DCD6C9] bg-[#E9E5DC] p-3 shadow-[inset_0_1px_2px_rgba(17,20,24,0.04)] md:p-5"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setPaused(false);
+          }
+        }}
+      >
+        <div
+          className={`relative ${STAGE_HEIGHT_CLASS} overflow-hidden`}
+          role="group"
+          aria-roledescription="carousel"
+          aria-label="Study workflow preview"
+          aria-live="polite"
+          tabIndex={0}
+          onKeyDown={handleStageKeyDown}
+        >
+          <div
+            className="hero-beat-layer absolute inset-0 flex flex-col transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none"
+            style={{
+              opacity: beat < 2 ? 1 : 0,
+              transform: beat < 2 ? "translateY(0)" : "translateY(-10px)",
+              pointerEvents: beat < 2 ? "auto" : "none",
+            }}
+          >
+            <div className="shrink-0 overflow-hidden rounded-[0.875rem] bg-white shadow-[0_8px_28px_rgba(17,20,24,0.10),0_1px_2px_rgba(17,20,24,0.06),0_0_0_1px_rgba(17,20,24,0.05)]">
+              <BrowserTitleBar recTime={formatRecTime(recSeconds)} />
+              <SwapViewport
+                showCallout={beat1CalloutVisible}
+                showCursor={beat1CursorVisible}
+                cursorProgress={beat === 0 ? beatProgress : 1}
               />
-              <span className="absolute bottom-1.5 left-1.5 inline-flex h-[1.125rem] items-center rounded bg-tf-ink/80 px-1.5 font-mono text-[0.58rem] font-medium tracking-wide text-white">
-                MIC
-              </span>
+            </div>
+
+            <div className="mt-4 flex min-h-0 flex-1 flex-col justify-end md:mt-5">
+              <AudioStrip
+                playing={beat2Playing}
+                playheadRatio={beat2Playhead}
+                audible={beat === 1}
+                dimmed={beat === 0}
+              />
+              <p
+                className="mt-2.5 pl-11 pr-1 text-[0.97rem] leading-snug text-tf-ink transition-opacity duration-500 motion-reduce:transition-none"
+                style={{ opacity: beat2QuoteVisible ? 1 : 0 }}
+              >
+                <span className="font-serif italic">
+                  &ldquo;Wallet popup hid the slippage warning.&rdquo;
+                </span>
+              </p>
             </div>
           </div>
-        </div>
 
-        <div className="mt-6 flex items-center gap-3.5 px-1">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_0_0_1px_rgba(17,20,24,0.06)]" aria-hidden>
-            ▶
-          </span>
-          <div className="relative h-7 flex-1">
-            <ScrubberBar />
-            <span
-              className="absolute top-[0.2rem] h-[1.375rem] w-0.5 rounded-sm bg-[#C9821A]"
-              style={{ left: "34%" }}
-              aria-hidden
-            />
+          <div
+            className="hero-beat-layer absolute inset-0 flex items-stretch transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none"
+            style={{
+              opacity: beat === 2 ? 1 : 0,
+              transform:
+                beat === 2 ? "translateY(0)" : beat === 3 ? "translateY(-10px)" : "translateY(12px)",
+              pointerEvents: beat === 2 ? "auto" : "none",
+            }}
+          >
+            <StudyApprovalModule phase={beat3Phase} />
           </div>
-          <span className="font-mono text-[0.7rem] text-tf-ink-3">02:05</span>
+
+          <div
+            className="hero-beat-layer absolute inset-0 flex items-stretch transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none"
+            style={{
+              opacity: beat === 3 ? 1 : 0,
+              transform: beat === 3 ? "translateY(0)" : "translateY(12px)",
+              pointerEvents: beat === 3 ? "auto" : "none",
+            }}
+          >
+            <WalletPaidModule progress={walletBeatProgress} />
+          </div>
         </div>
 
-        <p className="mt-2.5 pl-11 pr-1 text-[0.97rem] leading-snug text-tf-ink">
-          <span className="font-serif italic">&ldquo;Wallet popup hid the slippage warning.&rdquo;</span>
-        </p>
-
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[0.875rem] bg-white px-4 py-3 shadow-[0_0_0_1px_rgba(17,20,24,0.05)]">
-          <span className="font-mono text-xs font-medium tracking-wide text-tf-escrow">
-            ESCROW LOCKED <b className="ml-2 text-tf-ink">$25.00 USDC</b>
-          </span>
-          <span className="inline-flex h-10 items-center gap-2 rounded-[0.625rem] bg-tf-escrow px-4 text-sm font-medium text-white">
-            Approve &amp; Pay $25
-          </span>
+        <div className="mt-4 border-t border-[#DCD6C9]/80 pt-3" id={controlsId} role="tablist" aria-label="Preview beats">
+          <div className="flex flex-nowrap gap-0.5 md:gap-3">
+            {BEAT_LABELS.map((label, index) => {
+              const i = index as BeatIndex;
+              const active = beat === i;
+              const fill =
+                active && !reduceMotion && !paused ? beatProgress : active ? 1 : 0;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  id={`${controlsId}-tab-${index}`}
+                  className="group flex min-w-0 flex-1 flex-col gap-1 rounded-md px-0.5 py-1 text-left focus-tf md:gap-1.5 md:px-1"
+                  onClick={() => jumpToBeat(i)}
+                >
+                  <span
+                    className={`truncate whitespace-nowrap text-[0.56rem] font-medium tracking-wide transition-colors sm:text-[0.62rem] md:text-[0.72rem] ${
+                      active ? "text-tf-ink" : "text-tf-ink-3 group-hover:text-tf-ink-2"
+                    }`}
+                  >
+                    {label}
+                  </span>
+                  <span className="relative h-0.5 w-full overflow-hidden rounded-full bg-[#D3CCBF]">
+                    <span
+                      className="absolute inset-y-0 left-0 rounded-full bg-tf-accent transition-[width] duration-100 ease-linear motion-reduce:transition-none"
+                      style={{ width: `${fill * 100}%` }}
+                    />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {reduceMotion ? (
+            <p className="mt-2 text-[0.65rem] text-tf-ink-3">
+              Reduced motion: use tabs or arrow keys to step through beats.
+            </p>
+          ) : null}
         </div>
       </div>
       <figcaption className="mt-2.5 px-1 text-right text-[0.66rem] tracking-wide text-tf-ink-3">
-        Illustrative sample · not a live study
+        Illustrative sample, not a live study
       </figcaption>
     </figure>
   );
 }
 
-function ScrubberBar() {
+function RecRecordingPill({ time }: { time: string }) {
+  return (
+    <span className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-[#FDECEA] px-2 font-mono text-[0.6875rem] font-medium tracking-wide text-[#B42318]">
+      <span>REC</span>
+      <span className="font-semibold tabular-nums">{time}</span>
+    </span>
+  );
+}
+
+function BrowserTitleBar({ recTime }: { recTime: string }) {
+  return (
+    <div className="flex h-[2.625rem] items-center gap-3 border-b border-tf-line-on-white px-3.5">
+      <div className="flex gap-1.5" aria-hidden>
+        <span className="h-2 w-2 rounded-full bg-[#E1DCD2]" />
+        <span className="h-2 w-2 rounded-full bg-[#E1DCD2]" />
+        <span className="h-2 w-2 rounded-full bg-[#E1DCD2]" />
+      </div>
+      <span className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-tf-line-on-white bg-tf-paper px-2 font-mono text-[0.6875rem] text-tf-ink-3">
+        app.protocol.xyz/swap
+      </span>
+      <RecRecordingPill time={recTime} />
+    </div>
+  );
+}
+
+function SwapViewport({
+  showCallout,
+  showCursor,
+  cursorProgress,
+}: {
+  showCallout: boolean;
+  showCursor: boolean;
+  cursorProgress: number;
+}) {
+  const eased = easeInOutCubic(Math.min(1, cursorProgress / 0.72));
+  const cursorX = 6 + eased * 108;
+  const cursorY = 10 + eased * 168;
+
+  return (
+    <div className="relative h-[296px] bg-gradient-to-b from-[#FCFBF9] to-[#F7F5F1] md:h-[270px]">
+      <div className="absolute left-2.5 top-3 w-[calc(100%-5.75rem)] max-w-[268px] rounded-[0.875rem] border border-black/[0.06] bg-white p-3 shadow-[0_10px_26px_-10px_rgba(17,20,24,0.14)] md:left-[1.625rem] md:top-6 md:w-[min(268px,72%)] md:p-3.5">
+        <p className="mb-2 flex justify-between text-[0.8125rem] font-semibold md:mb-2.5 md:text-sm">
+          <span>Swap</span>
+        </p>
+        <div className="flex h-10 items-center justify-between rounded-[0.625rem] border border-tf-line-on-white bg-tf-surface-2 px-3 text-xs text-tf-ink-3 md:h-11">
+          <span>You pay</span>
+          <span className="font-mono text-[0.9375rem] font-medium text-tf-ink">
+            250.00 <em className="not-italic text-tf-ink-3">USDC</em>
+          </span>
+        </div>
+        <div className="mt-1.5 flex h-10 items-center justify-between rounded-[0.625rem] border border-tf-line-on-white bg-tf-surface-2 px-3 text-xs text-tf-ink-3 md:h-11">
+          <span>You receive</span>
+          <span className="font-mono text-[0.9375rem] font-medium text-tf-ink">
+            1.84 <em className="not-italic text-tf-ink-3">SOL</em>
+          </span>
+        </div>
+        <p
+          className="mt-2 flex min-h-8 items-center gap-2 rounded-lg bg-tf-pending-soft px-2.5 py-1 text-[0.74rem] font-medium leading-tight text-tf-pending transition-[opacity,outline-color,transform] duration-300 motion-reduce:transition-none md:text-[0.78rem]"
+          style={{
+            opacity: showCallout ? 1 : 0,
+            transform: showCallout ? "scale(1)" : "scale(0.98)",
+            outline: showCallout ? "2px solid #D9912B" : "2px solid transparent",
+            outlineOffset: "3px",
+          }}
+        >
+          Slippage warning hidden
+        </p>
+        <div
+          className={`mt-2.5 grid h-9 place-items-center rounded-[0.625rem] bg-tf-ink text-[0.78rem] font-medium text-white transition-shadow duration-300 md:mt-3 md:h-[2.375rem] md:text-[0.8125rem] ${
+            showCallout ? "shadow-[0_0_0_2px_rgba(217,145,43,0.35)]" : ""
+          }`}
+        >
+          Confirm swap
+        </div>
+      </div>
+
+      {showCursor ? <HeroPointerCursor left={cursorX} top={cursorY} /> : null}
+
+      <div className="absolute bottom-2.5 right-2.5 h-[4.25rem] w-[6rem] overflow-hidden rounded-xl border-[2.5px] border-white bg-white shadow-[0_14px_30px_-8px_rgba(17,20,24,0.30)] md:bottom-5 md:right-[1.375rem] md:h-[6.25rem] md:w-[9.125rem]">
+        <Image
+          src="/images/tester-webcam-pov.png"
+          alt="Tester webcam while recording"
+          fill
+          sizes="(max-width: 768px) 104px, 146px"
+          className="object-cover object-[56%_30%]"
+        />
+        <span className="absolute bottom-1.5 left-1.5 inline-flex h-[1.125rem] items-center rounded bg-tf-ink/80 px-1.5 font-mono text-[0.58rem] font-medium tracking-wide text-white">
+          MIC
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function HeroPointerCursor({ left, top }: { left: number; top: number }) {
+  return (
+    <svg
+      className="hero-stage-cursor pointer-events-none absolute z-20"
+      style={{ left: `${left}px`, top: `${top}px` }}
+      width="22"
+      height="24"
+      viewBox="0 0 22 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden
+    >
+      <path
+        d="M4.25 2.5L4.25 18.75L9.1 14.35L12.85 21.6L15.65 20.15L11.9 12.9L18.25 12.9L4.25 2.5Z"
+        fill="white"
+        stroke="#111418"
+        strokeWidth="1.15"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function AudioStrip({
+  playing,
+  playheadRatio,
+  audible,
+  dimmed,
+}: {
+  playing: boolean;
+  playheadRatio: number;
+  audible: boolean;
+  dimmed: boolean;
+}) {
+  return (
+    <div
+      className="flex items-center gap-3.5 px-1 transition-opacity duration-300 motion-reduce:transition-none"
+      style={{ opacity: audible ? 1 : dimmed ? 0 : 0.35 }}
+      aria-hidden={!audible}
+    >
+      <span
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[0.62rem] shadow-[0_0_0_1px_rgba(17,20,24,0.06)]"
+        aria-hidden
+      >
+        {playing ? "❚❚" : "▶"}
+      </span>
+      <div className="relative h-7 flex-1">
+        <WaveformBars playing={playing && audible} playheadRatio={playheadRatio} />
+        <span
+          className="absolute top-[0.2rem] h-[1.375rem] w-0.5 rounded-sm bg-[#C9821A] transition-[left] duration-75 ease-linear motion-reduce:transition-none"
+          style={{ left: `${playheadRatio * 100}%` }}
+          aria-hidden
+        />
+      </div>
+      <span className="font-mono text-[0.7rem] text-tf-ink-3">02:05</span>
+    </div>
+  );
+}
+
+function WaveformBars({
+  playing,
+  playheadRatio,
+}: {
+  playing: boolean;
+  playheadRatio: number;
+}) {
+  const playedThrough = Math.floor(playheadRatio * 48);
   return (
     <div className="absolute inset-0 flex items-center gap-0.5" aria-hidden>
       <span className="absolute left-0 right-0 top-[0.8rem] h-1 rounded-sm bg-[#D3CCBF]" />
       <div className="relative z-[1] flex h-7 w-full items-center gap-0.5">
         {Array.from({ length: 48 }, (_, i) => {
           const h = 4 + Math.abs(Math.sin(i * 0.37) + Math.cos(i * 0.11)) * 10;
-          const played = i <= 16;
+          const played = i <= playedThrough;
           return (
             <i
               key={i}
-              className={`block min-w-[2px] flex-1 rounded-sm ${played ? "bg-tf-accent" : "bg-[#CFC8BA]"}`}
-              style={{ height: `${h}px` }}
+              className={`hero-wave-bar block min-w-[2px] flex-1 rounded-sm ${
+                played ? "bg-tf-accent" : "bg-[#CFC8BA]"
+              } ${playing ? "hero-wave-bar--active" : ""}`}
+              style={
+                {
+                  "--bar-h": `${h}px`,
+                  animationDelay: playing ? `${(i % 12) * 45}ms` : undefined,
+                } as CSSProperties
+              }
             />
           );
         })}
       </div>
     </div>
   );
+}
+
+function StudyApprovalModule({
+  phase,
+}: {
+  phase: "locked" | "pressing" | "approved";
+}) {
+  const approved = phase === "approved";
+
+  return (
+    <div className="flex h-full w-full flex-col overflow-hidden rounded-[0.875rem] bg-white shadow-[0_8px_28px_rgba(17,20,24,0.10),0_1px_2px_rgba(17,20,24,0.06),0_0_0_1px_rgba(17,20,24,0.05)]">
+      <div className="border-b border-tf-line-on-white px-3.5 py-3 md:px-4 md:py-3.5">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p className="font-mono text-[0.625rem] font-medium tracking-[0.1em] text-tf-ink-3 md:text-[0.6875rem]">
+              SESSION APPROVED
+            </p>
+            <p className="mt-0.5 font-mono text-[0.78rem] font-semibold tracking-wide text-tf-ink md:text-sm">
+              STUDY #042
+            </p>
+          </div>
+          <span className="inline-flex max-w-full items-center rounded-full border border-tf-line-on-white bg-tf-surface-2 px-2 py-1 font-mono text-[0.62rem] tracking-wide text-tf-ink-2 md:text-[0.66rem]">
+            02:05 · Solana swap UX
+          </span>
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col px-3.5 py-2 text-[0.78rem] text-tf-ink-2 md:px-4 md:py-3 md:text-[0.84rem]">
+        {(
+          [
+            { label: "Tester wallet", value: "7xKX…9pQ2", emphasis: false },
+            { label: "Escrow vault", value: "$25.00 USDC", emphasis: true },
+            { label: "Tester keeps", value: "100%", emphasis: false },
+          ] as const
+        ).map((row) => (
+          <div
+            className="flex justify-between gap-3 border-b border-tf-line-on-white py-2 last:border-b-0"
+            key={row.label}
+          >
+            <span>{row.label}</span>
+            <span
+              className={`font-mono text-[0.75rem] tabular-nums md:text-[0.8125rem] ${
+                row.emphasis ? "font-semibold text-tf-ink" : "text-tf-ink"
+              }`}
+            >
+              {row.value}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div
+        className={`mt-auto border-t border-tf-line-on-white px-3.5 py-3 transition-[opacity,transform] duration-300 motion-reduce:transition-none md:px-4 md:py-3.5 ${
+          approved ? "motion-safe:animate-[hero-paid-in_400ms_ease-out]" : ""
+        }`}
+      >
+        {approved ? (
+          <div className="space-y-1.5">
+            <span className="font-mono text-xs font-semibold tracking-wide text-tf-escrow">
+              APPROVED
+            </span>
+            <p className="font-mono text-[0.78rem] font-semibold tabular-nums text-tf-ink md:text-sm">
+              Releasing $25.00 USDC to tester
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <span className="inline-flex flex-wrap items-center gap-1.5 font-mono text-[0.65rem] font-medium tracking-wide text-tf-escrow md:text-xs">
+              <span>ESCROW LOCKED</span>
+              <span className="font-semibold tabular-nums text-tf-ink">$25.00 USDC</span>
+            </span>
+            <span
+              className={`inline-flex h-10 shrink-0 items-center justify-center rounded-[0.625rem] bg-tf-escrow px-4 text-sm font-medium text-white transition-transform duration-150 ${
+                phase === "pressing" ? "scale-[0.97] brightness-95" : ""
+              }`}
+            >
+              Approve &amp; Pay $25
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function WalletPaidModule({ progress }: { progress: number }) {
+  const balanceUsd = 140 + easeInOutCubic(Math.min(1, progress)) * 25;
+  const balanceLabel = `$${balanceUsd.toFixed(2)} USDC`;
+
+  return (
+    <div className="flex h-full w-full flex-col overflow-hidden rounded-[0.875rem] bg-white shadow-[0_8px_28px_rgba(17,20,24,0.10),0_1px_2px_rgba(17,20,24,0.06),0_0_0_1px_rgba(17,20,24,0.05)]">
+      <div className="flex items-center justify-between gap-2 border-b border-tf-line-on-white px-3.5 py-3 md:px-4">
+        <span className="font-mono text-[0.625rem] font-medium tracking-[0.1em] text-tf-ink-3 md:text-[0.6875rem]">
+          SOLANA WALLET
+        </span>
+        <span className="font-mono text-[0.7rem] tabular-nums text-tf-ink md:text-xs">7xKX…9pQ2</span>
+      </div>
+
+      <div className="flex flex-1 flex-col px-3.5 py-4 md:px-4 md:py-5">
+        <div className="space-y-2 text-center">
+          <span className="inline-flex h-6 items-center rounded-full bg-[#E8F5EE] px-2.5 font-mono text-[0.62rem] font-semibold tracking-wide text-[#0F7A4A] md:text-[0.66rem]">
+            DEPOSIT CONFIRMED
+          </span>
+          <p className="font-mono text-xl font-bold tabular-nums text-[#0F7A4A] md:text-2xl">
+            +$25.00 USDC
+          </p>
+          <p className="text-[0.78rem] font-medium text-tf-ink-2 md:text-sm">
+            USDC arrived in your wallet
+          </p>
+        </div>
+
+        <div className="mt-5 rounded-lg border border-tf-line-on-white bg-tf-surface-2 px-3 py-3 md:mt-6">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[0.78rem] font-medium text-tf-ink-2 md:text-sm">USDC Balance</span>
+            <span className="font-mono text-[0.95rem] font-semibold tabular-nums text-tf-ink md:text-base">
+              {balanceLabel}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-4 space-y-0 text-[0.75rem] text-tf-ink-2 md:mt-5 md:text-[0.8rem]">
+          {[
+            { label: "From", value: "Trust Fund Study #042" },
+            { label: "Tester fee", value: "$0.00 (100% kept)" },
+            { label: "Tx", value: "4nR9…k8Vz · Confirmed on Solana", mono: true },
+          ].map((row) => (
+            <div
+              className="flex justify-between gap-3 border-b border-tf-line-on-white py-2 last:border-b-0"
+              key={row.label}
+            >
+              <span>{row.label}</span>
+              <span
+                className={`text-right ${row.mono ? "font-mono text-[0.68rem] tabular-nums md:text-[0.72rem]" : ""}`}
+              >
+                {row.value}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
