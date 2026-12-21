@@ -14,7 +14,7 @@ import {
 const BEAT_DURATIONS_MS = [3400, 3800, 4000] as const;
 const BEAT_LABELS = ["Testing", "Voice note", "USDC payout"] as const;
 
-const STAGE_HEIGHT_CLASS = "h-[22.75rem] md:h-[24.625rem]";
+const STAGE_HEIGHT_CLASS = "h-[28.125rem] md:h-[24.625rem]";
 
 type BeatIndex = 0 | 1 | 2;
 
@@ -101,7 +101,7 @@ export function HeroBrowserVignette() {
   return (
     <figure className="m-0 flex flex-col">
       <div
-        className="rounded-[1.375rem] border border-[#DCD6C9] bg-[#E9E5DC] p-[1.125rem] shadow-[inset_0_1px_2px_rgba(17,20,24,0.04)] md:p-5"
+        className="rounded-[1.375rem] border border-[#DCD6C9] bg-[#E9E5DC] p-3 shadow-[inset_0_1px_2px_rgba(17,20,24,0.04)] md:p-5"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onFocusCapture={() => setPaused(true)}
@@ -128,7 +128,7 @@ export function HeroBrowserVignette() {
               pointerEvents: beat < 2 ? "auto" : "none",
             }}
           >
-            <div className="overflow-hidden rounded-[0.875rem] bg-white shadow-[0_8px_28px_rgba(17,20,24,0.10),0_1px_2px_rgba(17,20,24,0.06),0_0_0_1px_rgba(17,20,24,0.05)]">
+            <div className="shrink-0 overflow-hidden rounded-[0.875rem] bg-white shadow-[0_8px_28px_rgba(17,20,24,0.10),0_1px_2px_rgba(17,20,24,0.06),0_0_0_1px_rgba(17,20,24,0.05)]">
               <BrowserTitleBar recTime={formatRecTime(recSeconds)} />
               <SwapViewport
                 showCallout={beat1CalloutVisible}
@@ -137,7 +137,7 @@ export function HeroBrowserVignette() {
               />
             </div>
 
-            <div className="mt-5 flex flex-1 flex-col justify-end">
+            <div className="mt-4 flex min-h-0 flex-1 flex-col justify-end md:mt-5">
               <AudioStrip
                 playing={beat2Playing}
                 playheadRatio={beat2Playhead}
@@ -156,7 +156,7 @@ export function HeroBrowserVignette() {
           </div>
 
           <div
-            className="hero-beat-layer absolute inset-0 flex items-center transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none"
+            className="hero-beat-layer absolute inset-0 flex items-stretch transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none"
             style={{
               opacity: beat === 2 ? 1 : 0,
               transform: beat === 2 ? "translateY(0)" : "translateY(12px)",
@@ -215,6 +215,15 @@ export function HeroBrowserVignette() {
   );
 }
 
+function RecRecordingPill({ time }: { time: string }) {
+  return (
+    <span className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-[#FDECEA] px-2 font-mono text-[0.6875rem] font-medium tracking-wide text-[#B42318]">
+      <span>REC</span>
+      <span className="font-semibold tabular-nums">{time}</span>
+    </span>
+  );
+}
+
 function BrowserTitleBar({ recTime }: { recTime: string }) {
   return (
     <div className="flex h-[2.625rem] items-center gap-3 border-b border-tf-line-on-white px-3.5">
@@ -226,9 +235,7 @@ function BrowserTitleBar({ recTime }: { recTime: string }) {
       <span className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-tf-line-on-white bg-tf-paper px-2 font-mono text-[0.6875rem] text-tf-ink-3">
         app.protocol.xyz/swap
       </span>
-      <span className="inline-flex h-6 items-center rounded-full bg-[#FDECEA] px-2 font-mono text-[0.6875rem] font-medium tracking-wide text-[#B42318]">
-        REC <b className="font-semibold tabular-nums">{recTime}</b>
-      </span>
+      <RecRecordingPill time={recTime} />
     </div>
   );
 }
@@ -243,29 +250,29 @@ function SwapViewport({
   cursorProgress: number;
 }) {
   const eased = easeInOutCubic(Math.min(1, cursorProgress / 0.72));
-  const cursorX = 8 + eased * 118;
-  const cursorY = 12 + eased * 152;
+  const cursorX = 6 + eased * 108;
+  const cursorY = 10 + eased * 168;
 
   return (
-    <div className="relative h-[250px] bg-gradient-to-b from-[#FCFBF9] to-[#F7F5F1] md:h-[270px]">
-      <div className="absolute left-3 top-4 w-[min(268px,72%)] rounded-[0.875rem] border border-black/[0.06] bg-white p-3.5 shadow-[0_10px_26px_-10px_rgba(17,20,24,0.14)] md:left-[1.625rem] md:top-6">
-        <p className="mb-2.5 flex justify-between text-sm font-semibold">
+    <div className="relative h-[296px] bg-gradient-to-b from-[#FCFBF9] to-[#F7F5F1] md:h-[270px]">
+      <div className="absolute left-2.5 top-3 w-[calc(100%-5.75rem)] max-w-[268px] rounded-[0.875rem] border border-black/[0.06] bg-white p-3 shadow-[0_10px_26px_-10px_rgba(17,20,24,0.14)] md:left-[1.625rem] md:top-6 md:w-[min(268px,72%)] md:p-3.5">
+        <p className="mb-2 flex justify-between text-[0.8125rem] font-semibold md:mb-2.5 md:text-sm">
           <span>Swap</span>
         </p>
-        <div className="flex h-11 items-center justify-between rounded-[0.625rem] border border-tf-line-on-white bg-tf-surface-2 px-3 text-xs text-tf-ink-3">
+        <div className="flex h-10 items-center justify-between rounded-[0.625rem] border border-tf-line-on-white bg-tf-surface-2 px-3 text-xs text-tf-ink-3 md:h-11">
           <span>You pay</span>
           <span className="font-mono text-[0.9375rem] font-medium text-tf-ink">
             250.00 <em className="not-italic text-tf-ink-3">USDC</em>
           </span>
         </div>
-        <div className="mt-1.5 flex h-11 items-center justify-between rounded-[0.625rem] border border-tf-line-on-white bg-tf-surface-2 px-3 text-xs text-tf-ink-3">
+        <div className="mt-1.5 flex h-10 items-center justify-between rounded-[0.625rem] border border-tf-line-on-white bg-tf-surface-2 px-3 text-xs text-tf-ink-3 md:h-11">
           <span>You receive</span>
           <span className="font-mono text-[0.9375rem] font-medium text-tf-ink">
             1.84 <em className="not-italic text-tf-ink-3">SOL</em>
           </span>
         </div>
         <p
-          className="mt-2 flex h-8 items-center gap-2 rounded-lg bg-tf-pending-soft px-2.5 text-[0.78rem] font-medium text-tf-pending transition-[opacity,outline-color,transform] duration-300 motion-reduce:transition-none"
+          className="mt-2 flex min-h-8 items-center gap-2 rounded-lg bg-tf-pending-soft px-2.5 py-1 text-[0.74rem] font-medium leading-tight text-tf-pending transition-[opacity,outline-color,transform] duration-300 motion-reduce:transition-none md:text-[0.78rem]"
           style={{
             opacity: showCallout ? 1 : 0,
             transform: showCallout ? "scale(1)" : "scale(0.98)",
@@ -276,7 +283,7 @@ function SwapViewport({
           Slippage warning hidden
         </p>
         <div
-          className={`mt-3 grid h-[2.375rem] place-items-center rounded-[0.625rem] bg-tf-ink text-[0.8125rem] font-medium text-white transition-shadow duration-300 ${
+          className={`mt-2.5 grid h-9 place-items-center rounded-[0.625rem] bg-tf-ink text-[0.78rem] font-medium text-white transition-shadow duration-300 md:mt-3 md:h-[2.375rem] md:text-[0.8125rem] ${
             showCallout ? "shadow-[0_0_0_2px_rgba(217,145,43,0.35)]" : ""
           }`}
         >
@@ -284,15 +291,9 @@ function SwapViewport({
         </div>
       </div>
 
-      {showCursor ? (
-        <span
-          className="hero-stage-cursor pointer-events-none absolute z-20"
-          style={{ left: `${cursorX}px`, top: `${cursorY}px` }}
-          aria-hidden
-        />
-      ) : null}
+      {showCursor ? <HeroPointerCursor left={cursorX} top={cursorY} /> : null}
 
-      <div className="absolute bottom-3 right-3 h-[4.625rem] w-[6.5rem] overflow-hidden rounded-xl border-[2.5px] border-white bg-white shadow-[0_14px_30px_-8px_rgba(17,20,24,0.30)] md:bottom-5 md:right-[1.375rem] md:h-[6.25rem] md:w-[9.125rem]">
+      <div className="absolute bottom-2.5 right-2.5 h-[4.25rem] w-[6rem] overflow-hidden rounded-xl border-[2.5px] border-white bg-white shadow-[0_14px_30px_-8px_rgba(17,20,24,0.30)] md:bottom-5 md:right-[1.375rem] md:h-[6.25rem] md:w-[9.125rem]">
         <Image
           src="/images/tester-webcam-pov.png"
           alt="Tester webcam while recording"
@@ -305,6 +306,29 @@ function SwapViewport({
         </span>
       </div>
     </div>
+  );
+}
+
+function HeroPointerCursor({ left, top }: { left: number; top: number }) {
+  return (
+    <svg
+      className="hero-stage-cursor pointer-events-none absolute z-20"
+      style={{ left: `${left}px`, top: `${top}px` }}
+      width="22"
+      height="24"
+      viewBox="0 0 22 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden
+    >
+      <path
+        d="M4.25 2.5L4.25 18.75L9.1 14.35L12.85 21.6L15.65 20.15L11.9 12.9L18.25 12.9L4.25 2.5Z"
+        fill="white"
+        stroke="#111418"
+        strokeWidth="1.15"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
@@ -387,39 +411,82 @@ function ApprovalPayoutModule({
   const paid = phase === "paid";
 
   return (
-    <div className="w-full overflow-hidden rounded-[0.875rem] bg-white p-4 shadow-[0_8px_28px_rgba(17,20,24,0.10),0_1px_2px_rgba(17,20,24,0.06),0_0_0_1px_rgba(17,20,24,0.05)] md:p-5">
-      {paid ? (
-        <div className="space-y-4 motion-safe:animate-[hero-paid-in_400ms_ease-out]">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="font-mono text-xs font-semibold tracking-wide text-[#0F7A4A]">
-              PAID
-            </span>
-            <span className="font-mono text-lg font-semibold tabular-nums text-tf-ink">
-              +$25.00 USDC
-            </span>
+    <div className="flex h-full w-full flex-col overflow-hidden rounded-[0.875rem] bg-white shadow-[0_8px_28px_rgba(17,20,24,0.10),0_1px_2px_rgba(17,20,24,0.06),0_0_0_1px_rgba(17,20,24,0.05)]">
+      <div className="border-b border-tf-line-on-white px-3.5 py-3 md:px-4 md:py-3.5">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p className="font-mono text-[0.625rem] font-medium tracking-[0.1em] text-tf-ink-3 md:text-[0.6875rem]">
+              SESSION APPROVED
+            </p>
+            <p className="mt-0.5 font-mono text-[0.78rem] font-semibold tracking-wide text-tf-ink md:text-sm">
+              STUDY #042
+            </p>
           </div>
-          <p className="text-sm font-medium text-tf-ink-2">100% to tester</p>
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-tf-line-on-white bg-tf-surface-2 px-3 py-2.5">
-            <span className="text-[0.72rem] font-medium text-tf-ink-3">On-chain receipt</span>
-            <span className="font-mono text-[0.68rem] tabular-nums text-tf-ink-2 md:text-[0.72rem]">
-              5kH2…9mPq · confirmed
-            </span>
-          </div>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <span className="font-mono text-xs font-medium tracking-wide text-tf-escrow">
-            ESCROW LOCKED <b className="ml-2 text-tf-ink">$25.00 USDC</b>
+          <span className="inline-flex max-w-full items-center rounded-full border border-tf-line-on-white bg-tf-surface-2 px-2 py-1 font-mono text-[0.62rem] tracking-wide text-tf-ink-2 md:text-[0.66rem]">
+            02:05 · Solana swap UX
           </span>
-          <span
-            className={`inline-flex h-10 items-center justify-center gap-2 rounded-[0.625rem] bg-tf-escrow px-4 text-sm font-medium text-white transition-transform duration-150 ${
-              phase === "pressing" ? "scale-[0.97] brightness-95" : ""
-            }`}
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col px-3.5 py-2 text-[0.78rem] text-tf-ink-2 md:px-4 md:py-3 md:text-[0.84rem]">
+        {(
+          [
+            { label: "Tester wallet", value: "7xKX…9pQ2", emphasis: false },
+            { label: "Escrow vault", value: "$25.00 USDC", emphasis: true },
+            { label: "Tester keeps", value: "100%", emphasis: false },
+          ] as const
+        ).map((row) => (
+          <div
+            className="flex justify-between gap-3 border-b border-tf-line-on-white py-2 last:border-b-0"
+            key={row.label}
           >
-            Approve &amp; Pay $25
-          </span>
-        </div>
-      )}
+            <span>{row.label}</span>
+            <span
+              className={`font-mono text-[0.75rem] tabular-nums md:text-[0.8125rem] ${
+                row.emphasis ? "font-semibold text-tf-ink" : "text-tf-ink"
+              }`}
+            >
+              {row.value}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div
+        className={`mt-auto border-t border-tf-line-on-white px-3.5 py-3 transition-[opacity,transform] duration-300 motion-reduce:transition-none md:px-4 md:py-3.5 ${
+          paid ? "motion-safe:animate-[hero-paid-in_400ms_ease-out]" : ""
+        }`}
+      >
+        {paid ? (
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-xs font-semibold tracking-wide text-[#0F7A4A]">
+                PAID
+              </span>
+              <span className="font-mono text-base font-semibold tabular-nums text-[#0F7A4A] md:text-lg">
+                $25.00 USDC
+              </span>
+            </div>
+            <p className="font-mono text-[0.65rem] tabular-nums text-tf-ink-2 md:text-[0.68rem]">
+              Tx 4nR9…k8Vz · Confirmed on Solana
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <span className="inline-flex flex-wrap items-center gap-1.5 font-mono text-[0.65rem] font-medium tracking-wide text-tf-escrow md:text-xs">
+              <span>ESCROW LOCKED</span>
+              <span className="font-semibold tabular-nums text-tf-ink">$25.00 USDC</span>
+            </span>
+            <span
+              className={`inline-flex h-10 shrink-0 items-center justify-center rounded-[0.625rem] bg-tf-escrow px-4 text-sm font-medium text-white transition-transform duration-150 ${
+                phase === "pressing" ? "scale-[0.97] brightness-95" : ""
+              }`}
+            >
+              Approve &amp; Pay $25
+            </span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

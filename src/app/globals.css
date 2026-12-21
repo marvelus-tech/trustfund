@@ -472,13 +472,7 @@ body.ledger-waitlist {
 
 /* Hero stage · three-beat product loop */
 .hero-stage-cursor {
-  width: 1.125rem;
-  height: 1.375rem;
-  border-radius: 1px;
-  box-shadow:
-    0 0 0 1px rgba(17, 20, 24, 0.85),
-    1px 3px 0 rgba(17, 20, 24, 0.25);
-  background: #fff;
+  filter: drop-shadow(0 1px 1.5px rgba(17, 20, 24, 0.32));
   transition:
     left 80ms linear,
     top 80ms linear;
