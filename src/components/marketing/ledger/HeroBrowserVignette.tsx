@@ -12,7 +12,31 @@ import {
 } from "react";
 
 const BEAT_COUNT = 4;
-const BEAT_DURATIONS_MS = [3200, 3600, 3200, 4000] as const;
+const BEAT_DURATIONS_MS = [3400, 4200, 4000, 4000] as const;
+
+/** Beat 1 · cursor fade window (fraction of beat length) */
+const BEAT1_CURSOR_FADE_START = 0.88;
+const BEAT1_CURSOR_FADE_END = 0.98;
+
+/** Beat 2 · quote appears ~0.9s into 4.2s beat */
+const BEAT2_QUOTE_AT = 0.9 / 4.2;
+
+/** Beat 3 · ms milestones on 4s beat */
+const BEAT3_MS = {
+  enterEnd: 850,
+  cursorGlideStart: 850,
+  cursorGlideEnd: 1450,
+  clickStart: 1500,
+  clickEnd: 1750,
+  approvedAt: 1750,
+} as const;
+
+/** Beat 4 · ms milestones on 4s beat */
+const BEAT4_MS = {
+  enterEnd: 400,
+  countUpStart: 400,
+  countUpEnd: 1900,
+} as const;
 const BEAT_LABELS = ["Testing", "Voice note", "Approved", "Wallet paid"] as const;
 
 const STAGE_HEIGHT_CLASS = "h-[28.125rem] md:h-[24.625rem]";
@@ -74,21 +98,52 @@ export function HeroBrowserVignette() {
   const recSeconds = 40 + beatProgress * 2;
   const beat1CalloutVisible = beat === 0 && beatProgress > 0.52;
   const beat1CursorVisible = beat === 0;
+  const beat1CursorOpacity =
+    beat !== 0
+      ? 0
+      : beatProgress < BEAT1_CURSOR_FADE_START
+        ? 1
+        : beatProgress >= BEAT1_CURSOR_FADE_END
+          ? 0
+          : 1 -
+            (beatProgress - BEAT1_CURSOR_FADE_START) /
+              (BEAT1_CURSOR_FADE_END - BEAT1_CURSOR_FADE_START);
 
   const beat2Playing = beat === 1;
-  const beat2Playhead = beat === 1 ? Math.min(0.38, beatProgress * 0.42) : 0;
-  const beat2QuoteVisible = beat === 1 && beatProgress > 0.48;
+  const beat2Playhead = beat === 1 ? Math.min(0.42, beatProgress * 0.48) : 0;
+  const beat2QuoteVisible = beat === 1 && beatProgress >= BEAT2_QUOTE_AT;
 
-  const beat3Phase =
-    beat === 2
-      ? beatProgress < 0.2
-        ? "locked"
-        : beatProgress < 0.3
-          ? "pressing"
-          : "approved"
-      : "locked";
+  const beat3Progress = beat === 2 ? beatProgress : 0;
+  const beat3Ms = beat3Progress * BEAT_DURATIONS_MS[2];
+  const beat3EnterT = Math.min(1, beat3Ms / BEAT3_MS.enterEnd);
+  const beat3Approved = beat === 2 && beat3Ms >= BEAT3_MS.approvedAt;
+  const beat3Pressing =
+    beat === 2 && beat3Ms >= BEAT3_MS.clickStart && beat3Ms < BEAT3_MS.clickEnd;
+  const beat3CursorGlideT =
+    beat3Ms <= BEAT3_MS.cursorGlideStart
+      ? 0
+      : beat3Ms >= BEAT3_MS.cursorGlideEnd
+        ? 1
+        : (beat3Ms - BEAT3_MS.cursorGlideStart) /
+          (BEAT3_MS.cursorGlideEnd - BEAT3_MS.cursorGlideStart);
+  const beat3CursorOpacity =
+    beat !== 2 || beat3Ms < BEAT3_MS.cursorGlideStart
+      ? 0
+      : beat3Ms >= BEAT3_MS.clickEnd
+        ? Math.max(0, 1 - (beat3Ms - BEAT3_MS.clickEnd) / 280)
+        : 1;
+  const beat3ShowCursor = beat === 2 && beat3CursorOpacity > 0.02;
 
-  const walletBeatProgress = beat === 3 ? beatProgress : 0.65;
+  const beat4Progress = beat === 3 ? beatProgress : 0;
+  const beat4Ms = beat4Progress * BEAT_DURATIONS_MS[3];
+  const beat4EnterT = Math.min(1, beat4Ms / BEAT4_MS.enterEnd);
+  const beat4CountT =
+    beat4Ms < BEAT4_MS.countUpStart
+      ? 0
+      : beat4Ms >= BEAT4_MS.countUpEnd
+        ? 1
+        : (beat4Ms - BEAT4_MS.countUpStart) /
+          (BEAT4_MS.countUpEnd - BEAT4_MS.countUpStart);
 
   const handleStageKeyDown = (e: KeyboardEvent) => {
     if (e.key === "ArrowRight") {
@@ -135,8 +190,9 @@ export function HeroBrowserVignette() {
               <BrowserTitleBar recTime={formatRecTime(recSeconds)} />
               <SwapViewport
                 showCallout={beat1CalloutVisible}
-                showCursor={beat1CursorVisible}
+                showCursor={beat1CursorVisible && beat1CursorOpacity > 0.02}
                 cursorProgress={beat === 0 ? beatProgress : 1}
+                cursorOpacity={beat1CursorOpacity}
               />
             </div>
 
@@ -167,7 +223,15 @@ export function HeroBrowserVignette() {
               pointerEvents: beat === 2 ? "auto" : "none",
             }}
           >
-            <StudyApprovalModule phase={beat3Phase} />
+            <StudyApprovalModule
+              enterT={beat3EnterT}
+              approved={beat3Approved}
+              pressing={beat3Pressing}
+              showCursor={beat3ShowCursor}
+              cursorGlideT={easeInOutCubic(beat3CursorGlideT)}
+              cursorOpacity={beat3CursorOpacity}
+              clickPulse={beat3Pressing}
+            />
           </div>
 
           <div
@@ -178,7 +242,7 @@ export function HeroBrowserVignette() {
               pointerEvents: beat === 3 ? "auto" : "none",
             }}
           >
-            <WalletPaidModule progress={walletBeatProgress} />
+            <WalletPaidModule enterT={beat4EnterT} countT={easeInOutCubic(beat4CountT)} />
           </div>
         </div>
 
@@ -259,14 +323,16 @@ function SwapViewport({
   showCallout,
   showCursor,
   cursorProgress,
+  cursorOpacity = 1,
 }: {
   showCallout: boolean;
   showCursor: boolean;
   cursorProgress: number;
+  cursorOpacity?: number;
 }) {
-  const eased = easeInOutCubic(Math.min(1, cursorProgress / 0.72));
-  const cursorX = 6 + eased * 108;
-  const cursorY = 10 + eased * 168;
+  const eased = easeInOutCubic(Math.min(1, cursorProgress / 0.78));
+  const cursorX = 8 + eased * 86;
+  const cursorY = 12 + eased * 198;
 
   return (
     <div className="relative h-[296px] bg-gradient-to-b from-[#FCFBF9] to-[#F7F5F1] md:h-[270px]">
@@ -306,7 +372,9 @@ function SwapViewport({
         </div>
       </div>
 
-      {showCursor ? <HeroPointerCursor left={cursorX} top={cursorY} /> : null}
+      {showCursor ? (
+        <HeroPointerCursor left={cursorX} top={cursorY} opacity={cursorOpacity} />
+      ) : null}
 
       <div className="absolute bottom-2.5 right-2.5 h-[4.25rem] w-[6rem] overflow-hidden rounded-xl border-[2.5px] border-white bg-white shadow-[0_14px_30px_-8px_rgba(17,20,24,0.30)] md:bottom-5 md:right-[1.375rem] md:h-[6.25rem] md:w-[9.125rem]">
         <Image
@@ -324,26 +392,54 @@ function SwapViewport({
   );
 }
 
-function HeroPointerCursor({ left, top }: { left: number; top: number }) {
+function HeroPointerCursor({
+  left,
+  top,
+  right,
+  bottom,
+  opacity = 1,
+  clickPulse = false,
+}: {
+  left?: number;
+  top?: number;
+  right?: number;
+  bottom?: number;
+  opacity?: number;
+  clickPulse?: boolean;
+}) {
   return (
-    <svg
-      className="hero-stage-cursor pointer-events-none absolute z-20"
-      style={{ left: `${left}px`, top: `${top}px` }}
-      width="22"
-      height="24"
-      viewBox="0 0 22 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
+    <div
+      className="pointer-events-none absolute z-20"
+      style={{
+        ...(left !== undefined ? { left: `${left}px` } : {}),
+        ...(top !== undefined ? { top: `${top}px` } : {}),
+        ...(right !== undefined ? { right: `${right}px` } : {}),
+        ...(bottom !== undefined ? { bottom: `${bottom}px` } : {}),
+        opacity,
+        transition: "opacity 260ms ease-out",
+      }}
       aria-hidden
     >
-      <path
-        d="M4.25 2.5L4.25 18.75L9.1 14.35L12.85 21.6L15.65 20.15L11.9 12.9L18.25 12.9L4.25 2.5Z"
-        fill="white"
-        stroke="#111418"
-        strokeWidth="1.15"
-        strokeLinejoin="round"
-      />
-    </svg>
+      {clickPulse ? (
+        <span className="hero-stage-cursor-pulse absolute left-0.5 top-0.5 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full" />
+      ) : null}
+      <svg
+        className="hero-stage-cursor relative"
+        width="22"
+        height="24"
+        viewBox="0 0 22 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M4.25 2.5L4.25 18.75L9.1 14.35L12.85 21.6L15.65 20.15L11.9 12.9L18.25 12.9L4.25 2.5Z"
+          fill="white"
+          stroke="#111418"
+          strokeWidth="1.15"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
   );
 }
 
@@ -418,20 +514,68 @@ function WaveformBars({
   );
 }
 
+function lerpCoord(start: number, end: number, t: number): number {
+  return start + (end - start) * t;
+}
+
 function StudyApprovalModule({
-  phase,
+  enterT,
+  approved,
+  pressing,
+  showCursor,
+  cursorGlideT,
+  cursorOpacity,
+  clickPulse,
 }: {
-  phase: "locked" | "pressing" | "approved";
+  enterT: number;
+  approved: boolean;
+  pressing: boolean;
+  showCursor: boolean;
+  cursorGlideT: number;
+  cursorOpacity: number;
+  clickPulse: boolean;
 }) {
-  const approved = phase === "approved";
+  const [stackedFooter, setStackedFooter] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const apply = () => setStackedFooter(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+
+  const glide = cursorGlideT;
+  const cursorRight = stackedFooter
+    ? lerpCoord(28, 168, glide)
+    : lerpCoord(180, 76, glide);
+  const cursorBottom = stackedFooter
+    ? lerpCoord(96, 30, glide)
+    : lerpCoord(72, 26, glide);
+  const enterOpacity = 0.4 + enterT * 0.6;
+  const enterY = (1 - enterT) * 8;
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden rounded-[0.875rem] bg-white shadow-[0_8px_28px_rgba(17,20,24,0.10),0_1px_2px_rgba(17,20,24,0.06),0_0_0_1px_rgba(17,20,24,0.05)]">
+    <div
+      className="relative flex h-full w-full flex-col overflow-hidden rounded-[0.875rem] bg-white shadow-[0_8px_28px_rgba(17,20,24,0.10),0_1px_2px_rgba(17,20,24,0.06),0_0_0_1px_rgba(17,20,24,0.05)] motion-reduce:transform-none"
+      style={{
+        opacity: enterOpacity,
+        transform: `translateY(${enterY}px)`,
+      }}
+    >
+      {showCursor ? (
+        <HeroPointerCursor
+          right={cursorRight}
+          bottom={cursorBottom}
+          opacity={cursorOpacity}
+          clickPulse={clickPulse}
+        />
+      ) : null}
       <div className="border-b border-tf-line-on-white px-3.5 py-3 md:px-4 md:py-3.5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <p className="font-mono text-[0.625rem] font-medium tracking-[0.1em] text-tf-ink-3 md:text-[0.6875rem]">
-              SESSION APPROVED
+            <p className="font-mono text-[0.625rem] font-medium tracking-[0.1em] text-tf-ink-3 transition-colors duration-300 motion-reduce:transition-none md:text-[0.6875rem]">
+              {approved ? "SESSION APPROVED" : "READY TO REVIEW"}
             </p>
             <p className="mt-0.5 font-mono text-[0.78rem] font-semibold tracking-wide text-tf-ink md:text-sm">
               STUDY #042
@@ -467,11 +611,7 @@ function StudyApprovalModule({
         ))}
       </div>
 
-      <div
-        className={`mt-auto border-t border-tf-line-on-white px-3.5 py-3 transition-[opacity,transform] duration-300 motion-reduce:transition-none md:px-4 md:py-3.5 ${
-          approved ? "motion-safe:animate-[hero-paid-in_400ms_ease-out]" : ""
-        }`}
-      >
+      <div className="mt-auto border-t border-tf-line-on-white px-3.5 py-3 md:px-4 md:py-3.5">
         {approved ? (
           <div className="space-y-1.5">
             <span className="font-mono text-xs font-semibold tracking-wide text-tf-escrow">
@@ -488,8 +628,10 @@ function StudyApprovalModule({
               <span className="font-semibold tabular-nums text-tf-ink">$25.00 USDC</span>
             </span>
             <span
-              className={`inline-flex h-10 shrink-0 items-center justify-center rounded-[0.625rem] bg-tf-escrow px-4 text-sm font-medium text-white transition-transform duration-150 ${
-                phase === "pressing" ? "scale-[0.97] brightness-95" : ""
+              className={`inline-flex h-10 shrink-0 items-center justify-center rounded-[0.625rem] bg-tf-escrow px-4 text-sm font-medium text-white transition-[transform,box-shadow] duration-150 ${
+                pressing
+                  ? "scale-[0.97] brightness-95 shadow-[0_0_0_3px_rgba(15,122,74,0.28)]"
+                  : ""
               }`}
             >
               Approve &amp; Pay $25
@@ -501,12 +643,21 @@ function StudyApprovalModule({
   );
 }
 
-function WalletPaidModule({ progress }: { progress: number }) {
-  const balanceUsd = 140 + easeInOutCubic(Math.min(1, progress)) * 25;
+function WalletPaidModule({ enterT, countT }: { enterT: number; countT: number }) {
+  const balanceUsd = 140 + countT * 25;
   const balanceLabel = `$${balanceUsd.toFixed(2)} USDC`;
+  const enterOpacity = 0.35 + enterT * 0.65;
+  const enterY = (1 - enterT) * 10;
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden rounded-[0.875rem] bg-white shadow-[0_8px_28px_rgba(17,20,24,0.10),0_1px_2px_rgba(17,20,24,0.06),0_0_0_1px_rgba(17,20,24,0.05)]">
+    <div
+      className="flex h-full w-full flex-col overflow-hidden rounded-[0.875rem] bg-white shadow-[0_8px_28px_rgba(17,20,24,0.10),0_1px_2px_rgba(17,20,24,0.06),0_0_0_1px_rgba(17,20,24,0.05)] motion-reduce:transform-none"
+      style={{
+        opacity: enterOpacity,
+        transform: `translateY(${enterY}px)`,
+        transition: "opacity 320ms ease-out, transform 320ms ease-out",
+      }}
+    >
       <div className="flex items-center justify-between gap-2 border-b border-tf-line-on-white px-3.5 py-3 md:px-4">
         <span className="font-mono text-[0.625rem] font-medium tracking-[0.1em] text-tf-ink-3 md:text-[0.6875rem]">
           SOLANA WALLET
