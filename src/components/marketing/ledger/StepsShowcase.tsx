@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { LedgerEyebrow } from "@/components/marketing/ledger/LedgerEyebrow";
 import { LedgerFrame } from "@/components/marketing/ledger/LedgerFrame";
 import { prelaunchHome } from "@/lib/marketing/prelaunch-copy";
 
@@ -14,9 +15,7 @@ export function StepsShowcase() {
     <section className="ledger-section border-t-0 bg-tf-paper">
       <LedgerFrame className="grid gap-10 lg:grid-cols-[4fr_8fr] lg:gap-12">
         <div>
-          <p className="ledger-eyebrow">
-            <span className="text-tf-accent-dim">02</span> {stepsShowcase.eyebrow}
-          </p>
+          <LedgerEyebrow>{stepsShowcase.eyebrow}</LedgerEyebrow>
           <h2 className="ledger-display-h2 mt-4">
             {stepsShowcase.heading}
             <span className="text-tf-ink-2"> {stepsShowcase.headingMuted}</span>
@@ -47,7 +46,7 @@ export function StepsShowcase() {
 
         <div className="relative rounded-[1.25rem] border border-tf-line bg-tf-band p-5 md:p-7">
           <span className="absolute right-4 top-3.5 font-mono text-[0.625rem] tracking-[0.08em] text-tf-ink-3">
-            STEP {stepsShowcase.items[active]?.id ?? "02"}, ILLUSTRATIVE
+            STEP {stepsShowcase.items[active]?.id ?? "02"}
           </span>
           <StepStage active={active} />
         </div>
@@ -90,14 +89,12 @@ function FundStage() {
       <Field label="Study name" value="Wallet onboarding flow" />
       <div className="grid grid-cols-2 gap-3">
         <Field label="Slots" value="10" mono />
-        <Field label="Payout each" value="$25.00" mono />
+        <Field label="Per approved session" value="$30.00" mono />
       </div>
-      <Field label="Buyer fee (20%)" value="$5.00" mono />
-      <Field label="Deposit required" value="$300.00" mono emphasis />
+      <Field label="Vault deposit" value="$300.00" mono emphasis />
       <button type="button" className="ledger-btn-primary mt-2 h-10 text-sm">
         Fund vault
       </button>
-      <p className="font-mono text-[0.65rem] text-tf-ink-3">Illustrative</p>
     </div>
   );
 }

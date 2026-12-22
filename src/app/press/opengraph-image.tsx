@@ -1,6 +1,6 @@
 import { ogContentType, ogSize, renderOgImage } from "@/lib/og-frame";
 
-export const alt = "Trust Fund press kit";
+export const alt = "nTrust press kit";
 export const size = ogSize;
 export const contentType = ogContentType;
 

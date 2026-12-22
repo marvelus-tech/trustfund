@@ -62,7 +62,7 @@ export default function HowItWorksPage() {
           <li>
             Fund the study: USDC moves from your wallet into a{" "}
             <strong className="font-medium text-tf-text">vault token account tied to that study</strong>
-            . The vault is owned by a program address (PDA), not by Trust Fund staff.
+            . The vault is owned by a program address (PDA), not by nTrust staff.
           </li>
           <li>
             Testers submit recordings; you review in the brand dashboard and approve or reject.

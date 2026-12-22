@@ -1,7 +1,11 @@
 /** Public site origin and cluster, safe to call from layout (no env throw). */
 
+export const SITE_NAME = "nTrust";
+
+export const DEFAULT_APP_URL = "https://ntrust.ing";
+
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_APP_URL ?? "https://trustfund-wine.vercel.app"
+  process.env.NEXT_PUBLIC_APP_URL ?? DEFAULT_APP_URL
 ).replace(/\/$/, "");
 
 export type SolanaCluster = "devnet" | "mainnet-beta" | "testnet";

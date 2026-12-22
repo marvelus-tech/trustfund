@@ -1,7 +1,7 @@
 const DEFAULT_ITEMS = [
   {
     title: "Self-custody wallet",
-    body: "You sign payouts to your own address. Trust Fund never asks for a seed phrase.",
+    body: "You sign payouts to your own address. nTrust never asks for a seed phrase.",
   },
   {
     title: "Screen and mic only when you accept",

@@ -1,3 +1,5 @@
+import { DEFAULT_APP_URL } from "@/lib/site";
+
 export const WAITLIST_REF_SESSION_KEY = "tf_waitlist_ref";
 export const WAITLIST_REF_SNAPSHOT_KEY = "tf_waitlist_ref_snapshot";
 
@@ -37,7 +39,7 @@ export function referralUrlForCode(
   origin?: string,
 ): string {
   const base = (origin ?? process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/$/, "");
-  const root = base || "https://trustfund-wine.vercel.app";
+  const root = base || DEFAULT_APP_URL;
   return `${root}/?ref=${encodeURIComponent(code)}`;
 }
 

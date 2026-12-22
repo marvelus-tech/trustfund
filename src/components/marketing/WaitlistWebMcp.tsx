@@ -28,7 +28,7 @@ export function WaitlistWebMcp({ launchAtIso }: { launchAtIso: string | null }) 
     const getLaunchStatusTool: ModelContextTool = {
       name: "get_launch_status",
       description:
-        "Returns Trust Fund launch mode, UTC launch time, and whether the countdown has elapsed.",
+        "Returns nTrust launch mode, UTC launch time, and whether the countdown has elapsed.",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: async () => {
         const res = await fetch("/api/launch/status");
@@ -42,7 +42,7 @@ export function WaitlistWebMcp({ launchAtIso }: { launchAtIso: string | null }) 
     const submitWaitlistLeadTool: ModelContextTool = {
       name: "submit_waitlist_lead",
       description:
-        "Join the Trust Fund waitlist as a brand or tester. Requires email; optional name and company for brands.",
+        "Join the nTrust waitlist as a brand or tester. Requires email; optional name and company for brands.",
       inputSchema: {
         type: "object",
         properties: {

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { NTrustWordmark } from "@/components/layout/NTrustWordmark";
 import { LedgerFrame } from "@/components/marketing/ledger/LedgerFrame";
 import { isWaitlistMode } from "@/lib/launch";
 import { clusterLabel, isMainnet } from "@/lib/site";
@@ -16,7 +17,7 @@ export function SiteFooter() {
       <footer className="mt-auto border-t border-tf-line bg-tf-band">
         <LedgerFrame className="flex flex-col gap-4 py-6 text-sm text-tf-ink-2 md:h-[5.5rem] md:flex-row md:items-center md:justify-between md:py-0">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="font-medium text-tf-ink">Trust Fund</span>
+            <NTrustWordmark className="font-medium text-tf-ink" mutedN />
             <span className="font-mono text-[0.6875rem] tracking-wide text-tf-ink-3">
               USDC user testing on Solana
             </span>
@@ -41,7 +42,7 @@ export function SiteFooter() {
     <footer className="mt-auto border-t border-tf-border bg-tf-subtle">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-tf-tertiary sm:flex-row sm:items-center sm:justify-between">
         <p>
-          <span className="font-medium text-tf-text">Trust Fund</span>
+          <NTrustWordmark className="font-medium text-tf-text" mutedN />
           <span className="mx-2 text-tf-border-strong">·</span>
           USDC user testing on Solana
           <span className="mx-2 text-tf-border-strong">·</span>

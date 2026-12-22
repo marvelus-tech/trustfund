@@ -8,7 +8,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ClusterBanner } from "@/components/trust/ClusterBanner";
 import { isWaitlistMode } from "@/lib/launch";
 import { descriptions } from "@/lib/seo";
-import { SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 import "./globals.css";
 
@@ -34,13 +34,13 @@ const sourceSerif = Source_Serif_4({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Trust Fund | USDC usability studies on Solana",
-    template: "%s | Trust Fund",
+    default: "nTrust | USDC usability studies on Solana",
+    template: `%s | ${SITE_NAME}`,
   },
   description: descriptions.layout,
   alternates: { canonical: "/" },
   openGraph: {
-    siteName: "Trust Fund",
+    siteName: SITE_NAME,
     locale: "en_US",
     type: "website",
     images: [
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "Trust Fund: USDC usability studies on Solana",
+        alt: "nTrust: USDC usability studies on Solana",
       },
     ],
   },

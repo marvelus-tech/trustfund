@@ -9,9 +9,9 @@ export async function GET() {
 
   return NextResponse.json({
     schema_version: "1.0",
-    name: "Trust Fund",
+    name: "nTrust",
     description:
-      "Pre-launch waitlist and launch status for Trust Fund: USDC usability studies on Solana.",
+      "Pre-launch waitlist and launch status for nTrust: USDC usability studies on Solana.",
     url: base,
     launch,
     mcp: {

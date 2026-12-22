@@ -22,7 +22,7 @@ const brandFaq = [
   {
     question: "Where does my USDC sit after I fund a study?",
     answer:
-      "Each study has its own on-chain token account controlled by the Trust Fund program. Budgets are not pooled in a shared company wallet.",
+      "Each study has its own on-chain token account controlled by the nTrust program. Budgets are not pooled in a shared company wallet.",
   },
   {
     question: "When is the platform fee charged?",

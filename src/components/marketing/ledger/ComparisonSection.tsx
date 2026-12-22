@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { LedgerEyebrow } from "@/components/marketing/ledger/LedgerEyebrow";
 import { LedgerFrame } from "@/components/marketing/ledger/LedgerFrame";
 import { StudyLedgerIsolationSvg } from "@/components/marketing/ledger/StudyLedgerIsolationSvg";
 import { explorerAccountUrl } from "@/lib/explorer";
@@ -17,9 +18,7 @@ export function ComparisonSection() {
       <LedgerFrame>
         <div className="mb-10 grid gap-6 md:mb-12 md:grid-cols-[7fr_5fr] md:items-end md:gap-12">
           <div>
-            <p className="ledger-eyebrow">
-              <span className="text-tf-accent-dim">01</span> {comparison.eyebrow}
-            </p>
+            <LedgerEyebrow>{comparison.eyebrow}</LedgerEyebrow>
             <h2 className="ledger-display-h2 mt-4">
               {comparison.heading}
               <span className="text-tf-ink-2"> {comparison.headingMuted}</span>
@@ -147,7 +146,7 @@ function ReceiptFooter() {
         <span className="font-mono text-[1.375rem] font-medium tabular-nums tracking-tight">$30.00</span>
       </div>
       <p className="mt-1 flex items-center gap-2 rounded-md bg-tf-escrow-soft px-2.5 py-1.5 font-mono text-[0.6875rem] text-tf-escrow">
-        Rejected slots auto-refund, zero fee on refund
+        Rejected slots auto-refund unused USDC
       </p>
     </>
   );

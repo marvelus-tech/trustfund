@@ -45,10 +45,10 @@ export function ArchitectureDiagram() {
         role="img"
         aria-labelledby="arch-title arch-desc"
       >
-        <title id="arch-title">Trust Fund architecture</title>
+        <title id="arch-title">nTrust architecture</title>
         <desc id="arch-desc">
           Chrome browser connects wallet and uploads recordings to app storage. The app database
-          tracks study state and transaction signatures. USDC moves only via the Trust Fund Solana
+          tracks study state and transaction signatures. USDC moves only via the nTrust Solana
           program.
         </desc>
         <rect width="720" height="280" fill={canvas} />
@@ -62,7 +62,7 @@ export function ArchitectureDiagram() {
           "Chrome recording",
           "Review & approve UI",
         ])}
-        {box(260, 48, 200, 100, "Trust Fund app", [
+        {box(260, 48, 200, 100, "nTrust app", [
           "API + Postgres",
           "Payment ledger rows",
           "Recording storage",

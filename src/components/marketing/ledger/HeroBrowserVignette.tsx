@@ -287,9 +287,6 @@ export function HeroBrowserVignette() {
           ) : null}
         </div>
       </div>
-      <figcaption className="mt-2.5 px-1 text-right text-[0.66rem] tracking-wide text-tf-ink-3">
-        Illustrative sample, not a live study
-      </figcaption>
     </figure>
   );
 }
@@ -689,8 +686,7 @@ function WalletPaidModule({ enterT, countT }: { enterT: number; countT: number }
 
         <div className="mt-4 space-y-0 text-[0.75rem] text-tf-ink-2 md:mt-5 md:text-[0.8rem]">
           {[
-            { label: "From", value: "Trust Fund Study #042" },
-            { label: "Tester fee", value: "$0.00 (100% kept)" },
+            { label: "From", value: "nTrust Study #042" },
             { label: "Tx", value: "4nR9…k8Vz · Confirmed on Solana", mono: true },
           ].map((row) => (
             <div

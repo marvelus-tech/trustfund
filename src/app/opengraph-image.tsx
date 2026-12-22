@@ -1,6 +1,6 @@
 import { ogContentType, ogSize, renderOgImage } from "@/lib/og-frame";
 
-export const alt = "Trust Fund: USDC usability studies on Solana";
+export const alt = "nTrust: USDC usability studies on Solana";
 export const size = ogSize;
 export const contentType = ogContentType;
 

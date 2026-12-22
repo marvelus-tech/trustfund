@@ -8,7 +8,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
   title: "Waitlist confirmed",
-  description: "You are on the Trust Fund waitlist. Tester referrals and brand Founding-10 details.",
+  description: "You are on the nTrust waitlist. Tester referrals and brand Founding-10 details.",
   path: "/waitlist/confirmed",
   index: false,
 });

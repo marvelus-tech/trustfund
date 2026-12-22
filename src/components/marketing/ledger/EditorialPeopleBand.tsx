@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { LedgerEyebrow } from "@/components/marketing/ledger/LedgerEyebrow";
 import { LedgerFrame } from "@/components/marketing/ledger/LedgerFrame";
 import { prelaunchHome } from "@/lib/marketing/prelaunch-copy";
 
@@ -11,7 +12,7 @@ export function EditorialPeopleBand() {
       <LedgerFrame>
         <div className="mb-10 grid gap-6 md:mb-12 md:grid-cols-[7fr_5fr] md:items-end md:gap-12">
           <div>
-            <p className="ledger-eyebrow">{editorial.eyebrow}</p>
+            <LedgerEyebrow>{editorial.eyebrow}</LedgerEyebrow>
             <h2 className="ledger-display-h2 mt-4">
               {editorial.heading}
               <span className="text-tf-ink-2"> {editorial.headingMuted}</span>

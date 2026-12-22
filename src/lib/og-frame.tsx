@@ -26,7 +26,7 @@ function OgFrame({ kicker, headline, sub }: OgFrameProps) {
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ fontSize: 28, fontWeight: 500, letterSpacing: "-0.02em" }}>Trust Fund</div>
+        <div style={{ fontSize: 28, fontWeight: 500, letterSpacing: "-0.02em" }}>nTrust</div>
         <div
           style={{
             display: "flex",

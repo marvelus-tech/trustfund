@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { HeaderWalletConnect } from "@/components/layout/HeaderWalletConnect";
+import { NTrustWordmark } from "@/components/layout/NTrustWordmark";
 import { LedgerFrame } from "@/components/marketing/ledger/LedgerFrame";
 import { isWaitlistMode } from "@/lib/launch";
 import { isMainnet } from "@/lib/site";
@@ -16,7 +17,7 @@ export function SiteHeader() {
             href="/"
             className="rounded text-lg font-medium tracking-tight text-tf-ink focus-tf"
           >
-            Trust Fund
+            <NTrustWordmark />
           </Link>
           {!isMainnet() ? (
             <span className="ledger-devnet-pill" role="status">
@@ -35,7 +36,7 @@ export function SiteHeader() {
           href="/"
           className="shrink-0 rounded text-lg font-medium tracking-tight text-tf-text focus-tf"
         >
-          Trust Fund
+          <NTrustWordmark />
         </Link>
         <nav
           aria-label="Main"

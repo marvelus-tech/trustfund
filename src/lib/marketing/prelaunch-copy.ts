@@ -70,7 +70,7 @@ export const prelaunchHome = {
       copiedLabel: "Copied",
       shareLabel: "Share on X",
       shareTweet:
-        "Joined the Trust Fund tester waitlist for paid USDC usability studies on Solana after brand approval. Early access link:",
+        "Joined the nTrust tester waitlist for paid USDC usability studies on Solana after brand approval. Early access link:",
       pendingLabel: "Pending referrals",
       verifiedLabel: "Verified referrals",
       currentTierLabel: "Current tier",
@@ -91,7 +91,7 @@ export const prelaunchHome = {
       title: "You're on the brand waitlist.",
       lead: "We will email you when vault funding opens for live studies.",
       foundingNote:
-        "Founding-10: the first 10 Solana teams on the waitlist lock in 10% buyer-side fee vs 20% list. See how fees and USDC flow on the money map.",
+        "Founding launch pricing for the first 10 Solana teams on the waitlist. Full USDC flow is on the money map when you want the details.",
       homeLink: "Back to home",
       moneyMapLink: "Read the money map",
     },
@@ -104,8 +104,7 @@ export const prelaunchHome = {
       "I expected Connect here. The button was buried under the wallet menu, not on the home screen.",
     timestamp: "00:42",
     escrowPill: "HELD IN ESCROW",
-    payoutHint: "$25 USDC to tester · sample only",
-    disclaimer: "Illustrative clip and numbers. Not a live study or testimonial.",
+    payoutHint: "$25 USDC to tester",
   },
   sectionC: {
     kicker: "Why it is different",
@@ -134,7 +133,7 @@ export const prelaunchHome = {
     heading: "A real person records.",
     headingMuted: "A real person decides.",
     intro:
-      "Every study has two people in it: the tester who hits the friction, and the team who watches it happen. Trust Fund pays the first only when the second approves.",
+      "Every study has two people in it: the tester who hits the friction, and the team who watches it happen. nTrust pays the first only when the second approves.",
     cards: [
       {
         role: "THE TESTER",
@@ -143,7 +142,7 @@ export const prelaunchHome = {
         image: "/images/tester-recording.png",
         imageAlt: "A tester wearing headphones while testing a web app on a laptop",
         photoTag: "SCREEN + VOICE, RECORDING",
-        strip: ["5-min desktop recording", "$25.00 USDC", "100% kept"],
+        strip: ["5-min desktop recording", "$25 USDC per approval", "Paid to your wallet"],
       },
       {
         role: "THE TEAM RUNNING THE TEST",
@@ -152,7 +151,7 @@ export const prelaunchHome = {
         image: "/images/founder-reviewing.png",
         imageAlt: "A product lead reviewing a recorded user test session",
         photoTag: "REVIEW, AWAITING APPROVAL",
-        strip: ["Clip 00:42 pinned", "Approve to release", "Rejected slots refund"],
+        strip: ["Clip 00:42 pinned", "$30 USDC per approval", "Rejected slots refund"],
       },
     ],
   },
@@ -162,9 +161,9 @@ export const prelaunchHome = {
     headingMuted: "not adjectives.",
     intro:
       "Every promise on this page maps to something you can check: a vault address, a receipt, a refund. No pooled treasury, no payout before review.",
-    tableTitle: "Trust Fund vs. legacy panels",
+    tableTitle: "nTrust vs. legacy panels",
     tableKicker: "SIDE-BY-SIDE LEDGER",
-    trustFundCol: "TRUST FUND",
+    trustFundCol: "nTrust",
     legacyCol: "LEGACY PANELS",
     tableFoot: "Every row is checkable on devnet",
     rows: [
@@ -180,7 +179,6 @@ export const prelaunchHome = {
     ],
     receiptFees: [
       { label: "Tester payout", value: "$25.00 USDC", emphasis: "text-tf-escrow" },
-      { label: "Buyer fee (20%)", value: "$5.00 USDC" },
     ],
   },
   stepsShowcase: {
@@ -206,27 +204,35 @@ export const prelaunchHome = {
     ],
   },
   fees: {
-    eyebrow: "FEES, IN PLAIN USDC",
-    heading: "Testers keep 100%.",
-    headingMuted: "The fee sits on top.",
+    eyebrow: "PRICING IN PLAIN USDC",
+    heading: "Two sides.",
+    headingMuted: "One currency.",
     intro:
-      "Upfront pricing per approved session. No credits, no annual contract, and unused USDC returns to the brand.",
+      "Listed in USDC before anyone records. No credits, no annual contract, and unused balance returns to the team.",
+    sides: {
+      tester: {
+        title: "Testers",
+        amount: "25",
+        note: "Per approved study, paid to your wallet on approval. Plain USDC, not points or credits.",
+      },
+      team: {
+        title: "Teams",
+        amount: "30",
+        note: "Per vetted tester, charged only on approved sessions.",
+      },
+    },
     rows: [
       {
         key: "STUDY PACKS",
         value: "$199 / 5 testers · $349 / 10 testers (plain USDC, no credits)",
       },
       {
-        key: "FOUNDING-10",
-        value: "10% buyer fee for the first 10 Solana teams on the waitlist",
-      },
-      {
-        key: "SINGLE TESTER",
-        value: "$25.00 to tester + $5.00 buyer fee = $30.00 escrowed per approval",
+        key: "FOUNDING LAUNCH",
+        value: "First 10 Solana teams on the waitlist lock in launch pricing at go-live",
       },
       {
         key: "REFUNDS",
-        value: "Rejected or unfilled slots return to the brand, zero fee",
+        value: "Rejected or unfilled slots return unused USDC to the team",
       },
     ],
     footNote: "LAUNCH PRICING, SUBJECT TO CHANGE BEFORE MAINNET",
@@ -284,9 +290,9 @@ export const testerPageCopy = {
 } as const;
 
 export const howItWorksCopy = {
-  title: "How Trust Fund handles your money",
+  title: "How nTrust handles your money",
   intro:
-    "Trust Fund connects brands and remote testers for unmoderated screen-and-mic sessions, with study budgets held in USDC on Solana, not in an opaque company wallet. You sign with your own wallet; on-chain rules decide when funds move.",
+    "nTrust connects brands and remote testers for unmoderated screen-and-mic sessions, with study budgets held in USDC on Solana, not in an opaque company wallet. You sign with your own wallet; on-chain rules decide when funds move.",
   waitlistNote:
     "While the site is in pre-launch waitlist mode, the marketplace and wallet flows may be limited to devnet demos with test USDC. Mainnet USDC payouts begin when we announce live launch.",
 } as const;
@@ -296,7 +302,7 @@ export const pressPageCopy = {
   headline: "Name, colors, and copy you can reprint.",
   subhead: "Light theme, USDC blue, no fake logos. If a lockup is not on this page, do not invent one.",
   boilerplate:
-    "Trust Fund is a Solana marketplace for unmoderated remote usability tests paid in plain USDC. Brands lock study budgets in isolated vaults. Testers keep 100% of the listed payout; a buyer-side platform fee (20% list) is charged on top when a brand approves. There is no email-first signup: a wallet session is the account.",
+    "nTrust is a Solana marketplace for unmoderated remote usability tests paid in plain USDC. Brands lock study budgets in isolated vaults. Testers keep 100% of the listed payout; a buyer-side platform fee (20% list) is charged on top when a brand approves. There is no email-first signup: a wallet session is the account.",
   boilerplateWaitlistSuffix:
     " The product is in a pre-launch waitlist phase; public demos may use Solana devnet and test USDC until mainnet go-live.",
 } as const;
