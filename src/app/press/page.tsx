@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { NTrustWordmark } from "@/components/layout/NTrustWordmark";
 import { isWaitlistMode } from "@/lib/launch";
 import { pressPageCopy } from "@/lib/marketing/prelaunch-copy";
 import { descriptions, pageMeta } from "@/lib/seo";
@@ -40,12 +41,18 @@ export default function PressPage() {
           Name
         </h2>
         <p className="text-pretty text-tf-muted">
-          <strong className="font-medium text-tf-text">Trust Fund</strong> (two words). Not TrustFund,
-          not Trustfund in headlines. The GitHub repo is <span className="font-mono text-sm">trustfund</span>.
+          <strong className="font-medium text-tf-text">nTrust</strong> (lowercase{" "}
+          <span className="font-mono text-sm">n</span> + Trust). Reads as entrusting; public site is{" "}
+          <span className="font-mono text-sm">ntrust.ing</span>. GitHub repo remains{" "}
+          <span className="font-mono text-sm">trustfund</span>.
         </p>
         <div className="rounded-xl border border-tf-border bg-tf-subtle px-6 py-10">
-          <p className="text-balance text-4xl font-medium tracking-tight text-tf-text">Trust Fund</p>
-          <p className="mt-2 text-sm text-tf-muted">Wordmark is type, the typeface Geist, weight 500.</p>
+          <p className="text-balance text-4xl font-medium tracking-tight text-tf-text">
+            <NTrustWordmark />
+          </p>
+          <p className="mt-2 text-sm text-tf-muted">
+            Wordmark is type only: Instrument Sans for Trust, Geist Mono for the leading n. No icon lockup.
+          </p>
         </div>
       </section>
 
@@ -94,7 +101,7 @@ export default function PressPage() {
           <span className="font-mono text-sm">public/marketing/hero-editorial.jpg</span>.
         </p>
         <p className="text-pretty text-sm text-tf-muted">
-          <strong className="font-medium text-tf-text">Provenance:</strong> generated for Trust Fund
+          <strong className="font-medium text-tf-text">Provenance:</strong> generated for nTrust
           (Cursor image generation, Dec 2026) from an art brief: hyper-realistic, healthy startup,
           no third-party logos on devices. Do not crop into testimonial faces or imply endorsements.
           Replace only with a new asset listed here.

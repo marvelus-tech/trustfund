@@ -8,7 +8,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata: Metadata = pageMeta({
   title: "Money map",
   description:
-    "How Trust Fund holds plain USDC per study, pays testers 100% of the listed payout, and charges a buyer-side platform fee on top. Refunds return unused USDC with zero fee.",
+    "How nTrust holds plain USDC per study, pays testers 100% of the listed payout, and charges a buyer-side platform fee on top. Refunds return unused USDC with zero fee.",
   path: "/money-map",
 });
 

@@ -57,7 +57,7 @@ export function WalletConnectPanel({ variant = "full", className = "" }: WalletC
         >
           <p className="font-medium text-tf-warning">Wrong network in your wallet</p>
           <p className="mt-2 text-pretty text-tf-muted">
-            Trust Fund expects {expectedLabel}. Open Phantom or Solflare, switch to that network, then
+            nTrust expects {expectedLabel}. Open Phantom or Solflare, switch to that network, then
             connect again.
           </p>
           <div className="mt-3 flex flex-wrap gap-3">

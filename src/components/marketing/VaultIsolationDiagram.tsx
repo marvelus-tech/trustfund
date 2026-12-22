@@ -16,7 +16,7 @@ export function VaultIsolationDiagram() {
       >
         <title id="vault-title">Per-study vault isolation</title>
         <desc id="vault-desc">
-          Trust Fund does not pool study budgets in a single platform wallet. Each study has a
+          nTrust does not pool study budgets in a single platform wallet. Each study has a
           program-controlled vault; only approved payouts and configured refunds can move funds out.
         </desc>
         <rect width="720" height="200" fill={canvas} />
@@ -33,7 +33,7 @@ export function VaultIsolationDiagram() {
         </text>
 
         <text x="540" y="32" textAnchor="middle" fill={accent} fontSize="12" fontWeight="600">
-          Trust Fund
+          nTrust
         </text>
         <rect x="408" y="48" width="264" height="88" rx="12" fill={panel} stroke={accent} strokeOpacity="0.55" />
         <rect x="432" y="68" width="64" height="48" rx="8" fill="var(--tf-grouped)" stroke={accent} />

@@ -36,7 +36,7 @@ export function BrandFeeTable({ feePercent }: BrandFeeTableProps) {
   return (
     <div className="overflow-x-auto rounded-xl border border-tf-border">
       <table className="w-full min-w-[32rem] text-left text-sm">
-        <caption className="sr-only">Trust Fund fee schedule for brands</caption>
+        <caption className="sr-only">nTrust fee schedule for brands</caption>
         <thead className="bg-tf-subtle text-tf-muted">
           <tr>
             <th scope="col" className="px-4 py-3 font-medium">

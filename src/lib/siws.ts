@@ -25,7 +25,7 @@ export function buildSiwsMessage(wallet: string, nonce: string, issuedAt: string
     `${domain} wants you to sign in with your Solana account:`,
     wallet,
     "",
-    "Statement: Sign in to Trust Fund.",
+    "Statement: Sign in to nTrust.",
     `URI: ${NEXT_PUBLIC_APP_URL}`,
     "Version: 1",
     `Chain ID: solana:${NEXT_PUBLIC_SOLANA_CLUSTER}`,

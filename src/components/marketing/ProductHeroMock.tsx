@@ -48,7 +48,7 @@ function MockChrome({ onDark }: { onDark?: boolean }) {
       <span
         className={`ml-auto font-mono text-[10px] ${onDark ? "text-white/40" : "text-tf-tertiary"}`}
       >
-        app.trustfund
+        ntrust.ing
       </span>
     </div>
   );

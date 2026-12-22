@@ -30,7 +30,7 @@ const testerFaq = [
   {
     question: "Who sees my recording?",
     answer:
-      "The brand that posted the study and Trust Fund operators for support and quality. We do not sell recordings to third parties.",
+      "The brand that posted the study and nTrust operators for support and quality. We do not sell recordings to third parties.",
   },
   {
     question: "When is USDC sent to my wallet?",

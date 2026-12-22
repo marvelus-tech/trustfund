@@ -25,7 +25,7 @@ export function BrowserGate({ children }: Props) {
         <h2 className="text-lg font-semibold text-tf-danger">Browser not supported</h2>
         <p className="text-sm">{check.reason}</p>
         <p className="text-sm text-tf-muted">
-          Trust Fund MVP records screen and microphone with Chrome desktop APIs. Safari
+          nTrust MVP records screen and microphone with Chrome desktop APIs. Safari
           support is on the roadmap after we validate a stable capture path.
         </p>
       </div>

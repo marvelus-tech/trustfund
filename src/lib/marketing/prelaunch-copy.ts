@@ -70,7 +70,7 @@ export const prelaunchHome = {
       copiedLabel: "Copied",
       shareLabel: "Share on X",
       shareTweet:
-        "Joined the Trust Fund tester waitlist for paid USDC usability studies on Solana after brand approval. Early access link:",
+        "Joined the nTrust tester waitlist for paid USDC usability studies on Solana after brand approval. Early access link:",
       pendingLabel: "Pending referrals",
       verifiedLabel: "Verified referrals",
       currentTierLabel: "Current tier",
@@ -134,7 +134,7 @@ export const prelaunchHome = {
     heading: "A real person records.",
     headingMuted: "A real person decides.",
     intro:
-      "Every study has two people in it: the tester who hits the friction, and the team who watches it happen. Trust Fund pays the first only when the second approves.",
+      "Every study has two people in it: the tester who hits the friction, and the team who watches it happen. nTrust pays the first only when the second approves.",
     cards: [
       {
         role: "THE TESTER",
@@ -162,9 +162,9 @@ export const prelaunchHome = {
     headingMuted: "not adjectives.",
     intro:
       "Every promise on this page maps to something you can check: a vault address, a receipt, a refund. No pooled treasury, no payout before review.",
-    tableTitle: "Trust Fund vs. legacy panels",
+    tableTitle: "nTrust vs. legacy panels",
     tableKicker: "SIDE-BY-SIDE LEDGER",
-    trustFundCol: "TRUST FUND",
+    trustFundCol: "nTrust",
     legacyCol: "LEGACY PANELS",
     tableFoot: "Every row is checkable on devnet",
     rows: [
@@ -284,9 +284,9 @@ export const testerPageCopy = {
 } as const;
 
 export const howItWorksCopy = {
-  title: "How Trust Fund handles your money",
+  title: "How nTrust handles your money",
   intro:
-    "Trust Fund connects brands and remote testers for unmoderated screen-and-mic sessions, with study budgets held in USDC on Solana, not in an opaque company wallet. You sign with your own wallet; on-chain rules decide when funds move.",
+    "nTrust connects brands and remote testers for unmoderated screen-and-mic sessions, with study budgets held in USDC on Solana, not in an opaque company wallet. You sign with your own wallet; on-chain rules decide when funds move.",
   waitlistNote:
     "While the site is in pre-launch waitlist mode, the marketplace and wallet flows may be limited to devnet demos with test USDC. Mainnet USDC payouts begin when we announce live launch.",
 } as const;
@@ -296,7 +296,7 @@ export const pressPageCopy = {
   headline: "Name, colors, and copy you can reprint.",
   subhead: "Light theme, USDC blue, no fake logos. If a lockup is not on this page, do not invent one.",
   boilerplate:
-    "Trust Fund is a Solana marketplace for unmoderated remote usability tests paid in plain USDC. Brands lock study budgets in isolated vaults. Testers keep 100% of the listed payout; a buyer-side platform fee (20% list) is charged on top when a brand approves. There is no email-first signup: a wallet session is the account.",
+    "nTrust is a Solana marketplace for unmoderated remote usability tests paid in plain USDC. Brands lock study budgets in isolated vaults. Testers keep 100% of the listed payout; a buyer-side platform fee (20% list) is charged on top when a brand approves. There is no email-first signup: a wallet session is the account.",
   boilerplateWaitlistSuffix:
     " The product is in a pre-launch waitlist phase; public demos may use Solana devnet and test USDC until mainnet go-live.",
 } as const;
