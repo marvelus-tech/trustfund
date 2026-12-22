@@ -89,10 +89,9 @@ function FundStage() {
       <Field label="Study name" value="Wallet onboarding flow" />
       <div className="grid grid-cols-2 gap-3">
         <Field label="Slots" value="10" mono />
-        <Field label="Payout each" value="$25.00" mono />
+        <Field label="Per approved session" value="$30.00" mono />
       </div>
-      <Field label="Buyer fee (20%)" value="$5.00" mono />
-      <Field label="Deposit required" value="$300.00" mono emphasis />
+      <Field label="Vault deposit" value="$300.00" mono emphasis />
       <button type="button" className="ledger-btn-primary mt-2 h-10 text-sm">
         Fund vault
       </button>

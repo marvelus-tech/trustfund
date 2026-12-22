@@ -22,17 +22,9 @@ export function FeeMathSection() {
         </div>
 
         <div className="ledger-card px-6 py-2 md:px-10">
-          <div className="grid gap-2 border-b border-tf-line-on-white py-8 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-center md:gap-0 md:py-9">
-            <FeeColumn
-              kicker="To the tester, 100%"
-              amount="$25.00"
-              note="Paid in full on approval"
-              accent
-            />
-            <span className="hidden text-center font-mono text-[1.75rem] text-tf-ink-3 md:block">+</span>
-            <FeeColumn kicker="Buyer fee, 20%" amount="$5.00" note="Charged only on approved sessions" />
-            <span className="hidden text-center font-mono text-[1.75rem] text-tf-ink-3 md:block">=</span>
-            <FeeColumn kicker="Escrowed per session" amount="$30.00" note="Locked in the study vault" />
+          <div className="grid gap-8 border-b border-tf-line-on-white py-8 md:grid-cols-2 md:gap-12 md:py-9">
+            <PricingSide side={fees.sides.tester} accent />
+            <PricingSide side={fees.sides.team} />
           </div>
 
           <div className="grid gap-0 md:grid-cols-2 md:gap-x-12">
@@ -53,29 +45,25 @@ export function FeeMathSection() {
   );
 }
 
-function FeeColumn({
-  kicker,
-  amount,
-  note,
+function PricingSide({
+  side,
   accent,
 }: {
-  kicker: string;
-  amount: string;
-  note: string;
+  side: { title: string; amount: string; note: string };
   accent?: boolean;
 }) {
   return (
     <div className="py-3 md:py-0">
       <p className="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-tf-ink-3">
-        {kicker}
+        {side.title}
       </p>
       <p
         className={`mt-1.5 font-mono text-4xl font-medium tabular-nums tracking-tight md:text-[3.5rem] md:leading-[4rem] ${accent ? "text-tf-escrow" : "text-tf-ink"}`}
       >
-        {amount}
+        ${side.amount}
         <small className="ml-1.5 text-xl text-tf-ink-3">USDC</small>
       </p>
-      <p className="mt-1 text-sm text-tf-ink-2">{note}</p>
+      <p className="mt-1 text-sm text-tf-ink-2">{side.note}</p>
     </div>
   );
 }

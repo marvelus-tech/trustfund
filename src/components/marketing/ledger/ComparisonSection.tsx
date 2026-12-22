@@ -146,7 +146,7 @@ function ReceiptFooter() {
         <span className="font-mono text-[1.375rem] font-medium tabular-nums tracking-tight">$30.00</span>
       </div>
       <p className="mt-1 flex items-center gap-2 rounded-md bg-tf-escrow-soft px-2.5 py-1.5 font-mono text-[0.6875rem] text-tf-escrow">
-        Rejected slots auto-refund, zero fee on refund
+        Rejected slots auto-refund unused USDC
       </p>
     </>
   );

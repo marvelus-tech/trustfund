@@ -91,7 +91,7 @@ export const prelaunchHome = {
       title: "You're on the brand waitlist.",
       lead: "We will email you when vault funding opens for live studies.",
       foundingNote:
-        "Founding-10: the first 10 Solana teams on the waitlist lock in 10% buyer-side fee vs 20% list. See how fees and USDC flow on the money map.",
+        "Founding launch pricing for the first 10 Solana teams on the waitlist. Full USDC flow is on the money map when you want the details.",
       homeLink: "Back to home",
       moneyMapLink: "Read the money map",
     },
@@ -142,7 +142,7 @@ export const prelaunchHome = {
         image: "/images/tester-recording.png",
         imageAlt: "A tester wearing headphones while testing a web app on a laptop",
         photoTag: "SCREEN + VOICE, RECORDING",
-        strip: ["5-min desktop recording", "$25.00 USDC", "100% kept"],
+        strip: ["5-min desktop recording", "$25 USDC per approval", "Paid to your wallet"],
       },
       {
         role: "THE TEAM RUNNING THE TEST",
@@ -151,7 +151,7 @@ export const prelaunchHome = {
         image: "/images/founder-reviewing.png",
         imageAlt: "A product lead reviewing a recorded user test session",
         photoTag: "REVIEW, AWAITING APPROVAL",
-        strip: ["Clip 00:42 pinned", "Approve to release", "Rejected slots refund"],
+        strip: ["Clip 00:42 pinned", "$30 USDC per approval", "Rejected slots refund"],
       },
     ],
   },
@@ -179,7 +179,6 @@ export const prelaunchHome = {
     ],
     receiptFees: [
       { label: "Tester payout", value: "$25.00 USDC", emphasis: "text-tf-escrow" },
-      { label: "Buyer fee (20%)", value: "$5.00 USDC" },
     ],
   },
   stepsShowcase: {
@@ -205,27 +204,35 @@ export const prelaunchHome = {
     ],
   },
   fees: {
-    eyebrow: "FEES, IN PLAIN USDC",
-    heading: "Testers keep 100%.",
-    headingMuted: "The fee sits on top.",
+    eyebrow: "PRICING IN PLAIN USDC",
+    heading: "Two sides.",
+    headingMuted: "One currency.",
     intro:
-      "Upfront pricing per approved session. No credits, no annual contract, and unused USDC returns to the brand.",
+      "Listed in USDC before anyone records. No credits, no annual contract, and unused balance returns to the team.",
+    sides: {
+      tester: {
+        title: "Testers",
+        amount: "25",
+        note: "Per approved study, paid to your wallet on approval. Plain USDC, not points or credits.",
+      },
+      team: {
+        title: "Teams",
+        amount: "30",
+        note: "Per vetted tester, charged only on approved sessions.",
+      },
+    },
     rows: [
       {
         key: "STUDY PACKS",
         value: "$199 / 5 testers · $349 / 10 testers (plain USDC, no credits)",
       },
       {
-        key: "FOUNDING-10",
-        value: "10% buyer fee for the first 10 Solana teams on the waitlist",
-      },
-      {
-        key: "SINGLE TESTER",
-        value: "$25.00 to tester + $5.00 buyer fee = $30.00 escrowed per approval",
+        key: "FOUNDING LAUNCH",
+        value: "First 10 Solana teams on the waitlist lock in launch pricing at go-live",
       },
       {
         key: "REFUNDS",
-        value: "Rejected or unfilled slots return to the brand, zero fee",
+        value: "Rejected or unfilled slots return unused USDC to the team",
       },
     ],
     footNote: "LAUNCH PRICING, SUBJECT TO CHANGE BEFORE MAINNET",

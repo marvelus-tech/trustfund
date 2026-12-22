@@ -687,7 +687,6 @@ function WalletPaidModule({ enterT, countT }: { enterT: number; countT: number }
         <div className="mt-4 space-y-0 text-[0.75rem] text-tf-ink-2 md:mt-5 md:text-[0.8rem]">
           {[
             { label: "From", value: "nTrust Study #042" },
-            { label: "Tester fee", value: "$0.00 (100% kept)" },
             { label: "Tx", value: "4nR9…k8Vz · Confirmed on Solana", mono: true },
           ].map((row) => (
             <div
