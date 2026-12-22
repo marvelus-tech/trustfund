@@ -1,10 +1,9 @@
-import { ClosingWaitlistBand } from "@/components/marketing/ledger/ClosingWaitlistBand";
-import { ComparisonSection } from "@/components/marketing/ledger/ComparisonSection";
-import { EditorialPeopleBand } from "@/components/marketing/ledger/EditorialPeopleBand";
-import { FeeMathSection } from "@/components/marketing/ledger/FeeMathSection";
+import { Suspense } from "react";
+
+import { ForTeamsBand } from "@/components/marketing/ledger/ForTeamsBand";
+import { ForTestersBand } from "@/components/marketing/ledger/ForTestersBand";
 import { HeroBrowserVignette } from "@/components/marketing/ledger/HeroBrowserVignette";
 import { LedgerFrame } from "@/components/marketing/ledger/LedgerFrame";
-import { StepsShowcase } from "@/components/marketing/ledger/StepsShowcase";
 import { PreLaunchCountdown } from "@/components/marketing/PreLaunchCountdown";
 import { WaitlistForm } from "@/components/marketing/WaitlistForm";
 import { WaitlistWebMcp } from "@/components/marketing/WaitlistWebMcp";
@@ -40,7 +39,9 @@ export function PreLaunchHome() {
               <HeroBrowserVignette />
             </div>
             <div className="mt-7">
-              <WaitlistForm />
+              <Suspense fallback={<div className="ledger-waitlist-card max-w-[36rem] min-h-[12rem] animate-pulse rounded-[1.125rem] bg-tf-band" />}>
+                <WaitlistForm />
+              </Suspense>
             </div>
           </div>
           <div className="hidden lg:flex lg:flex-col">
@@ -49,11 +50,8 @@ export function PreLaunchHome() {
         </LedgerFrame>
       </section>
 
-      <EditorialPeopleBand />
-      <ComparisonSection />
-      <StepsShowcase />
-      <FeeMathSection />
-      <ClosingWaitlistBand />
+      <ForTestersBand />
+      <ForTeamsBand />
     </div>
   );
 }
