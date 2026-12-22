@@ -243,6 +243,33 @@ export const prelaunchHome = {
     body: "We'll email you once, when early access opens.",
     devnetNote: "Pre-launch. Demos run on Solana devnet with test USDC",
   },
+  forTesters: {
+    kicker: "For testers",
+    heading: "Real Solana users, paid to the wallet you connect.",
+    body: "Record screen and voice in your desktop browser. Pin the moments that broke. Keep every dollar of the listed USDC once a team approves the session.",
+    bullets: [
+      "Desktop browser sessions, no extension",
+      "Screen and microphone capture",
+      "$25 USDC per approved study, paid on approval",
+    ],
+    cta: "Join the tester waitlist",
+    image: "/images/tester-recording.png",
+    imageAlt: "A tester wearing headphones while testing a web app on a laptop",
+  },
+  forTeams: {
+    kicker: "For teams",
+    heading: "Watch real friction. Pay only for sessions you approve.",
+    body: "Vetted Solana users try your onboarding, swap, or checkout flows. You review pinned clips and approve the recordings that delivered. Unused or rejected slots return to the study vault.",
+    bullets: [
+      "$30 USDC per approved session",
+      "Study packs: $199 for 5 sessions, $349 for 10",
+      "Founding launch pricing for the first 10 Solana teams on the waitlist",
+    ],
+    cta: "Join the brand waitlist",
+    image: "/images/founder-reviewing.png",
+    imageAlt: "A product lead reviewing a recorded user test session",
+    moneyMapLink: "Read the full money map",
+  },
 } as const;
 
 export const brandPageCopy = {

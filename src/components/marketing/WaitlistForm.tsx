@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 
 import { prelaunchHome } from "@/lib/marketing/prelaunch-copy";
@@ -26,8 +26,13 @@ function readStoredReferralCode(): string | undefined {
   }
 }
 
+function isWaitlistSegment(value: string | null): value is WaitlistSegmentInput {
+  return value === "tester" || value === "brand";
+}
+
 export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: WaitlistSegmentInput }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [segment, setSegment] = useState<WaitlistSegmentInput>(defaultSegment);
   const [wizardStep, setWizardStep] = useState<WizardStep>(1);
   const [email, setEmail] = useState("");
@@ -46,6 +51,18 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
     const id = requestAnimationFrame(() => stepFocusRef.current?.focus());
     return () => cancelAnimationFrame(id);
   }, [wizardStep, segment]);
+
+  useEffect(() => {
+    const fromQuery = searchParams.get("segment");
+    if (!isWaitlistSegment(fromQuery)) return;
+    setSegment(fromQuery);
+    setWizardStep(2);
+    if (typeof window !== "undefined" && window.location.hash === "#waitlist") {
+      requestAnimationFrame(() => {
+        document.getElementById("waitlist")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }, [searchParams]);
 
   function chooseSegment(next: WaitlistSegmentInput) {
     setSegment(next);
