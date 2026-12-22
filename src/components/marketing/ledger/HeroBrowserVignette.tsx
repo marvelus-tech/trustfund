@@ -287,9 +287,6 @@ export function HeroBrowserVignette() {
           ) : null}
         </div>
       </div>
-      <figcaption className="mt-2.5 px-1 text-right text-[0.66rem] tracking-wide text-tf-ink-3">
-        Illustrative sample, not a live study
-      </figcaption>
     </figure>
   );
 }

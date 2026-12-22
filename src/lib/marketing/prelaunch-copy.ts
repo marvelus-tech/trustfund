@@ -104,8 +104,7 @@ export const prelaunchHome = {
       "I expected Connect here. The button was buried under the wallet menu, not on the home screen.",
     timestamp: "00:42",
     escrowPill: "HELD IN ESCROW",
-    payoutHint: "$25 USDC to tester · sample only",
-    disclaimer: "Illustrative clip and numbers. Not a live study or testimonial.",
+    payoutHint: "$25 USDC to tester",
   },
   sectionC: {
     kicker: "Why it is different",

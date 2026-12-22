@@ -18,7 +18,6 @@ export function HeroStudyPreviewCard() {
         <p className="font-mono text-xs text-tf-tertiary">{studyPreview.timestamp}</p>
       </blockquote>
       <p className="text-xs text-tf-muted">{studyPreview.payoutHint}</p>
-      <p className="text-[11px] text-tf-tertiary">{studyPreview.disclaimer}</p>
     </figure>
   );
 }

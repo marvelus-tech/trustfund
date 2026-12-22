@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
+import { LedgerEyebrow } from "@/components/marketing/ledger/LedgerEyebrow";
 import { LedgerFrame } from "@/components/marketing/ledger/LedgerFrame";
 import { prelaunchHome } from "@/lib/marketing/prelaunch-copy";
 import {
@@ -130,7 +131,7 @@ export function WaitlistConfirmed() {
   if (!status) {
     return (
       <ConfirmedShell>
-        <p className="ledger-eyebrow text-center">{waitlistConfirmed.eyebrow}</p>
+        <LedgerEyebrow className="text-center">{waitlistConfirmed.eyebrow}</LedgerEyebrow>
         <h1 className="text-center text-3xl font-medium tracking-tight text-tf-ink md:text-[2.5rem] md:leading-[2.75rem]">
           {copy.emptyTitle}
         </h1>
@@ -149,7 +150,7 @@ export function WaitlistConfirmed() {
   return (
     <ConfirmedShell wide>
       <div className="text-center">
-        <p className="ledger-eyebrow">{waitlistConfirmed.eyebrow}</p>
+        <LedgerEyebrow>{waitlistConfirmed.eyebrow}</LedgerEyebrow>
         <h1 className="mt-2 text-3xl font-medium tracking-tight text-tf-ink md:text-[2.5rem] md:leading-[2.75rem]">
           {copy.title}
         </h1>
