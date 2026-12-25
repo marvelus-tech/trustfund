@@ -20,8 +20,11 @@ function isPublicPersonaLanding(pathname: string): boolean {
   return pathname === BRAND_PREFIX || pathname === TESTER_PREFIX;
 }
 
+const FORMS_PREFIX = "/forms";
+
 function isProtected(pathname: string): boolean {
   if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) return true;
+  if (pathname === FORMS_PREFIX || pathname.startsWith(`${FORMS_PREFIX}/`)) return true;
   if (pathname.startsWith(BRAND_PREFIX) && !isPublicPersonaLanding(pathname)) return true;
   if (pathname.startsWith(TESTER_PREFIX) && !isPublicPersonaLanding(pathname)) return true;
   return false;
@@ -84,5 +87,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/brand/:path*", "/tester/:path*"],
+  matcher: ["/dashboard/:path*", "/forms", "/forms/:path*", "/brand/:path*", "/tester/:path*"],
 };
