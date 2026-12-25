@@ -227,6 +227,7 @@ model FormSubmission {
   source            String               @default("web")
   resumeTokenHash   String               @unique @map("resume_token_hash")
   lastBlockKey      String?              @map("last_block_key")
+  walletProof       Json?                @map("wallet_proof")
   startedAt         DateTime             @default(now()) @map("started_at")
   completedAt       DateTime?            @map("completed_at")
   durationMs        Int?                 @map("duration_ms")
@@ -234,10 +235,45 @@ model FormSubmission {
   userAgent         String?              @map("user_agent")
 
   answers FormAnswer[]
+  media   FormMediaAsset[]
   events  FormEvent[]
+  walletProofNonce FormWalletProofNonce?
 
   @@index([formId, status])
   @@map("form_submissions")
+}
+
+model FormMediaAsset {
+  id              String         @id @default(cuid())
+  submissionId    String         @map("submission_id")
+  submission      FormSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  blockKey        String         @map("block_key")
+  kind            String
+  storageKey      String         @map("storage_key")
+  mimeType        String         @map("mime_type")
+  bytes           BigInt?
+  durationSeconds Int?           @map("duration_seconds")
+  transcript      String?
+  transcriptState String         @default("pending") @map("transcript_state")
+  createdAt       DateTime       @default(now()) @map("created_at")
+
+  @@index([submissionId])
+  @@map("form_media_assets")
+}
+
+model FormWalletProofNonce {
+  id           String   @id @default(cuid())
+  formId       String   @map("form_id")
+  submissionId String   @unique @map("submission_id")
+  nonce        String   @unique
+  expiresAt    DateTime @map("expires_at")
+  used         Boolean  @default(false)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  submission FormSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@index([formId])
+  @@map("form_wallet_proof_nonces")
 }
 
 model FormAnswer {

@@ -12,7 +12,7 @@ export default async function PublicFormPage({ params }: PageProps) {
 
   const form = await prisma.form.findFirst({
     where: { slug, deletedAt: null },
-    include: { publishedVersion: true },
+    include: { publishedVersion: true, study: true },
   });
 
   if (!form?.publishedVersion || !isFormPubliclyRunnable(form.status)) {
@@ -27,7 +27,17 @@ export default async function PublicFormPage({ params }: PageProps) {
         <p className="font-mono text-xs uppercase tracking-[0.14em] text-tf-ink-3">nTrust Forms</p>
         <h1 className="mt-1 text-xl font-medium text-tf-ink">{form.title}</h1>
       </div>
-      <FormRunner slug={slug} schema={schema} layout={schema.layout} />
+      <FormRunner
+        slug={slug}
+        schema={schema}
+        layout={schema.layout}
+        requiresSignIn={form.humanOnly || form.kind === "STUDY"}
+        studyRewardUsdc={
+          form.kind === "STUDY" && form.study
+            ? form.study.payoutUsdcPerTester.toString().replace(/\.?0+$/, "")
+            : null
+        }
+      />
     </div>
   );
 }

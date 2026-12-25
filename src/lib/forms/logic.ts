@@ -45,12 +45,19 @@ export function resolveJumpAfterBlock(
   return null;
 }
 
+const NON_QUESTION_TYPES = new Set<FormBlock["type"]>([
+  "welcome",
+  "thank_you",
+  "statement",
+  "study_reward",
+]);
+
 export function orderedQuestionBlocks(blocks: FormBlock[]): FormBlock[] {
-  return blocks.filter((b) => b.type !== "welcome" && b.type !== "thank_you" && b.type !== "statement");
+  return blocks.filter((b) => !NON_QUESTION_TYPES.has(b.type));
 }
 
 export function isInteractiveBlock(block: FormBlock): boolean {
-  return block.type !== "welcome" && block.type !== "thank_you" && block.type !== "statement";
+  return !NON_QUESTION_TYPES.has(block.type);
 }
 
 /**

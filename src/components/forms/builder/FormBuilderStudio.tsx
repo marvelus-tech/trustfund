@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { BlockRenderer } from "@/components/forms/blocks/BlockRenderer";
+import { FormAuditPanel } from "@/components/forms/builder/FormAuditPanel";
+import type { FormAuditResult } from "@/lib/forms/ai/audit-form";
 import type { FormBlock, FormDraftSchema, LogicRule } from "@/lib/forms/schema";
 import { blockTypeSchema } from "@/lib/forms/schema";
 
@@ -34,6 +36,10 @@ const BLOCK_LABELS: Record<string, string> = {
   url: "URL",
   statement: "Statement",
   thank_you: "Thank you",
+  prototype_task: "Prototype task",
+  media_reaction: "Media reaction",
+  wallet_proof: "Wallet proof",
+  study_reward: "Study reward",
 };
 
 export function FormBuilderStudio({
@@ -53,6 +59,10 @@ export function FormBuilderStudio({
   const [previewMode, setPreviewMode] = useState<"desktop" | "phone">("desktop");
   const [inserterOpen, setInserterOpen] = useState(false);
   const [inserterFilter, setInserterFilter] = useState("");
+  const [auditOpen, setAuditOpen] = useState(false);
+  const [audit, setAudit] = useState<FormAuditResult | null>(null);
+  const [generatePrompt, setGeneratePrompt] = useState("");
+  const [generateBusy, setGenerateBusy] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const selected = schema.blocks.find((b) => b.key === selectedKey) ?? schema.blocks[0];
@@ -111,6 +121,47 @@ export function FormBuilderStudio({
     setSelectedKey(key);
     setInserterOpen(false);
   };
+
+  const runAudit = useCallback(async () => {
+    const res = await fetch(`/api/forms/${formId}/audit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ draftSchema: schema }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setAudit(data.audit);
+      setAuditOpen(true);
+    } else {
+      alert(data.error ?? "Audit failed");
+    }
+  }, [formId, schema]);
+
+  const runGenerate = useCallback(async () => {
+    const prompt = generatePrompt.trim();
+    if (!prompt) return;
+    setGenerateBusy(true);
+    try {
+      const res = await fetch(`/api/forms/${formId}/generate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt, layout: schema.layout, autoAudit: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error ?? "Generate failed");
+        return;
+      }
+      setSchema(data.draftSchema);
+      setAudit(data.audit ?? null);
+      setAuditOpen(Boolean(data.audit));
+      setRevision(data.form.draftRevision);
+      setMeta((m) => ({ ...m, title: data.form.title, draftRevision: data.form.draftRevision }));
+      setGeneratePrompt("");
+    } finally {
+      setGenerateBusy(false);
+    }
+  }, [formId, generatePrompt, schema.layout]);
 
   const publish = useCallback(async () => {
     if (!confirm("Publish this form? Respondents will see the new version.")) return;
@@ -175,6 +226,9 @@ export function FormBuilderStudio({
               <option value="STUDY_SHEET">Study Sheet</option>
             </select>
           </label>
+          <button type="button" className="tf-btn-secondary focus-tf" onClick={() => void runAudit()}>
+            Audit script
+          </button>
           <button
             type="button"
             className="tf-btn-secondary focus-tf"
@@ -190,6 +244,34 @@ export function FormBuilderStudio({
           </button>
         </div>
       </header>
+
+      <div className="border-b border-tf-line px-4 py-3">
+        <label className="block text-sm text-tf-ink-2">
+          Prompt to draft
+          <div className="mt-1 flex flex-wrap gap-2">
+            <input
+              className="min-w-[200px] flex-1 rounded-[10px] border border-tf-line bg-tf-surface px-3 py-2 text-tf-ink focus-tf"
+              placeholder="One sentence goal for this form…"
+              value={generatePrompt}
+              onChange={(e) => setGeneratePrompt(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void runGenerate();
+                }
+              }}
+            />
+            <button
+              type="button"
+              className="tf-btn-secondary focus-tf"
+              disabled={generateBusy}
+              onClick={() => void runGenerate()}
+            >
+              {generateBusy ? "Generating…" : "Generate draft"}
+            </button>
+          </div>
+        </label>
+      </div>
 
       <div className="grid flex-1 lg:grid-cols-[240px_1fr_280px]">
         <aside className="border-b border-tf-line p-3 lg:border-b-0 lg:border-r">
@@ -227,7 +309,9 @@ export function FormBuilderStudio({
                   value={undefined}
                   onChange={() => undefined}
                 />
-                {selected.type !== "welcome" && selected.type !== "thank_you" ? (
+                {selected.type !== "welcome" &&
+                selected.type !== "thank_you" &&
+                selected.type !== "study_reward" ? (
                   <label className="mt-4 flex items-center gap-2 text-sm text-tf-ink-2">
                     <input
                       type="checkbox"
@@ -251,6 +335,15 @@ export function FormBuilderStudio({
           />
         </aside>
       </div>
+
+      <FormAuditPanel
+        audit={audit}
+        open={auditOpen}
+        onClose={() => setAuditOpen(false)}
+        onApplyRewrite={(blockKey, rewrite) => {
+          updateBlock(blockKey, rewrite);
+        }}
+      />
 
       {inserterOpen ? (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/20 p-6 pt-24">
@@ -439,6 +532,40 @@ function defaultBlock(type: FormBlock["type"], key: string): FormBlock {
       return { key, type, title: "Website", required: true };
     case "statement":
       return { key, type, title: "Note", body: "Context for the next questions." };
+    case "prototype_task":
+      return {
+        key,
+        type,
+        title: "Try the prototype",
+        target: { kind: "url", href: "https://example.com" },
+        followUps: ["completion", "difficulty"],
+        required: true,
+      };
+    case "media_reaction":
+      return {
+        key,
+        type,
+        title: "Record your reaction",
+        captureMode: "mic",
+        minSeconds: 30,
+        maxSeconds: 90,
+        required: true,
+      };
+    case "wallet_proof":
+      return {
+        key,
+        type,
+        title: "Verify your wallet",
+        body: "Sign once to confirm wallet control.",
+        required: true,
+      };
+    case "study_reward":
+      return {
+        key,
+        type,
+        title: "Your USDC reward",
+        body: "Paid after the brand approves your submission.",
+      };
     default:
       return { key, type: "short_text", title: "Question", required: true };
   }

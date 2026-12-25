@@ -11,9 +11,11 @@ type FormRunnerProps = {
   slug: string;
   schema: FormDraftSchema;
   layout: FormDraftSchema["layout"];
+  requiresSignIn?: boolean;
+  studyRewardUsdc?: string | null;
 };
 
-export function FormRunner({ slug, schema, layout }: FormRunnerProps) {
+export function FormRunner({ slug, schema, layout, requiresSignIn, studyRewardUsdc }: FormRunnerProps) {
   const [resumeToken, setResumeToken] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
   const [currentKey, setCurrentKey] = useState<string | null>(null);
@@ -32,7 +34,12 @@ export function FormRunner({ slug, schema, layout }: FormRunnerProps) {
           body: JSON.stringify({ website: "" }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error ?? "Could not start");
+        if (!res.ok) {
+          if (data.code === "sign_in_required" || (requiresSignIn && res.status === 401)) {
+            throw new Error("Sign in with your tester wallet to start this study form.");
+          }
+          throw new Error(data.error ?? "Could not start");
+        }
         if (cancelled) return;
         setResumeToken(data.resumeToken);
         setCurrentKey(schema.blocks[0]?.key ?? null);
@@ -45,7 +52,7 @@ export function FormRunner({ slug, schema, layout }: FormRunnerProps) {
     return () => {
       cancelled = true;
     };
-  }, [slug, schema.blocks]);
+  }, [requiresSignIn, slug, schema.blocks]);
 
   const persist = useCallback(
     async (nextAnswers: Record<string, unknown>, lastKey: string | null, finalize?: boolean) => {
@@ -129,6 +136,9 @@ export function FormRunner({ slug, schema, layout }: FormRunnerProps) {
     return (
       <StudySheetRunner
         schema={schema}
+        slug={slug}
+        resumeToken={resumeToken}
+        studyRewardUsdc={studyRewardUsdc}
         answers={answers}
         setAnswers={setAnswers}
         onSubmit={async () => {
@@ -164,6 +174,8 @@ export function FormRunner({ slug, schema, layout }: FormRunnerProps) {
             onChange={(v) => setAnswers((a) => ({ ...a, [currentBlock.key]: v }))}
             onAdvance={() => void advance()}
             error={fieldError ?? undefined}
+            runner={resumeToken ? { slug, resumeToken } : undefined}
+            studyRewardUsdc={studyRewardUsdc}
           />
           {currentBlock.type !== "welcome" &&
           currentBlock.type !== "thank_you" &&
@@ -184,6 +196,9 @@ export function FormRunner({ slug, schema, layout }: FormRunnerProps) {
 
 function StudySheetRunner({
   schema,
+  slug,
+  resumeToken,
+  studyRewardUsdc,
   answers,
   setAnswers,
   onSubmit,
@@ -191,6 +206,9 @@ function StudySheetRunner({
   fieldError,
 }: {
   schema: FormDraftSchema;
+  slug: string;
+  resumeToken: string | null;
+  studyRewardUsdc?: string | null;
   answers: Record<string, unknown>;
   setAnswers: React.Dispatch<React.SetStateAction<Record<string, unknown>>>;
   onSubmit: () => void;
@@ -209,6 +227,8 @@ function StudySheetRunner({
               value={answers[block.key]}
               onChange={(v) => setAnswers((a) => ({ ...a, [block.key]: v }))}
               error={fieldError ?? undefined}
+              runner={resumeToken ? { slug, resumeToken } : undefined}
+              studyRewardUsdc={studyRewardUsdc}
             />
           </div>
         ))}

@@ -3,7 +3,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { parseFormDraft } from "@/lib/forms/schema";
 import { hashResumeToken } from "@/lib/forms/tokens";
+import { assertHumanRespondent, formRequiresHumanSession } from "@/lib/forms/human-gate";
 import { answerToText, validateAnswersForSubmit } from "@/lib/forms/validate";
+import { SubmissionStatus } from "@prisma/client";
 
 type RouteCtx = { params: Promise<{ slug: string }> };
 
@@ -15,6 +17,7 @@ export async function POST(request: Request, ctx: RouteCtx) {
     answers?: Record<string, unknown>;
     lastBlockKey?: string;
     finalize?: boolean;
+    source?: string;
   };
   try {
     body = await request.json();
@@ -42,6 +45,17 @@ export async function POST(request: Request, ctx: RouteCtx) {
   const answers = body.answers ?? {};
 
   if (body.finalize) {
+    const human = await assertHumanRespondent(submission.form, {
+      source: body.source,
+      userAgent: request.headers.get("user-agent"),
+    });
+    if (formRequiresHumanSession(submission.form) && !human.ok) {
+      return NextResponse.json(
+        { error: human.message, code: human.code },
+        { status: human.code === "sign_in_required" ? 401 : 403 },
+      );
+    }
+
     const issues = validateAnswersForSubmit(schema, answers);
     if (issues.length > 0) {
       return NextResponse.json({ error: "Validation failed", issues }, { status: 400 });
@@ -65,6 +79,23 @@ export async function POST(request: Request, ctx: RouteCtx) {
           },
         });
       }
+      let studySubmissionId = submission.studySubmissionId;
+      if (
+        submission.form.kind === "STUDY" &&
+        submission.form.studyId &&
+        human.ok &&
+        human.userId
+      ) {
+        const studySub = await tx.submission.findFirst({
+          where: {
+            studyId: submission.form.studyId,
+            testerId: human.userId,
+            status: { in: [SubmissionStatus.PENDING, SubmissionStatus.SUBMITTED, SubmissionStatus.APPROVED, SubmissionStatus.PAID] },
+          },
+        });
+        if (studySub) studySubmissionId = studySub.id;
+      }
+
       await tx.formSubmission.update({
         where: { id: submission.id },
         data: {
@@ -72,6 +103,9 @@ export async function POST(request: Request, ctx: RouteCtx) {
           completedAt: new Date(),
           durationMs,
           lastBlockKey: body.lastBlockKey ?? null,
+          respondentUserId: human.ok && human.userId ? human.userId : submission.respondentUserId,
+          studySubmissionId,
+          source: body.source?.startsWith("agent") ? "agent" : submission.source,
         },
       });
       await tx.formEvent.create({
