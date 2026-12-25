@@ -38,6 +38,9 @@ export async function PATCH(request: Request, ctx: RouteCtx) {
     draftSchema?: unknown;
     draftRevision?: number;
     status?: "DRAFT" | "CLOSED" | "ARCHIVED";
+    settings?: unknown;
+    agentSubmitEnabled?: boolean;
+    humanOnly?: boolean;
   };
   try {
     body = await request.json();
@@ -79,6 +82,16 @@ export async function PATCH(request: Request, ctx: RouteCtx) {
   if (body.status === "CLOSED" || body.status === "ARCHIVED" || body.status === "DRAFT") {
     data.status = body.status;
     if (body.status === "ARCHIVED") data.deletedAt = new Date();
+  }
+
+  if (body.settings !== undefined) {
+    data.settings = body.settings as Prisma.InputJsonValue;
+  }
+  if (typeof body.agentSubmitEnabled === "boolean") {
+    data.agentSubmitEnabled = body.agentSubmitEnabled;
+  }
+  if (typeof body.humanOnly === "boolean" && gate.form.kind !== "STUDY") {
+    data.humanOnly = body.humanOnly;
   }
 
   const updated = await prisma.form.update({

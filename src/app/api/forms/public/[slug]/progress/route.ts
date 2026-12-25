@@ -118,6 +118,9 @@ export async function POST(request: Request, ctx: RouteCtx) {
       });
     });
 
+    const { processSubmissionWebhooks } = await import("@/lib/forms/webhooks");
+    void processSubmissionWebhooks(submission.formId, submission.id);
+
     return NextResponse.json({ ok: true, status: "COMPLETE" });
   }
 
@@ -140,6 +143,17 @@ export async function POST(request: Request, ctx: RouteCtx) {
       where: { id: submission.id },
       data: { lastBlockKey: body.lastBlockKey ?? null },
     });
+    if (body.lastBlockKey) {
+      await tx.formEvent.create({
+        data: {
+          formId: submission.formId,
+          submissionId: submission.id,
+          versionId: submission.versionId,
+          type: "block_view",
+          blockKey: body.lastBlockKey,
+        },
+      });
+    }
   });
 
   return NextResponse.json({ ok: true, status: "PARTIAL" });

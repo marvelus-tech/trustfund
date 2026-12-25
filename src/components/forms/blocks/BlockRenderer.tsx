@@ -20,6 +20,7 @@ export type BlockRendererProps = {
   error?: string;
   runner?: RunnerContext;
   studyRewardUsdc?: string | null;
+  showViralCta?: boolean;
 };
 
 export function BlockRenderer({
@@ -30,12 +31,13 @@ export function BlockRenderer({
   error,
   runner,
   studyRewardUsdc,
+  showViralCta,
 }: BlockRendererProps) {
   switch (block.type) {
     case "welcome":
       return <MotionWelcome block={block} onAdvance={onAdvance} />;
     case "thank_you":
-      return <ThankYouView block={block} />;
+      return <ThankYouView block={block} showViralCta={showViralCta} />;
     case "statement":
       return (
         <div className="space-y-3">
@@ -337,7 +339,13 @@ function MotionWelcome({
   );
 }
 
-function ThankYouView({ block }: { block: Extract<FormBlock, { type: "thank_you" }> }) {
+function ThankYouView({
+  block,
+  showViralCta,
+}: {
+  block: Extract<FormBlock, { type: "thank_you" }>;
+  showViralCta?: boolean;
+}) {
   return (
     <div className="space-y-3">
       <h2 className="text-3xl font-medium text-tf-ink">{block.title}</h2>
@@ -346,6 +354,13 @@ function ThankYouView({ block }: { block: Extract<FormBlock, { type: "thank_you"
         <a href={block.linkHref} className="tf-btn-secondary inline-flex focus-tf">
           {block.linkLabel}
         </a>
+      ) : null}
+      {showViralCta ? (
+        <p className="pt-4 text-sm text-tf-ink-3">
+          <a href="/forms/new" className="text-tf-accent underline-offset-2 hover:underline">
+            Create your own survey on nTrust
+          </a>
+        </p>
       ) : null}
     </div>
   );
