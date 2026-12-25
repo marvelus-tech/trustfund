@@ -9,10 +9,7 @@ import { validateAnswersForSubmit } from "../src/lib/forms/validate.ts";
 import { generateFormDraftFromPrompt } from "../src/lib/forms/ai/generate-fallback.ts";
 import { auditFormDraft, reachableBlockKeys } from "../src/lib/forms/ai/audit-form.ts";
 import { formRequiresHumanSession } from "../src/lib/forms/human-gate.ts";
-import {
-  buildWalletProofMessage,
-  verifyWalletProofSubmission,
-} from "../src/lib/forms/wallet-proof.ts";
+import { buildWalletProofMessage } from "../src/lib/forms/wallet-proof.ts";
 import { createNonceValue } from "../src/lib/siws.ts";
 
 describe("nTrust Forms", () => {
