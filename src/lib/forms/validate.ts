@@ -117,6 +117,32 @@ function validateOne(block: FormBlock, raw: unknown): ValidationIssue | null {
       }
       return null;
     }
+    case "prototype_task": {
+      const value = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+      if (required && value.acknowledged !== true) {
+        return { blockKey: block.key, message: "Open the task and confirm when ready" };
+      }
+      if (block.followUps?.includes("completion") && required && !value.completed) {
+        return { blockKey: block.key, message: "Say whether you finished the task" };
+      }
+      return null;
+    }
+    case "media_reaction": {
+      const value = (raw && typeof raw === "object" ? raw : {}) as { assetId?: string };
+      if (required && !value.assetId) {
+        return { blockKey: block.key, message: "Record a short clip" };
+      }
+      return null;
+    }
+    case "wallet_proof": {
+      const value = (raw && typeof raw === "object" ? raw : {}) as { passed?: boolean };
+      if (required && !value.passed) {
+        return { blockKey: block.key, message: "Verify your wallet to continue" };
+      }
+      return null;
+    }
+    case "study_reward":
+      return null;
     default:
       return null;
   }
@@ -133,7 +159,14 @@ export function validateAnswersForSubmit(
   const issues: ValidationIssue[] = [];
   for (const block of schema.blocks) {
     if (!isBlockVisible(block.key, schema, answers)) continue;
-    if (block.type === "welcome" || block.type === "thank_you" || block.type === "statement") continue;
+    if (
+      block.type === "welcome" ||
+      block.type === "thank_you" ||
+      block.type === "statement" ||
+      block.type === "study_reward"
+    ) {
+      continue;
+    }
     const issue = validateOne(block, answers[block.key]);
     if (issue) issues.push(issue);
   }

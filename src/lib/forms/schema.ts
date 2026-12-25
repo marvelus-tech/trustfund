@@ -20,6 +20,10 @@ export const blockTypeSchema = z.enum([
   "url",
   "statement",
   "thank_you",
+  "prototype_task",
+  "media_reaction",
+  "wallet_proof",
+  "study_reward",
 ]);
 
 export type BlockType = z.infer<typeof blockTypeSchema>;
@@ -174,6 +178,47 @@ export const thankYouBlockSchema = z.object({
   linkLabel: z.string().max(120).optional(),
 });
 
+const prototypeTargetSchema = z.object({
+  kind: z.enum(["url", "figma"]),
+  href: z.string().url(),
+});
+
+export const prototypeFollowUpSchema = z.enum(["completion", "difficulty", "confusion"]);
+
+export const prototypeTaskBlockSchema = z.object({
+  ...baseBlock,
+  type: z.literal("prototype_task"),
+  title: z.string().min(1).max(300),
+  body: z.string().max(2000).optional(),
+  target: prototypeTargetSchema,
+  followUps: z.array(prototypeFollowUpSchema).max(3).optional(),
+});
+
+export const mediaReactionBlockSchema = z.object({
+  ...baseBlock,
+  type: z.literal("media_reaction"),
+  title: z.string().min(1).max(300),
+  body: z.string().max(2000).optional(),
+  captureMode: z.enum(["mic", "webcam", "screen"]).default("mic"),
+  minSeconds: z.number().int().min(30).max(90).default(30),
+  maxSeconds: z.number().int().min(30).max(90).default(90),
+});
+
+export const walletProofBlockSchema = z.object({
+  ...baseBlock,
+  type: z.literal("wallet_proof"),
+  title: z.string().min(1).max(300),
+  body: z.string().max(2000).optional(),
+  requireEligibility: z.boolean().optional(),
+});
+
+export const studyRewardBlockSchema = z.object({
+  ...baseBlock,
+  type: z.literal("study_reward"),
+  title: z.string().min(1).max(300).default("Your reward"),
+  body: z.string().max(2000).optional(),
+});
+
 export const formBlockSchema = z.discriminatedUnion("type", [
   welcomeBlockSchema,
   shortTextBlockSchema,
@@ -192,6 +237,10 @@ export const formBlockSchema = z.discriminatedUnion("type", [
   urlBlockSchema,
   statementBlockSchema,
   thankYouBlockSchema,
+  prototypeTaskBlockSchema,
+  mediaReactionBlockSchema,
+  walletProofBlockSchema,
+  studyRewardBlockSchema,
 ]);
 
 export type FormBlock = z.infer<typeof formBlockSchema>;

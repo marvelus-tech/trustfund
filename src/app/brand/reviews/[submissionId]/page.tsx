@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { FormAnswersReview } from "@/components/brand/FormAnswersReview";
 import { SubmissionReviewPanel } from "@/components/brand/SubmissionReviewPanel";
 import { SubmissionStatusChip } from "@/components/brand/SubmissionStatusChip";
 import { SubmissionStatusTimeline } from "@/components/trust/SubmissionStatusTimeline";
@@ -82,14 +83,20 @@ export default async function BrandReviewDetailPage({ params }: PageProps) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">
-        <SubmissionReviewPanel
-          submissionId={detail.id}
-          status={detail.status}
-          canDecide={canDecide}
-          payoutBreakdown={detail.payout}
-          vaultAta={detail.study.vaultAta}
-          payoutTxSignature={detail.payoutTxSignature}
-        />
+        <div className="space-y-6">
+          <SubmissionReviewPanel
+            submissionId={detail.id}
+            status={detail.status}
+            canDecide={canDecide}
+            payoutBreakdown={detail.payout}
+            vaultAta={detail.study.vaultAta}
+            payoutTxSignature={detail.payoutTxSignature}
+          />
+          <div className="tf-card space-y-3">
+            <h2 className="text-sm font-semibold">Study form responses</h2>
+            <FormAnswersReview submissionId={detail.id} />
+          </div>
+        </div>
         <aside className="space-y-4">
           <div className="tf-card space-y-3">
             <h2 className="text-sm font-semibold">Status</h2>

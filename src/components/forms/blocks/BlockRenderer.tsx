@@ -4,15 +4,33 @@ import type { ReactNode } from "react";
 
 import type { FormBlock } from "@/lib/forms/schema";
 
+import {
+  MediaReactionView,
+  PrototypeTaskView,
+  RunnerContext,
+  StudyRewardView,
+  WalletProofView,
+} from "./SignatureBlocks";
+
 export type BlockRendererProps = {
   block: FormBlock;
   value: unknown;
   onChange: (value: unknown) => void;
   onAdvance?: () => void;
   error?: string;
+  runner?: RunnerContext;
+  studyRewardUsdc?: string | null;
 };
 
-export function BlockRenderer({ block, value, onChange, onAdvance, error }: BlockRendererProps) {
+export function BlockRenderer({
+  block,
+  value,
+  onChange,
+  onAdvance,
+  error,
+  runner,
+  studyRewardUsdc,
+}: BlockRendererProps) {
   switch (block.type) {
     case "welcome":
       return <MotionWelcome block={block} onAdvance={onAdvance} />;
@@ -203,6 +221,36 @@ export function BlockRenderer({ block, value, onChange, onAdvance, error }: Bloc
           />
         </FieldShell>
       );
+    case "prototype_task":
+      return (
+        <FieldShell block={block} error={error}>
+          <PrototypeTaskView block={block} value={value} onChange={onChange} />
+        </FieldShell>
+      );
+    case "media_reaction":
+      return (
+        <FieldShell block={block} error={error}>
+          {runner ? (
+            <MediaReactionView block={block} value={value} onChange={onChange} runner={runner} />
+          ) : (
+            <p className="text-sm text-tf-ink-2">Media capture is available in the live runner.</p>
+          )}
+        </FieldShell>
+      );
+    case "wallet_proof":
+      return (
+        <FieldShell block={block} error={error}>
+          {runner ? (
+            <WalletProofView block={block} value={value} onChange={onChange} runner={runner} />
+          ) : (
+            <p className="text-sm text-tf-ink-2">Wallet proof is available in the live runner.</p>
+          )}
+        </FieldShell>
+      );
+    case "study_reward":
+      return (
+        <StudyRewardView block={block} payoutUsdc={studyRewardUsdc} approvalLabel="Status updates in your submissions list." />
+      );
     case "matrix":
       return (
         <FieldShell block={block} error={error}>
@@ -248,7 +296,12 @@ function FieldShell({
   children: ReactNode;
   error?: string;
 }) {
-  if (block.type === "welcome" || block.type === "thank_you" || block.type === "statement") {
+  if (
+    block.type === "welcome" ||
+    block.type === "thank_you" ||
+    block.type === "statement" ||
+    block.type === "study_reward"
+  ) {
     return <>{children}</>;
   }
   return (
