@@ -12,6 +12,13 @@ export function formRequiresHumanSession(form: Pick<Form, "humanOnly" | "kind">)
   return form.humanOnly || form.kind === "STUDY";
 }
 
+export function agentSubmissionAllowed(
+  form: Pick<Form, "humanOnly" | "kind" | "agentSubmitEnabled">,
+): boolean {
+  if (form.kind === "STUDY" || form.humanOnly) return false;
+  return form.agentSubmitEnabled;
+}
+
 export async function assertHumanRespondent(
   form: Pick<Form, "humanOnly" | "kind">,
   opts?: { source?: string; userAgent?: string | null },

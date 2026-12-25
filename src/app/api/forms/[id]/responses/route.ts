@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/db";
 import { requireFormOwner } from "@/lib/forms/access";
+import { buildJsonExport } from "@/lib/forms/export";
 import { parseFormDraft } from "@/lib/forms/schema";
 
 type RouteCtx = { params: Promise<{ id: string }> };
@@ -15,8 +16,12 @@ export async function GET(request: Request, ctx: RouteCtx) {
   }
 
   const url = new URL(request.url);
-  if (url.searchParams.get("format") === "csv") {
+  const format = url.searchParams.get("format");
+  if (format === "csv") {
     return exportCsv(id, gate.form.title);
+  }
+  if (format === "json") {
+    return exportJson(id, url.searchParams.get("status") ?? undefined);
   }
 
   const submissions = await prisma.formSubmission.findMany({
@@ -86,6 +91,33 @@ async function exportCsv(formId: string, title: string) {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="${safeName}-responses.csv"`,
+    },
+  });
+}
+
+async function exportJson(formId: string, status?: string) {
+  const form = await prisma.form.findUnique({
+    where: { id: formId },
+    include: {
+      publishedVersion: true,
+      submissions: {
+        include: { answers: true, media: true },
+        orderBy: { startedAt: "desc" },
+        take: 2000,
+      },
+    },
+  });
+  if (!form?.publishedVersion) {
+    return NextResponse.json({ error: "No published version" }, { status: 400 });
+  }
+
+  const payload = buildJsonExport(form.publishedVersion.snapshot, form.submissions, status);
+  const safeName = form.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase() || "form";
+
+  return new NextResponse(JSON.stringify(payload, null, 2), {
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${safeName}-responses.json"`,
     },
   });
 }

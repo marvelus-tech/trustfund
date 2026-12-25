@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { BlockRenderer } from "@/components/forms/blocks/BlockRenderer";
 import { FormAuditPanel } from "@/components/forms/builder/FormAuditPanel";
+import { FormDistributionPanel } from "@/components/forms/builder/FormDistributionPanel";
+import type { FormSettings } from "@/lib/forms/settings";
 import type { FormAuditResult } from "@/lib/forms/ai/audit-form";
 import type { FormBlock, FormDraftSchema, LogicRule } from "@/lib/forms/schema";
 import { blockTypeSchema } from "@/lib/forms/schema";
@@ -12,10 +14,13 @@ type FormMeta = {
   id: string;
   title: string;
   slug: string;
+  kind: string;
   status: string;
   draftRevision: number;
   layout: FormDraftSchema["layout"];
   publishedVersionNumber: number | null;
+  agentSubmitEnabled: boolean;
+  settings: FormSettings;
 };
 
 const BLOCK_LABELS: Record<string, string> = {
@@ -332,6 +337,14 @@ export function FormBuilderStudio({
           <LogicEditor
             schema={schema}
             onChange={(logic) => scheduleSave({ ...schema, logic })}
+          />
+          <FormDistributionPanel
+            formId={formId}
+            slug={meta.slug}
+            kind={meta.kind}
+            agentSubmitEnabled={meta.agentSubmitEnabled}
+            settings={meta.settings}
+            published={Boolean(meta.publishedVersionNumber)}
           />
         </aside>
       </div>

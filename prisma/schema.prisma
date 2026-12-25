@@ -193,6 +193,7 @@ model Form {
   versions    FormVersion[] @relation("FormVersions")
   submissions FormSubmission[]
   events      FormEvent[]
+  webhooks    FormWebhook[]
 
   @@index([ownerId])
   @@map("forms")
@@ -304,6 +305,40 @@ model FormEvent {
 
   @@index([formId, type])
   @@map("form_events")
+}
+
+model FormWebhook {
+  id            String   @id @default(cuid())
+  formId        String   @map("form_id")
+  form          Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
+  url           String
+  signingSecret String   @map("signing_secret")
+  enabled       Boolean  @default(true)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  deliveries FormWebhookDelivery[]
+
+  @@index([formId])
+  @@map("form_webhooks")
+}
+
+model FormWebhookDelivery {
+  id           String      @id @default(cuid())
+  webhookId    String      @map("webhook_id")
+  webhook      FormWebhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  submissionId String      @map("submission_id")
+  status       String      @default("pending")
+  attempts     Int         @default(0)
+  lastError    String?     @map("last_error")
+  httpStatus   Int?        @map("http_status")
+  nextAttempt  DateTime?   @map("next_attempt")
+  deliveredAt  DateTime?   @map("delivered_at")
+  createdAt    DateTime    @default(now()) @map("created_at")
+
+  @@index([webhookId])
+  @@index([status, nextAttempt])
+  @@map("form_webhook_deliveries")
 }
 
 model Payment {

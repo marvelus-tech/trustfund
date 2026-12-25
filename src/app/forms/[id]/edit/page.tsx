@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { FormBuilderStudio } from "@/components/forms/builder/FormBuilderStudio";
 import { requireFormOwner } from "@/lib/forms/access";
 import { draftSchemaFromForm } from "@/lib/forms/api";
+import { parseFormSettings } from "@/lib/forms/settings";
 import { prisma } from "@/lib/db";
 
 type PageProps = { params: Promise<{ id: string }> };
@@ -29,10 +30,13 @@ export default async function FormEditPage({ params }: PageProps) {
         id: form.id,
         title: form.title,
         slug: form.slug,
+        kind: form.kind,
         status: form.status,
         draftRevision: form.draftRevision,
         layout: form.layout as "FOCUSED_FLOW" | "STUDY_SHEET",
         publishedVersionNumber: form.publishedVersion?.versionNumber ?? null,
+        agentSubmitEnabled: form.agentSubmitEnabled,
+        settings: parseFormSettings(form.settings),
       }}
     />
   );

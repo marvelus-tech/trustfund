@@ -21,6 +21,14 @@ nTrust Forms was specified and implemented independently inside `marvelus-tech/t
 - **Scope:** Prompt-to-form, script auditor, prototype/media/wallet/study-reward blocks, paid study link, Human-Only Gate
 - **Contributors:** Cursor Cloud Agent (implementation), per nTrust product specification
 
+## Phase 3 delivery
+
+- **Started:** 25 December 2026 (Melbourne)
+- **Branch:** `cursor/ntrust-forms-phase-3-e70c`
+- **Scope:** Response funnel and timing, AI theme insights, JSON export, WebMCP and agent descriptors, embed distribution, signed webhooks, standalone thank-you viral CTA
+- **Contributors:** Cursor Cloud Agent (implementation), per nTrust product specification
+- **Note:** `marvelus-forms` was not modified, redirected, or archived as part of this phase.
+
 ## Maintenance
 
 If ownership or licensing is reviewed in the future, this note plus commit history on the branches above establishes independent authorship and timeline.

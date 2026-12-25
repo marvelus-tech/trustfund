@@ -3,19 +3,36 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { BlockRenderer } from "@/components/forms/blocks/BlockRenderer";
+import { FormWebMcp } from "@/components/forms/runner/FormWebMcp";
 import { nextBlockKey, progressRatio } from "@/lib/forms/logic";
 import type { FormDraftSchema } from "@/lib/forms/schema";
 import { validateAnswersForSubmit, validateBlockAnswer } from "@/lib/forms/validate";
 
 type FormRunnerProps = {
   slug: string;
+  formTitle: string;
   schema: FormDraftSchema;
   layout: FormDraftSchema["layout"];
+  versionId?: string;
   requiresSignIn?: boolean;
   studyRewardUsdc?: string | null;
+  showViralCta?: boolean;
+  embed?: boolean;
+  agentJsonUrl?: string | null;
 };
 
-export function FormRunner({ slug, schema, layout, requiresSignIn, studyRewardUsdc }: FormRunnerProps) {
+export function FormRunner({
+  slug,
+  formTitle,
+  schema,
+  layout,
+  versionId,
+  requiresSignIn,
+  studyRewardUsdc,
+  showViralCta,
+  embed,
+  agentJsonUrl,
+}: FormRunnerProps) {
   const [resumeToken, setResumeToken] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
   const [currentKey, setCurrentKey] = useState<string | null>(null);
@@ -23,6 +40,30 @@ export function FormRunner({ slug, schema, layout, requiresSignIn, studyRewardUs
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  const trackEvent = useCallback(
+    async (type: "view" | "block_view", blockKey?: string) => {
+      await fetch(`/api/forms/public/${slug}/event`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type,
+          blockKey,
+          resumeToken: resumeToken ?? undefined,
+          versionId,
+        }),
+      });
+    },
+    [resumeToken, slug, versionId],
+  );
+
+  useEffect(() => {
+    void trackEvent("view");
+  }, [trackEvent]);
+
+  useEffect(() => {
+    if (currentKey) void trackEvent("block_view", currentKey);
+  }, [currentKey, trackEvent]);
 
   useEffect(() => {
     let cancelled = false;
@@ -139,6 +180,7 @@ export function FormRunner({ slug, schema, layout, requiresSignIn, studyRewardUs
         slug={slug}
         resumeToken={resumeToken}
         studyRewardUsdc={studyRewardUsdc}
+        showViralCta={showViralCta}
         answers={answers}
         setAnswers={setAnswers}
         onSubmit={async () => {
@@ -159,7 +201,10 @@ export function FormRunner({ slug, schema, layout, requiresSignIn, studyRewardUs
   const progress = currentKey ? progressRatio(currentKey, schema, answers) : 0;
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className={`mx-auto max-w-2xl ${embed ? "py-2" : ""}`}>
+      {agentJsonUrl ? (
+        <FormWebMcp slug={slug} title={formTitle} schema={schema} agentJsonUrl={agentJsonUrl} />
+      ) : null}
       <div className="mb-8 h-0.5 w-full overflow-hidden rounded-full bg-tf-line">
         <div
           className="h-full bg-tf-accent transition-[width] duration-200 ease-out"
@@ -176,6 +221,7 @@ export function FormRunner({ slug, schema, layout, requiresSignIn, studyRewardUs
             error={fieldError ?? undefined}
             runner={resumeToken ? { slug, resumeToken } : undefined}
             studyRewardUsdc={studyRewardUsdc}
+            showViralCta={showViralCta && done && currentBlock.type === "thank_you"}
           />
           {currentBlock.type !== "welcome" &&
           currentBlock.type !== "thank_you" &&
@@ -199,6 +245,7 @@ function StudySheetRunner({
   slug,
   resumeToken,
   studyRewardUsdc,
+  showViralCta,
   answers,
   setAnswers,
   onSubmit,
@@ -209,6 +256,7 @@ function StudySheetRunner({
   slug: string;
   resumeToken: string | null;
   studyRewardUsdc?: string | null;
+  showViralCta?: boolean;
   answers: Record<string, unknown>;
   setAnswers: React.Dispatch<React.SetStateAction<Record<string, unknown>>>;
   onSubmit: () => void;
@@ -229,6 +277,7 @@ function StudySheetRunner({
               error={fieldError ?? undefined}
               runner={resumeToken ? { slug, resumeToken } : undefined}
               studyRewardUsdc={studyRewardUsdc}
+              showViralCta={showViralCta && done && block.type === "thank_you"}
             />
           </div>
         ))}

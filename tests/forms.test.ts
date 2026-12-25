@@ -8,7 +8,11 @@ import { snapshotFromDraft, validateDraftForPublish } from "../src/lib/forms/ver
 import { validateAnswersForSubmit } from "../src/lib/forms/validate.ts";
 import { generateFormDraftFromPrompt } from "../src/lib/forms/ai/generate-fallback.ts";
 import { auditFormDraft, reachableBlockKeys } from "../src/lib/forms/ai/audit-form.ts";
-import { formRequiresHumanSession } from "../src/lib/forms/human-gate.ts";
+import { agentSubmissionAllowed, formRequiresHumanSession } from "../src/lib/forms/human-gate.ts";
+import { computeFormFunnel } from "../src/lib/forms/analytics/funnel.ts";
+import { buildJsonExport } from "../src/lib/forms/export.ts";
+import { buildAgentDescriptor } from "../src/lib/forms/agent-descriptor.ts";
+import { assertSafeWebhookUrl, signWebhookBody } from "../src/lib/forms/webhooks.ts";
 import { buildWalletProofMessage } from "../src/lib/forms/wallet-proof.ts";
 import { createNonceValue } from "../src/lib/siws.ts";
 
@@ -134,6 +138,103 @@ describe("nTrust Forms", () => {
     assert.ok(message.includes(`Form: ${formId}`));
     assert.ok(message.includes(`Submission: ${submissionId}`));
     assert.ok(message.includes(`Nonce: ${nonce}`));
+  });
+
+  it("computes per-block funnel and drop-off", () => {
+    const schema = emptyDraftSchema();
+    const welcome = schema.blocks[0]!.key;
+    const thanks = schema.blocks[1]!.key;
+    const funnel = computeFormFunnel(
+      schema,
+      [
+        { type: "view", blockKey: null },
+        { type: "started", blockKey: null },
+        { type: "block_view", blockKey: welcome },
+        { type: "block_view", blockKey: thanks },
+      ],
+      [
+        {
+          id: "s1",
+          status: "COMPLETE",
+          durationMs: 12_000,
+          answers: [{ blockKey: welcome, answeredAt: new Date("2026-01-01T00:00:00Z") }],
+        },
+      ],
+    );
+    assert.equal(funnel.starts, 1);
+    assert.equal(funnel.completions, 1);
+    const welcomeRow = funnel.blocks.find((b) => b.blockKey === welcome);
+    assert.ok(welcomeRow);
+    assert.equal(welcomeRow.views, 1);
+    assert.equal(welcomeRow.completions, 1);
+    assert.equal(welcomeRow.dropOffRate, 0);
+  });
+
+  it("exports JSON with wallet proof and source fields", () => {
+    const schema = emptyDraftSchema();
+    const payload = buildJsonExport(schema, [
+      {
+        id: "sub1",
+        formId: "f",
+        versionId: "v",
+        studySubmissionId: null,
+        respondentUserId: null,
+        status: "COMPLETE",
+        source: "agent",
+        resumeTokenHash: "hash",
+        lastBlockKey: null,
+        walletProof: { pass: true },
+        startedAt: new Date("2026-01-01T00:00:00Z"),
+        completedAt: new Date("2026-01-01T00:05:00Z"),
+        durationMs: 300_000,
+        ipHash: null,
+        userAgent: null,
+        answers: [],
+        media: [],
+      },
+    ]);
+    assert.equal(payload.submissions[0]?.source, "agent");
+    assert.deepEqual(payload.submissions[0]?.walletProof, { pass: true });
+  });
+
+  it("builds agent.json descriptor when opted in", () => {
+    const schema = emptyDraftSchema();
+    schema.blocks.splice(1, 0, { key: "q1", type: "short_text", title: "Feedback", required: true });
+    const descriptor = buildAgentDescriptor(
+      {
+        title: "Demo",
+        slug: "demo-form",
+        agentSubmitEnabled: true,
+        kind: "STANDALONE",
+        settings: {},
+      },
+      schema,
+    );
+    assert.ok(descriptor);
+    assert.equal(descriptor?.slug, "demo-form");
+    assert.ok(descriptor?.submit.url.includes("/api/forms/agent/demo-form/submit"));
+  });
+
+  it("blocks agent submission for study forms", () => {
+    assert.equal(
+      agentSubmissionAllowed({ kind: "STUDY", humanOnly: true, agentSubmitEnabled: true }),
+      false,
+    );
+    assert.equal(
+      agentSubmissionAllowed({ kind: "STANDALONE", humanOnly: true, agentSubmitEnabled: true }),
+      false,
+    );
+    assert.equal(
+      agentSubmissionAllowed({ kind: "STANDALONE", humanOnly: false, agentSubmitEnabled: true }),
+      true,
+    );
+  });
+
+  it("signs webhooks with HMAC and blocks SSRF targets", () => {
+    const sig = signWebhookBody("secret", '{"ok":true}', 1_700_000_000);
+    assert.match(sig, /^[a-f0-9]{64}$/);
+    assert.equal(assertSafeWebhookUrl("http://127.0.0.1/hook").ok, false);
+    assert.equal(assertSafeWebhookUrl("https://hooks.example.com/ntrust").ok, true);
   });
 
   it("keeps runner copy free of banned terms", () => {
