@@ -12,7 +12,8 @@
     "db:push": "prisma db push",
     "db:seed": "npx tsx prisma/seed.ts",
     "anchor:build": "anchor build",
-    "anchor:test": "anchor test"
+    "anchor:test": "anchor test",
+    "test:study-planner": "node --import tsx --test tests/study-planner.test.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.31.0",

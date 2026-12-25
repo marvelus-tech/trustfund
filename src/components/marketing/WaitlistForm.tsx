@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 
+import { buildWaitlistPrefillFromSearchParams } from "@/lib/study-planner/handoff";
 import { prelaunchHome } from "@/lib/marketing/prelaunch-copy";
 import {
   WAITLIST_REF_SESSION_KEY,
@@ -42,6 +43,17 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
   const [website, setWebsite] = useState("");
   const [state, setState] = useState<FormState>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [handoffMeta, setHandoffMeta] = useState<{
+    product?: string;
+    goal?: string;
+    userSegment?: string;
+    testers?: number;
+    pack?: string;
+    scopeId?: string;
+    utmSource?: string;
+    utmMedium?: string;
+    utmCampaign?: string;
+  }>({});
 
   const stepPanelId = useId();
   const stepFocusRef = useRef<HTMLButtonElement>(null);
@@ -54,9 +66,23 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
 
   useEffect(() => {
     const fromQuery = searchParams.get("segment");
-    if (!isWaitlistSegment(fromQuery)) return;
-    setSegment(fromQuery);
-    setWizardStep(2);
+    if (isWaitlistSegment(fromQuery)) {
+      setSegment(fromQuery);
+      setWizardStep(2);
+    }
+
+    const { whatToTest: prefill, handoff } = buildWaitlistPrefillFromSearchParams(searchParams);
+    if (prefill) {
+      setWhatToTest((prev) => (prev.trim() ? prev : prefill));
+      if (fromQuery === "brand" || searchParams.get("src") === "chatgpt") {
+        setSegment("brand");
+        setWizardStep(2);
+      }
+    }
+    if (Object.keys(handoff).length > 0) {
+      setHandoffMeta(handoff);
+    }
+
     if (typeof window !== "undefined" && window.location.hash === "#waitlist") {
       requestAnimationFrame(() => {
         document.getElementById("waitlist")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -96,7 +122,21 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
           whatToTest: whatToTest.trim() || undefined,
           website,
           referredByCode,
-          source: "prelaunch-home",
+          source:
+            searchParams.get("src") === "chatgpt"
+              ? "chatgpt-study-planner"
+              : handoffMeta.scopeId
+                ? "study-planner-handoff"
+                : "prelaunch-home",
+          utmSource: handoffMeta.utmSource,
+          utmMedium: handoffMeta.utmMedium,
+          utmCampaign: handoffMeta.utmCampaign,
+          handoffProduct: handoffMeta.product,
+          handoffGoal: handoffMeta.goal,
+          handoffUserSegment: handoffMeta.userSegment,
+          handoffTesterCount: handoffMeta.testers,
+          handoffPack: handoffMeta.pack,
+          handoffScopeId: handoffMeta.scopeId,
         }),
       });
       const data = (await res.json().catch(() => ({}))) as {

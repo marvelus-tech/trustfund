@@ -169,6 +169,15 @@ model WaitlistLead {
   company        String?
   whatToTest     String?         @map("what_to_test")
   source         String?
+  utmSource      String?         @map("utm_source")
+  utmMedium      String?         @map("utm_medium")
+  utmCampaign    String?         @map("utm_campaign")
+  handoffProduct String?         @map("handoff_product")
+  handoffGoal    String?         @map("handoff_goal")
+  handoffUserSegment String?     @map("handoff_user_segment")
+  handoffTesterCount Int?        @map("handoff_tester_count")
+  handoffPack    String?         @map("handoff_pack")
+  handoffScopeId String?         @map("handoff_scope_id")
   referralCode   String?         @unique @map("referral_code")
   referredByCode String?         @map("referred_by_code")
   ipHash         String?         @map("ip_hash")

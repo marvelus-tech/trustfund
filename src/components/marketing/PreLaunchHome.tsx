@@ -8,14 +8,31 @@ import { PreLaunchCountdown } from "@/components/marketing/PreLaunchCountdown";
 import { WaitlistForm } from "@/components/marketing/WaitlistForm";
 import { WaitlistWebMcp } from "@/components/marketing/WaitlistWebMcp";
 import { getLaunchAtIso } from "@/lib/launch";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { prelaunchHome } from "@/lib/marketing/prelaunch-copy";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export function PreLaunchHome() {
   const launchAtIso = getLaunchAtIso();
   const { sectionA } = prelaunchHome;
 
+  const orgJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: `${SITE_URL}/opengraph-image`,
+  };
+  const siteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: SITE_URL,
+  };
+
   return (
     <div className="prelaunch-ledger -mx-0 pb-0">
+      <JsonLd data={[orgJsonLd, siteJsonLd]} />
       <WaitlistWebMcp launchAtIso={launchAtIso} />
 
       <section className="pt-5 md:pt-6" aria-label="Launch countdown">
