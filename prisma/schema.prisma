@@ -71,6 +71,7 @@ model User {
   studiesCreated Study[]       @relation("BrandStudies")
   submissions    Submission[]
   payments       Payment[]
+  forms          Form[]
 
   @@map("users")
 }
@@ -114,6 +115,7 @@ model Study {
 
   submissions Submission[]
   payments    Payment[]
+  form        Form?
 
   @@index([brandId])
   @@map("studies")
@@ -137,9 +139,135 @@ model Submission {
   updatedAt        DateTime         @updatedAt @map("updated_at")
 
   payments Payment[]
+  formSubmission FormSubmission?
 
   @@unique([studyId, testerId])
   @@map("submissions")
+}
+
+enum FormKind {
+  STANDALONE
+  STUDY
+}
+
+enum FormStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  ARCHIVED
+}
+
+enum FormLayout {
+  FOCUSED_FLOW
+  STUDY_SHEET
+}
+
+enum FormSubmissionStatus {
+  PARTIAL
+  COMPLETE
+  FLAGGED
+}
+
+model Form {
+  id                 String     @id @default(cuid())
+  ownerId            String     @map("owner_id")
+  owner              User       @relation(fields: [ownerId], references: [id])
+  studyId            String?    @unique @map("study_id")
+  study              Study?     @relation(fields: [studyId], references: [id])
+  kind               FormKind   @default(STANDALONE)
+  status             FormStatus @default(DRAFT)
+  title              String
+  slug               String     @unique
+  layout             FormLayout @default(FOCUSED_FLOW)
+  draftSchema        Json       @map("draft_schema")
+  draftRevision      Int        @default(0) @map("draft_revision")
+  publishedVersionId String?    @unique @map("published_version_id")
+  publishedVersion   FormVersion? @relation("PublishedVersion", fields: [publishedVersionId], references: [id])
+  settings           Json       @default("{}")
+  agentSubmitEnabled Boolean    @default(false) @map("agent_submit_enabled")
+  humanOnly          Boolean    @default(false) @map("human_only")
+  createdAt          DateTime   @default(now()) @map("created_at")
+  updatedAt          DateTime   @updatedAt @map("updated_at")
+  deletedAt          DateTime?  @map("deleted_at")
+
+  versions    FormVersion[] @relation("FormVersions")
+  submissions FormSubmission[]
+  events      FormEvent[]
+
+  @@index([ownerId])
+  @@map("forms")
+}
+
+model FormVersion {
+  id            String   @id @default(cuid())
+  formId        String   @map("form_id")
+  form          Form     @relation("FormVersions", fields: [formId], references: [id])
+  publishedOn   Form?    @relation("PublishedVersion")
+  versionNumber Int      @map("version_number")
+  schemaVersion Int      @default(1) @map("schema_version")
+  snapshot      Json
+  publishedAt   DateTime @default(now()) @map("published_at")
+
+  submissions FormSubmission[]
+
+  @@unique([formId, versionNumber])
+  @@map("form_versions")
+}
+
+model FormSubmission {
+  id                String               @id @default(cuid())
+  formId            String               @map("form_id")
+  form              Form                 @relation(fields: [formId], references: [id])
+  versionId         String               @map("version_id")
+  version           FormVersion          @relation(fields: [versionId], references: [id])
+  studySubmissionId String?              @unique @map("study_submission_id")
+  studySubmission   Submission?          @relation(fields: [studySubmissionId], references: [id])
+  respondentUserId  String?              @map("respondent_user_id")
+  status            FormSubmissionStatus @default(PARTIAL)
+  source            String               @default("web")
+  resumeTokenHash   String               @unique @map("resume_token_hash")
+  lastBlockKey      String?              @map("last_block_key")
+  startedAt         DateTime             @default(now()) @map("started_at")
+  completedAt       DateTime?            @map("completed_at")
+  durationMs        Int?                 @map("duration_ms")
+  ipHash            String?              @map("ip_hash")
+  userAgent         String?              @map("user_agent")
+
+  answers FormAnswer[]
+  events  FormEvent[]
+
+  @@index([formId, status])
+  @@map("form_submissions")
+}
+
+model FormAnswer {
+  id           String         @id @default(cuid())
+  submissionId String         @map("submission_id")
+  submission   FormSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  blockKey     String         @map("block_key")
+  blockType    String         @map("block_type")
+  value        Json
+  textValue    String?        @map("text_value")
+  answeredAt   DateTime       @default(now()) @map("answered_at")
+
+  @@unique([submissionId, blockKey])
+  @@index([blockKey])
+  @@map("form_answers")
+}
+
+model FormEvent {
+  id           String          @id @default(cuid())
+  formId       String          @map("form_id")
+  form         Form            @relation(fields: [formId], references: [id])
+  submissionId String?         @map("submission_id")
+  submission   FormSubmission? @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  versionId    String?         @map("version_id")
+  type         String
+  blockKey     String?         @map("block_key")
+  createdAt    DateTime        @default(now()) @map("created_at")
+
+  @@index([formId, type])
+  @@map("form_events")
 }
 
 model Payment {
