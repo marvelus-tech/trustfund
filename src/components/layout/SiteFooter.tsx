@@ -23,11 +23,14 @@ export function SiteFooter() {
             </span>
           </div>
           <nav className="flex flex-wrap items-center gap-6" aria-label="Footer">
-            <Link href="/how-it-works" className="rounded hover:text-tf-ink focus-tf">
-              How it works
+            <Link href="/guides/solana-user-testing" className="rounded hover:text-tf-ink focus-tf">
+              User testing guide
             </Link>
-            <Link href="/money-map" className="rounded hover:text-tf-ink focus-tf">
-              Money map
+            <Link href="/tools/study-planner" className="rounded hover:text-tf-ink focus-tf">
+              Study planner
+            </Link>
+            <Link href="/privacy" className="rounded hover:text-tf-ink focus-tf">
+              Privacy
             </Link>
             <span className="font-mono text-[0.6875rem] uppercase tracking-[0.07em] text-tf-ink-3">
               Launching soon

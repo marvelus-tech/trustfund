@@ -37,6 +37,12 @@ export const descriptions = {
     "Record a desktop Chrome usability session with screen and microphone, then upload it for brand review and a USDC payout from that study vault on Solana.",
   studyDetail:
     "Open this nTrust usability study: payout, duration, vault balance, and recording requirements before you accept and capture a screen-and-mic session.",
+  studyPlannerGuide:
+    "Run remote Solana usability tests with vetted users: sample size, screeners, recordings, and how to read results before funding a USDC study.",
+  studyPlannerTool:
+    "Free Solana study planner: scope tasks, estimate all-in USDC budgets, and open a pre-filled brand waitlist handoff link.",
+  privacy:
+    "nTrust privacy policy for the waitlist, Study Planner MCP tools, minimal telemetry, and UTM attribution on brand signups.",
 } as const;
 
 export function pageMeta(opts: {

@@ -9,6 +9,13 @@ const marketing = [
   "/how-it-works",
   "/money-map",
   "/press",
+  "/guides/solana-user-testing",
+  "/tools/study-planner",
+  "/templates/dex-swap-test-script",
+  "/templates/wallet-onboarding-test-script",
+  "/templates/blink-test-script",
+  "/templates/perps-test-script",
+  "/privacy",
 ] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -1,0 +1,45 @@
+import { PER_TESTER_USDC, STARTER_PACK_USDC, GROWTH_PACK_USDC } from "@/lib/study-planner/pricing";
+import { SITE_URL } from "@/lib/site";
+
+const body = `# nTrust
+
+> nTrust runs USDC-backed remote usability studies on Solana. Brands fund isolated vaults; vetted Solana users record desktop Chrome sessions.
+
+## Brand pricing (all-in USDC)
+
+- Per approved session with a vetted Solana user: $${PER_TESTER_USDC} USDC
+- Starter pack (5 testers): $${STARTER_PACK_USDC} USDC
+- Growth pack (10 testers): $${GROWTH_PACK_USDC} USDC
+
+## Study planning
+
+- Guide: ${SITE_URL}/guides/solana-user-testing
+- Interactive planner: ${SITE_URL}/tools/study-planner
+- MCP endpoint: ${SITE_URL}/api/mcp
+- MCP discovery: ${SITE_URL}/.well-known/mcp.json
+
+## Test script templates
+
+- DEX swap: ${SITE_URL}/templates/dex-swap-test-script
+- Wallet onboarding: ${SITE_URL}/templates/wallet-onboarding-test-script
+- Blink: ${SITE_URL}/templates/blink-test-script
+- Perps: ${SITE_URL}/templates/perps-test-script
+
+## Waitlist
+
+- Brand waitlist: ${SITE_URL}/?segment=brand#waitlist
+- Tester waitlist: ${SITE_URL}/?segment=tester#waitlist
+
+## Policies
+
+- Privacy: ${SITE_URL}/privacy
+`;
+
+export function GET() {
+  return new Response(body, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, max-age=3600",
+    },
+  });
+}
