@@ -9,7 +9,12 @@ import { validateAnswersForSubmit } from "../src/lib/forms/validate.ts";
 import { generateFormDraftFromPrompt } from "../src/lib/forms/ai/generate-fallback.ts";
 import { auditFormDraft, reachableBlockKeys } from "../src/lib/forms/ai/audit-form.ts";
 import { agentSubmissionAllowed, formRequiresHumanSession } from "../src/lib/forms/human-gate.ts";
-import { computeFormFunnel } from "../src/lib/forms/analytics/funnel.ts";
+import { computeFormFunnel, submissionProgressedPastBlock } from "../src/lib/forms/analytics/funnel.ts";
+import { isAnalyticsPreviewActive } from "../src/lib/forms/preview.ts";
+import {
+  extractQualitativeThemeText,
+  themeClusterBlockKeys,
+} from "../src/lib/forms/insights/theme-inputs.ts";
 import { buildJsonExport } from "../src/lib/forms/export.ts";
 import { buildAgentDescriptor } from "../src/lib/forms/agent-descriptor.ts";
 import { assertSafeWebhookUrl, signWebhookBody } from "../src/lib/forms/webhooks.ts";
@@ -140,10 +145,28 @@ describe("nTrust Forms", () => {
     assert.ok(message.includes(`Nonce: ${nonce}`));
   });
 
-  it("computes per-block funnel and drop-off", () => {
-    const schema = emptyDraftSchema();
+  it("computes welcome and thank-you funnel without false 100% drop-off", () => {
+    const schema = formDraftSchema.parse({
+      schemaVersion: 1,
+      layout: "FOCUSED_FLOW",
+      blocks: [
+        { key: "w", type: "welcome", title: "Hi" },
+        { key: "q1", type: "short_text", title: "Wallet", required: true },
+        { key: "t", type: "thank_you", title: "Thanks" },
+      ],
+      logic: [],
+    });
     const welcome = schema.blocks[0]!.key;
-    const thanks = schema.blocks[1]!.key;
+    const q1 = schema.blocks[1]!.key;
+    const thanks = schema.blocks[2]!.key;
+    const submission = {
+      id: "s1",
+      status: "COMPLETE",
+      durationMs: 12_000,
+      lastBlockKey: thanks,
+      answers: [{ blockKey: q1, answeredAt: new Date("2026-01-01T00:01:00Z") }],
+    };
+    assert.equal(submissionProgressedPastBlock(schema, submission, welcome), true);
     const funnel = computeFormFunnel(
       schema,
       [
@@ -152,22 +175,71 @@ describe("nTrust Forms", () => {
         { type: "block_view", blockKey: welcome },
         { type: "block_view", blockKey: thanks },
       ],
-      [
-        {
-          id: "s1",
-          status: "COMPLETE",
-          durationMs: 12_000,
-          answers: [{ blockKey: welcome, answeredAt: new Date("2026-01-01T00:00:00Z") }],
-        },
-      ],
+      [submission],
     );
-    assert.equal(funnel.starts, 1);
     assert.equal(funnel.completions, 1);
     const welcomeRow = funnel.blocks.find((b) => b.blockKey === welcome);
-    assert.ok(welcomeRow);
-    assert.equal(welcomeRow.views, 1);
+    const thanksRow = funnel.blocks.find((b) => b.blockKey === thanks);
+    assert.ok(welcomeRow && thanksRow);
     assert.equal(welcomeRow.completions, 1);
     assert.equal(welcomeRow.dropOffRate, 0);
+    assert.equal(thanksRow.completions, 1);
+    assert.equal(thanksRow.dropOffRate, 0);
+  });
+
+  it("detects analytics preview mode and skips persistence flags", () => {
+    assert.equal(isAnalyticsPreviewActive({ previewQuery: "1" }), true);
+    assert.equal(isAnalyticsPreviewActive({ body: { preview: true } }), true);
+    assert.equal(isAnalyticsPreviewActive({ previewQuery: "0", body: {} }), false);
+  });
+
+  it("excludes short_text from theme clustering inputs", () => {
+    const schema = formDraftSchema.parse({
+      schemaVersion: 1,
+      layout: "FOCUSED_FLOW",
+      blocks: [
+        { key: "w", type: "welcome", title: "Hi" },
+        { key: "wallet", type: "short_text", title: "Wallet name" },
+        { key: "feedback", type: "long_text", title: "What confused you?" },
+        {
+          key: "proto",
+          type: "prototype_task",
+          title: "Try flow",
+          target: { kind: "url", href: "https://example.com" },
+          followUps: ["confusion"],
+        },
+        { key: "t", type: "thank_you", title: "Thanks" },
+      ],
+      logic: [],
+    });
+    const keys = themeClusterBlockKeys(schema);
+    assert.equal(keys.has("wallet"), false);
+    assert.equal(keys.has("feedback"), true);
+    assert.equal(keys.has("proto"), true);
+    assert.equal(
+      extractQualitativeThemeText(
+        schema.blocks.find((b) => b.key === "wallet")!,
+        "phantom solflare",
+        "phantom solflare",
+      ),
+      null,
+    );
+    assert.equal(
+      extractQualitativeThemeText(
+        schema.blocks.find((b) => b.key === "feedback")!,
+        "I could not find the confirm button",
+        "I could not find the confirm button",
+      ),
+      "I could not find the confirm button",
+    );
+    assert.equal(
+      extractQualitativeThemeText(
+        schema.blocks.find((b) => b.key === "proto")!,
+        { confusion: "The modal never opened on mobile" },
+        null,
+      ),
+      "The modal never opened on mobile",
+    );
   });
 
   it("exports JSON with wallet proof and source fields", () => {

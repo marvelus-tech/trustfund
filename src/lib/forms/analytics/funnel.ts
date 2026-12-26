@@ -31,8 +31,11 @@ type SubmissionRow = {
   id: string;
   status: string;
   durationMs: number | null;
+  lastBlockKey: string | null;
   answers: AnswerRow[];
 };
+
+const NON_ANSWER_BLOCK_TYPES = new Set(["welcome", "thank_you", "statement", "study_reward"]);
 
 function percentile(sorted: number[], p: number): number | null {
   if (sorted.length === 0) return null;
@@ -55,6 +58,71 @@ export function completionTimeStats(valuesMs: number[]): CompletionTimeStats {
   };
 }
 
+function blockIndex(schema: FormDraftSchema, blockKey: string): number {
+  return schema.blocks.findIndex((b) => b.key === blockKey);
+}
+
+/** True when the respondent moved past this block (answers, lastBlockKey, or full completion). */
+export function submissionProgressedPastBlock(
+  schema: FormDraftSchema,
+  submission: SubmissionRow,
+  blockKey: string,
+): boolean {
+  const idx = blockIndex(schema, blockKey);
+  if (idx < 0) return false;
+
+  const block = schema.blocks[idx]!;
+  if (block.type === "thank_you") {
+    return submission.status === "COMPLETE";
+  }
+
+  const answerKeys = new Set(submission.answers.map((a) => a.blockKey));
+
+  if (NON_ANSWER_BLOCK_TYPES.has(block.type)) {
+    if (submission.status === "COMPLETE" && idx < schema.blocks.length - 1) {
+      return true;
+    }
+    if (submission.lastBlockKey) {
+      const lastIdx = blockIndex(schema, submission.lastBlockKey);
+      if (lastIdx > idx) return true;
+    }
+    for (let i = idx + 1; i < schema.blocks.length; i++) {
+      const later = schema.blocks[i]!;
+      if (answerKeys.has(later.key)) return true;
+    }
+    return false;
+  }
+
+  return answerKeys.has(blockKey);
+}
+
+function blockCompletionsForFunnel(
+  schema: FormDraftSchema,
+  block: FormDraftSchema["blocks"][number],
+  submissions: SubmissionRow[],
+  answerCompleteCounts: Map<string, number>,
+): number {
+  if (block.type === "thank_you") {
+    return submissions.filter((s) => s.status === "COMPLETE").length;
+  }
+  if (NON_ANSWER_BLOCK_TYPES.has(block.type)) {
+    return submissions.filter((s) => submissionProgressedPastBlock(schema, s, block.key)).length;
+  }
+  return answerCompleteCounts.get(block.key) ?? 0;
+}
+
+function dropOffRateForBlock(
+  block: FormDraftSchema["blocks"][number],
+  views: number,
+  completions: number,
+): number {
+  if (block.type === "thank_you") {
+    return 0;
+  }
+  if (views <= 0) return 0;
+  return Math.max(0, Math.min(1, (views - completions) / views));
+}
+
 export function computeFormFunnel(
   schema: FormDraftSchema,
   events: EventRow[],
@@ -65,7 +133,7 @@ export function computeFormFunnel(
   const completions = submissions.filter((s) => s.status === "COMPLETE").length;
 
   const viewCounts = new Map<string, number>();
-  const completeCounts = new Map<string, number>();
+  const answerCompleteCounts = new Map<string, number>();
 
   for (const e of events) {
     if (e.type === "block_view" && e.blockKey) {
@@ -75,14 +143,14 @@ export function computeFormFunnel(
 
   for (const sub of submissions) {
     for (const a of sub.answers) {
-      completeCounts.set(a.blockKey, (completeCounts.get(a.blockKey) ?? 0) + 1);
+      answerCompleteCounts.set(a.blockKey, (answerCompleteCounts.get(a.blockKey) ?? 0) + 1);
     }
   }
 
   const blocks: BlockFunnelRow[] = schema.blocks.map((block) => {
     const views = viewCounts.get(block.key) ?? 0;
-    const blockCompletions = completeCounts.get(block.key) ?? 0;
-    const dropOffRate = views > 0 ? Math.max(0, (views - blockCompletions) / views) : 0;
+    const blockCompletions = blockCompletionsForFunnel(schema, block, submissions, answerCompleteCounts);
+    const dropOffRate = dropOffRateForBlock(block, views, blockCompletions);
     return {
       blockKey: block.key,
       blockType: block.type,

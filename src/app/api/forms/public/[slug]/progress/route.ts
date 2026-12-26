@@ -7,6 +7,8 @@ import { assertHumanRespondent, formRequiresHumanSession } from "@/lib/forms/hum
 import { answerToText, validateAnswersForSubmit } from "@/lib/forms/validate";
 import { SubmissionStatus } from "@prisma/client";
 
+import { isAnalyticsPreviewActive } from "@/lib/forms/preview";
+
 type RouteCtx = { params: Promise<{ slug: string }> };
 
 export async function POST(request: Request, ctx: RouteCtx) {
@@ -18,11 +20,21 @@ export async function POST(request: Request, ctx: RouteCtx) {
     lastBlockKey?: string;
     finalize?: boolean;
     source?: string;
+    preview?: boolean;
   };
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  const previewQuery = new URL(request.url).searchParams.get("preview") ?? undefined;
+  if (isAnalyticsPreviewActive({ previewQuery, body })) {
+    return NextResponse.json({ ok: true, preview: true, status: body.finalize ? "COMPLETE" : "PARTIAL" });
+  }
+
+  if (body.resumeToken === "preview") {
+    return NextResponse.json({ ok: true, preview: true, status: body.finalize ? "COMPLETE" : "PARTIAL" });
   }
 
   if (!body.resumeToken) {

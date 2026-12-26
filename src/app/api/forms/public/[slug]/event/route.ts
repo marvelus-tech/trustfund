@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/db";
 import { isFormPubliclyRunnable } from "@/lib/forms/api";
+import { isAnalyticsPreviewActive } from "@/lib/forms/preview";
 import { hashResumeToken } from "@/lib/forms/tokens";
 
 type RouteCtx = { params: Promise<{ slug: string }> };
@@ -9,11 +10,16 @@ type RouteCtx = { params: Promise<{ slug: string }> };
 export async function POST(request: Request, ctx: RouteCtx) {
   const { slug } = await ctx.params;
 
-  let body: { type?: string; blockKey?: string; resumeToken?: string; versionId?: string };
+  let body: { type?: string; blockKey?: string; resumeToken?: string; versionId?: string; preview?: boolean };
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  const previewQuery = new URL(request.url).searchParams.get("preview") ?? undefined;
+  if (isAnalyticsPreviewActive({ previewQuery, body })) {
+    return NextResponse.json({ ok: true, preview: true });
   }
 
   const type = body.type;
