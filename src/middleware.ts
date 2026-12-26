@@ -2,7 +2,12 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
+import {
+  appendPreviewAccessCookieIfRequested,
+  hasWaitlistPreviewUnlock,
+} from "@/lib/launch-preview";
 import { isWaitlistMode } from "@/lib/launch";
+import { validateNextPath } from "@/lib/sign-in";
 import { SESSION_COOKIE, type SessionPayload } from "@/lib/session";
 
 const BRAND_PREFIX = "/brand";
@@ -54,38 +59,53 @@ async function readSession(request: NextRequest): Promise<SessionPayload | null>
   }
 }
 
+function withPreviewCookie(request: NextRequest, response: NextResponse): NextResponse {
+  appendPreviewAccessCookieIfRequested(request, response);
+  return response;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (isWaitlistMode() && isPersonaRoute(pathname)) {
+  if (isWaitlistMode() && isPersonaRoute(pathname) && !hasWaitlistPreviewUnlock(request)) {
     const home = new URL("/", request.url);
     const ref = request.nextUrl.searchParams.get("ref");
     if (ref) home.searchParams.set("ref", ref);
-    return NextResponse.redirect(home);
+    return withPreviewCookie(request, NextResponse.redirect(home));
   }
 
   if (!isProtected(pathname)) {
-    return NextResponse.next();
+    return withPreviewCookie(request, NextResponse.next());
   }
 
   const session = await readSession(request);
   if (!session) {
-    const signIn = new URL("/", request.url);
-    signIn.searchParams.set("next", pathname);
-    return NextResponse.redirect(signIn);
+    const signIn = new URL("/sign-in", request.url);
+    signIn.searchParams.set("next", validateNextPath(pathname));
+    return withPreviewCookie(request, NextResponse.redirect(signIn));
   }
 
   if (pathname.startsWith(BRAND_PREFIX) && session.role === "TESTER") {
-    return NextResponse.redirect(new URL("/tester/feed", request.url));
+    return withPreviewCookie(request, NextResponse.redirect(new URL("/tester/feed", request.url)));
   }
 
   if (pathname.startsWith(TESTER_PREFIX) && session.role === "BRAND") {
-    return NextResponse.redirect(new URL("/brand/dashboard", request.url));
+    return withPreviewCookie(request, NextResponse.redirect(new URL("/brand/dashboard", request.url)));
   }
 
-  return NextResponse.next();
+  return withPreviewCookie(request, NextResponse.next());
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/forms", "/forms/:path*", "/brand/:path*", "/tester/:path*"],
+  matcher: [
+    "/dashboard",
+    "/dashboard/:path*",
+    "/forms",
+    "/forms/:path*",
+    "/brand",
+    "/brand/:path*",
+    "/tester",
+    "/tester/:path*",
+    "/sign-in",
+  ],
 };

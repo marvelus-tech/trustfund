@@ -5,7 +5,16 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import bs58 from "bs58";
 
-export function WalletSignIn({ onSignedIn }: { onSignedIn?: () => void }) {
+import { validateNextPath } from "@/lib/sign-in";
+
+type WalletSignInProps = {
+  onSignedIn?: () => void;
+  /** Post-verify redirect path (same-origin). Defaults to /dashboard. */
+  nextPath?: string;
+};
+
+export function WalletSignIn({ onSignedIn, nextPath: nextPathProp }: WalletSignInProps) {
+  const redirectPath = validateNextPath(nextPathProp);
   const { publicKey, signMessage, connected } = useWallet();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +47,7 @@ export function WalletSignIn({ onSignedIn }: { onSignedIn?: () => void }) {
         throw new Error(body.error ?? "Sign-in failed. Check that you approved the message in your wallet.");
       }
       onSignedIn?.();
-      window.location.href = "/dashboard";
+      window.location.href = redirectPath;
     } catch (e) {
       const message = e instanceof Error ? e.message : "Sign-in failed.";
       if (message.toLowerCase().includes("user rejected")) {
@@ -49,7 +58,7 @@ export function WalletSignIn({ onSignedIn }: { onSignedIn?: () => void }) {
     } finally {
       setPending(false);
     }
-  }, [onSignedIn, publicKey, signMessage]);
+  }, [onSignedIn, publicKey, redirectPath, signMessage]);
 
   return (
     <div className="flex flex-col gap-3">

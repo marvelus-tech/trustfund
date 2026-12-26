@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { BrowserGate } from "@/components/tester/BrowserGate";
 import { TesterStudyFeed } from "@/components/tester/TesterStudyFeed";
 import { getSession, roleCanAccessTester } from "@/lib/auth-server";
+import { signInRedirectPath } from "@/lib/sign-in";
 import { descriptions, pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -17,7 +18,7 @@ export const metadata: Metadata = pageMeta({
 export default async function TesterFeedPage() {
   const session = await getSession();
   if (!session || !roleCanAccessTester(session.role)) {
-    redirect("/?next=/tester/feed");
+    redirect(signInRedirectPath("/tester/feed"));
   }
 
   return (

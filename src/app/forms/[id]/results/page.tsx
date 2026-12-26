@@ -5,6 +5,7 @@ import { FormResultsDashboard } from "@/components/forms/results/FormResultsDash
 import { RoutePageShell } from "@/components/layout/RoutePageShell";
 import { requireFormOwner } from "@/lib/forms/access";
 import { prisma } from "@/lib/db";
+import { signInRedirectPath } from "@/lib/sign-in";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -16,7 +17,7 @@ export default async function FormResultsPage({ params, searchParams }: PageProp
   const query = await searchParams;
   const gate = await requireFormOwner(id);
   if ("error" in gate) {
-    if (gate.error === "unauthorized") redirect(`/?next=/forms/${id}/results`);
+    if (gate.error === "unauthorized") redirect(signInRedirectPath(`/forms/${id}/results`));
     notFound();
   }
 
