@@ -5,17 +5,19 @@ import { prisma } from "@/lib/db";
 import { isFormPubliclyRunnable } from "@/lib/forms/api";
 import { isAgentDiscoverable, parseFormSettings, showViralCtaForForm } from "@/lib/forms/settings";
 import { parseFormDraft } from "@/lib/forms/schema";
+import { previewFromQuery } from "@/lib/forms/preview";
 import { SITE_URL } from "@/lib/site";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ embed?: string }>;
+  searchParams: Promise<{ embed?: string; preview?: string }>;
 };
 
 export default async function PublicFormPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
-  const { embed: embedParam } = await searchParams;
+  const { embed: embedParam, preview: previewParam } = await searchParams;
   const embed = embedParam === "1" || embedParam === "true";
+  const preview = previewFromQuery(previewParam);
 
   const form = await prisma.form.findFirst({
     where: { slug, deletedAt: null },
@@ -55,6 +57,7 @@ export default async function PublicFormPage({ params, searchParams }: PageProps
         showViralCta={showViralCtaForForm(form.kind, settings)}
         embed={embed}
         agentJsonUrl={agentJsonUrl}
+        preview={preview}
       />
       {agentJsonUrl ? (
         <script

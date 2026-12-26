@@ -3,11 +3,13 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { buildThemeInsights } from "@/lib/forms/ai/themes";
 import { requireFormOwner } from "@/lib/forms/access";
+import {
+  extractQualitativeThemeText,
+  themeClusterBlockKeys,
+} from "@/lib/forms/insights/theme-inputs";
 import { parseFormDraft } from "@/lib/forms/schema";
 
 type RouteCtx = { params: Promise<{ id: string }> };
-
-const OPEN_TEXT_TYPES = new Set(["short_text", "long_text"]);
 
 export async function POST(_request: Request, ctx: RouteCtx) {
   const { id } = await ctx.params;
@@ -34,17 +36,17 @@ export async function POST(_request: Request, ctx: RouteCtx) {
   }
 
   const schema = parseFormDraft(form.publishedVersion.snapshot);
-  const openKeys = new Set(
-    schema.blocks.filter((b) => OPEN_TEXT_TYPES.has(b.type)).map((b) => b.key),
-  );
+  const openKeys = themeClusterBlockKeys(schema);
+  const blocksByKey = new Map(schema.blocks.map((b) => [b.key, b]));
 
   const items: Parameters<typeof buildThemeInsights>[0] = [];
 
   for (const sub of form.submissions) {
     for (const answer of sub.answers) {
-      if (!openKeys.has(answer.blockKey)) continue;
-      const text = answer.textValue?.trim() || String(answer.value ?? "").trim();
-      if (text.length < 8) continue;
+      const block = blocksByKey.get(answer.blockKey);
+      if (!block || !openKeys.has(answer.blockKey)) continue;
+      const text = extractQualitativeThemeText(block, answer.value, answer.textValue);
+      if (!text) continue;
       items.push({
         text,
         submissionId: sub.id,

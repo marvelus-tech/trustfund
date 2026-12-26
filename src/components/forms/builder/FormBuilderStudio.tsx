@@ -241,7 +241,12 @@ export function FormBuilderStudio({
           >
             {previewMode === "desktop" ? "Phone preview" : "Desktop preview"}
           </button>
-          <a className="tf-btn-secondary focus-tf" href={`/f/${meta.slug}`} target="_blank" rel="noreferrer">
+          <a
+            className="tf-btn-secondary focus-tf"
+            href={`/f/${meta.slug}?preview=1`}
+            target="_blank"
+            rel="noreferrer"
+          >
             Open runner
           </a>
           <button type="button" className="tf-btn-primary focus-tf" onClick={() => void publish()}>

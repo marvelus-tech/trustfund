@@ -19,6 +19,7 @@ type FormRunnerProps = {
   showViralCta?: boolean;
   embed?: boolean;
   agentJsonUrl?: string | null;
+  preview?: boolean;
 };
 
 export function FormRunner({
@@ -32,17 +33,26 @@ export function FormRunner({
   showViralCta,
   embed,
   agentJsonUrl,
+  preview = false,
 }: FormRunnerProps) {
   const [resumeToken, setResumeToken] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
-  const [currentKey, setCurrentKey] = useState<string | null>(null);
+  const [currentKey, setCurrentKey] = useState<string | null>(schema.blocks[0]?.key ?? null);
   const [error, setError] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  const [loading, setLoading] = useState(true);
+
+  const analyticsPayload = useCallback(
+    () => ({
+      preview: preview || undefined,
+      versionId,
+    }),
+    [preview, versionId],
+  );
 
   const trackEvent = useCallback(
     async (type: "view" | "block_view", blockKey?: string) => {
+      if (preview) return;
       await fetch(`/api/forms/public/${slug}/event`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -50,73 +60,77 @@ export function FormRunner({
           type,
           blockKey,
           resumeToken: resumeToken ?? undefined,
-          versionId,
+          ...analyticsPayload(),
         }),
       });
     },
-    [resumeToken, slug, versionId],
+    [analyticsPayload, preview, resumeToken, slug],
   );
 
   useEffect(() => {
+    if (preview) return;
     void trackEvent("view");
-  }, [trackEvent]);
+  }, [preview, trackEvent]);
 
   useEffect(() => {
-    if (currentKey) void trackEvent("block_view", currentKey);
-  }, [currentKey, trackEvent]);
+    if (preview || !resumeToken || !currentKey) return;
+    void trackEvent("block_view", currentKey);
+  }, [currentKey, preview, resumeToken, trackEvent]);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch(`/api/forms/public/${slug}/start`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ website: "" }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          if (data.code === "sign_in_required" || (requiresSignIn && res.status === 401)) {
-            throw new Error("Sign in with your tester wallet to start this study form.");
-          }
-          throw new Error(data.error ?? "Could not start");
-        }
-        if (cancelled) return;
-        setResumeToken(data.resumeToken);
-        setCurrentKey(schema.blocks[0]?.key ?? null);
-      } catch (e) {
-        setError(e instanceof Error ? e.message : "Could not start form");
-      } finally {
-        if (!cancelled) setLoading(false);
+  const ensureSession = useCallback(async (): Promise<string | null> => {
+    if (preview) return null;
+    if (resumeToken) return resumeToken;
+    const res = await fetch(`/api/forms/public/${slug}/start`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ website: "", ...analyticsPayload() }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      if (data.code === "sign_in_required" || (requiresSignIn && res.status === 401)) {
+        throw new Error("Sign in with your tester wallet to start this study form.");
       }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [requiresSignIn, slug, schema.blocks]);
+      throw new Error(data.error ?? "Could not start");
+    }
+    const token = typeof data.resumeToken === "string" ? data.resumeToken : null;
+    if (!token) throw new Error("Could not start");
+    setResumeToken(token);
+    return token;
+  }, [analyticsPayload, preview, requiresSignIn, resumeToken, slug]);
 
   const persist = useCallback(
     async (nextAnswers: Record<string, unknown>, lastKey: string | null, finalize?: boolean) => {
-      if (!resumeToken) return false;
+      if (preview) return true;
+      const token = resumeToken ?? (await ensureSession());
+      if (!token) return false;
       const res = await fetch(`/api/forms/public/${slug}/progress`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          resumeToken,
+          resumeToken: token,
           answers: nextAnswers,
           lastBlockKey: lastKey,
           finalize,
+          ...analyticsPayload(),
         }),
       });
       return res.ok;
     },
-    [resumeToken, slug],
+    [analyticsPayload, ensureSession, preview, resumeToken, slug],
   );
 
   const currentBlock = schema.blocks.find((b) => b.key === currentKey) ?? null;
 
   const advance = useCallback(async () => {
     if (!currentKey) return;
+    if (!preview) {
+      try {
+        await ensureSession();
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Could not start form");
+        return;
+      }
+    }
     const block = schema.blocks.find((b) => b.key === currentKey);
     if (block && block.type !== "welcome" && block.type !== "thank_you" && block.type !== "statement") {
       const issue = validateBlockAnswer(block, answers[currentKey]);
@@ -143,7 +157,7 @@ export function FormRunner({
       return;
     }
     setCurrentKey(next);
-  }, [answers, currentKey, persist, schema]);
+  }, [answers, currentKey, ensureSession, persist, preview, schema]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -166,9 +180,6 @@ export function FormRunner({
     return () => window.removeEventListener("keydown", onKey);
   }, [advance, currentBlock, layout]);
 
-  if (loading) {
-    return <p className="text-tf-ink-2">Loading form…</p>;
-  }
   if (error) {
     return <p className="text-tf-danger">{error}</p>;
   }
@@ -179,6 +190,7 @@ export function FormRunner({
         schema={schema}
         slug={slug}
         resumeToken={resumeToken}
+        preview={preview}
         studyRewardUsdc={studyRewardUsdc}
         showViralCta={showViralCta}
         answers={answers}
@@ -188,6 +200,14 @@ export function FormRunner({
           if (issues.length) {
             setFieldError(issues[0]?.message ?? "Check your answers");
             return;
+          }
+          if (!preview) {
+            try {
+              await ensureSession();
+            } catch (e) {
+              setError(e instanceof Error ? e.message : "Could not start form");
+              return;
+            }
           }
           const ok = await persist(answers, null, true);
           if (ok) setDone(true);
@@ -202,6 +222,11 @@ export function FormRunner({
 
   return (
     <div className={`mx-auto max-w-2xl ${embed ? "py-2" : ""}`}>
+      {preview ? (
+        <p className="mb-4 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-tf-ink-3">
+          Owner preview · nothing is saved
+        </p>
+      ) : null}
       {agentJsonUrl ? (
         <FormWebMcp slug={slug} title={formTitle} schema={schema} agentJsonUrl={agentJsonUrl} />
       ) : null}
@@ -219,7 +244,7 @@ export function FormRunner({
             onChange={(v) => setAnswers((a) => ({ ...a, [currentBlock.key]: v }))}
             onAdvance={() => void advance()}
             error={fieldError ?? undefined}
-            runner={resumeToken ? { slug, resumeToken } : undefined}
+            runner={resumeToken && !preview ? { slug, resumeToken } : undefined}
             studyRewardUsdc={studyRewardUsdc}
             showViralCta={showViralCta && done && currentBlock.type === "thank_you"}
           />
@@ -244,6 +269,7 @@ function StudySheetRunner({
   schema,
   slug,
   resumeToken,
+  preview,
   studyRewardUsdc,
   showViralCta,
   answers,
@@ -255,6 +281,7 @@ function StudySheetRunner({
   schema: FormDraftSchema;
   slug: string;
   resumeToken: string | null;
+  preview?: boolean;
   studyRewardUsdc?: string | null;
   showViralCta?: boolean;
   answers: Record<string, unknown>;
@@ -267,6 +294,11 @@ function StudySheetRunner({
 
   return (
     <div className="mx-auto max-w-3xl rounded-2xl border border-tf-line bg-tf-surface p-6 md:p-8">
+      {preview ? (
+        <p className="mb-4 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-tf-ink-3">
+          Owner preview · nothing is saved
+        </p>
+      ) : null}
       <div className="divide-y divide-tf-line">
         {blocks.map((block) => (
           <div key={block.key} className="py-6 first:pt-0">
@@ -275,7 +307,7 @@ function StudySheetRunner({
               value={answers[block.key]}
               onChange={(v) => setAnswers((a) => ({ ...a, [block.key]: v }))}
               error={fieldError ?? undefined}
-              runner={resumeToken ? { slug, resumeToken } : undefined}
+              runner={resumeToken && !preview ? { slug, resumeToken } : undefined}
               studyRewardUsdc={studyRewardUsdc}
               showViralCta={showViralCta && done && block.type === "thank_you"}
             />
