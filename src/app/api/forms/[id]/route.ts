@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { requireFormOwner } from "@/lib/forms/access";
 import { draftSchemaFromForm, formToJson, mergeLayoutOnDraft } from "@/lib/forms/api";
 import { safeParseFormDraft } from "@/lib/forms/schema";
+import { isPlaceholderFormSlug, slugifyTitle } from "@/lib/forms/slug";
 
 type RouteCtx = { params: Promise<{ id: string }> };
 
@@ -41,6 +42,7 @@ export async function PATCH(request: Request, ctx: RouteCtx) {
     settings?: unknown;
     agentSubmitEnabled?: boolean;
     humanOnly?: boolean;
+    refreshSlug?: boolean;
   };
   try {
     body = await request.json();
@@ -50,8 +52,28 @@ export async function PATCH(request: Request, ctx: RouteCtx) {
 
   const data: Prisma.FormUpdateInput = {};
 
+  let nextTitle: string | undefined;
   if (typeof body.title === "string" && body.title.trim()) {
-    data.title = body.title.trim().slice(0, 200);
+    nextTitle = body.title.trim().slice(0, 200);
+    data.title = nextTitle;
+  }
+
+  const mayRefreshSlug =
+    gate.form.status === "DRAFT" &&
+    nextTitle !== undefined &&
+    (body.refreshSlug === true || isPlaceholderFormSlug(gate.form.slug));
+
+  if (mayRefreshSlug && nextTitle) {
+    const candidate = slugifyTitle(nextTitle);
+    if (candidate !== gate.form.slug) {
+      const taken = await prisma.form.findFirst({
+        where: { slug: candidate, NOT: { id } },
+        select: { id: true },
+      });
+      if (!taken) {
+        data.slug = candidate;
+      }
+    }
   }
   if (body.layout === "FOCUSED_FLOW" || body.layout === "STUDY_SHEET") {
     data.layout = body.layout;
