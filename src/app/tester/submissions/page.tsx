@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { getSession, roleCanAccessTester } from "@/lib/auth-server";
+import { signInRedirectPath } from "@/lib/sign-in";
 import { prisma } from "@/lib/db";
 import { explorerTxUrl } from "@/lib/explorer";
 import { descriptions, pageMeta } from "@/lib/seo";
@@ -31,7 +32,7 @@ function payoutLabel(status: string): string {
 export default async function TesterSubmissionsPage() {
   const session = await getSession();
   if (!session || !roleCanAccessTester(session.role)) {
-    redirect("/?next=/tester/submissions");
+    redirect(signInRedirectPath("/tester/submissions"));
   }
 
   const submissions = await prisma.submission.findMany({

@@ -5,6 +5,7 @@ import { requireFormOwner } from "@/lib/forms/access";
 import { draftSchemaFromForm } from "@/lib/forms/api";
 import { parseFormSettings } from "@/lib/forms/settings";
 import { prisma } from "@/lib/db";
+import { signInRedirectPath } from "@/lib/sign-in";
 
 type PageProps = { params: Promise<{ id: string }> };
 
@@ -12,7 +13,7 @@ export default async function FormEditPage({ params }: PageProps) {
   const { id } = await params;
   const gate = await requireFormOwner(id);
   if ("error" in gate) {
-    if (gate.error === "unauthorized") redirect(`/?next=/forms/${id}/edit`);
+    if (gate.error === "unauthorized") redirect(signInRedirectPath(`/forms/${id}/edit`));
     notFound();
   }
 

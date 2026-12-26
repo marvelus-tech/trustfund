@@ -7,6 +7,7 @@ import {
   type ReviewQueueItem,
 } from "@/components/brand/BrandReviewQueue";
 import { requireBrandUser } from "@/lib/brand-auth";
+import { signInRedirectPath } from "@/lib/sign-in";
 import { prisma } from "@/lib/db";
 import { isDatabaseConfigured } from "@/lib/db-errors";
 import { descriptions, pageMeta } from "@/lib/seo";
@@ -21,7 +22,7 @@ export const metadata = pageMeta({
 export default async function BrandReviewsPage() {
   const auth = await requireBrandUser();
   if (auth.error) {
-    redirect("/?next=/brand/reviews");
+    redirect(signInRedirectPath("/brand/reviews"));
   }
 
   if (!isDatabaseConfigured()) {
