@@ -9,6 +9,7 @@ import type { FormSettings } from "@/lib/forms/settings";
 import type { FormAuditResult } from "@/lib/forms/ai/audit-form";
 import type { FormBlock, FormDraftSchema, LogicRule } from "@/lib/forms/schema";
 import { blockTypeSchema } from "@/lib/forms/schema";
+import { DEFAULT_FORM_TITLE, isDefaultFormTitle, isPlaceholderFormSlug } from "@/lib/forms/slug-shared";
 
 type FormMeta = {
   id: string;
@@ -72,6 +73,30 @@ export function FormBuilderStudio({
 
   const selected = schema.blocks.find((b) => b.key === selectedKey) ?? schema.blocks[0];
 
+  const persistFormTitle = useCallback(
+    async (title: string) => {
+      const trimmed = title.trim().slice(0, 200);
+      if (!trimmed || trimmed === meta.title) return;
+      setSaveState("saving");
+      const res = await fetch(`/api/forms/${formId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: trimmed,
+          refreshSlug: isPlaceholderFormSlug(meta.slug),
+        }),
+      });
+      if (!res.ok) {
+        setSaveState("error");
+        return;
+      }
+      const data = await res.json();
+      setMeta(data.form);
+      setSaveState("saved");
+    },
+    [formId, meta.slug, meta.title],
+  );
+
   const persist = useCallback(
     async (nextSchema: FormDraftSchema, nextRevision: number, layout?: FormDraftSchema["layout"]) => {
       setSaveState("saving");
@@ -108,11 +133,23 @@ export function FormBuilderStudio({
   );
 
   const updateBlock = (key: string, patch: Partial<FormBlock>) => {
+    const block = schema.blocks.find((b) => b.key === key);
     const next = {
       ...schema,
       blocks: schema.blocks.map((b) => (b.key === key ? { ...b, ...patch } as FormBlock : b)),
     };
     scheduleSave(next);
+    if (
+      block?.type === "welcome" &&
+      typeof patch.title === "string" &&
+      isDefaultFormTitle(meta.title) &&
+      meta.status === "DRAFT"
+    ) {
+      const welcomeTitle = patch.title.trim();
+      if (welcomeTitle && welcomeTitle !== DEFAULT_FORM_TITLE) {
+        void persistFormTitle(welcomeTitle);
+      }
+    }
   };
 
   const insertBlock = (type: FormBlock["type"]) => {
@@ -209,9 +246,25 @@ export function FormBuilderStudio({
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col bg-tf-paper">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-tf-line px-4 py-3">
-        <div>
-          <h1 className="text-lg font-medium text-tf-ink">{meta.title}</h1>
+        <div className="min-w-[12rem] flex-1">
+          <label className="block">
+            <span className="sr-only">Form title</span>
+            <input
+              className="w-full max-w-md rounded-[10px] border border-transparent bg-transparent px-1 py-0.5 text-lg font-medium text-tf-ink hover:border-tf-line focus:border-tf-line focus:bg-tf-surface focus-tf"
+              value={meta.title}
+              onChange={(e) => setMeta((m) => ({ ...m, title: e.target.value }))}
+              onBlur={() => void persistFormTitle(meta.title)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  e.currentTarget.blur();
+                }
+              }}
+            />
+          </label>
           <p className="font-mono text-xs text-tf-ink-3">
+            /f/{meta.slug}
+            {" · "}
             {saveState === "saving" ? "Saving…" : saveState === "error" ? "Save failed" : "Saved"}
             {meta.publishedVersionNumber ? ` · Live v${meta.publishedVersionNumber}` : " · Draft only"}
           </p>
