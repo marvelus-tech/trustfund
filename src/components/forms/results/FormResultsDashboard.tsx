@@ -227,7 +227,11 @@ export function FormResultsDashboard({
             {themesLoading ? "Clustering…" : "Run theme clustering"}
           </button>
         </div>
-        {themeSource ? <p className="mb-3 text-xs text-tf-muted">Source: {themeSource}</p> : null}
+        {themeSource === "model" ? (
+          <p className="mb-3 text-xs text-tf-muted">Grouped with AI theme clustering.</p>
+        ) : themeSource === "fallback" ? (
+          <p className="mb-3 text-xs text-tf-muted">Grouped by keyword overlap (AI clustering unavailable).</p>
+        ) : null}
         <ul className="space-y-4">
           {themes.map((theme) => (
             <li key={theme.id} className="border-b border-tf-line pb-4 last:border-0 last:pb-0">

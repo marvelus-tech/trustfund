@@ -5,6 +5,7 @@ import { clientIpFromRequest } from "@/lib/waitlist-rate-limit";
 import { isFormPubliclyRunnable } from "@/lib/forms/api";
 import { hashIp, honeypotTripped, isFormSubmitRateLimited } from "@/lib/forms/spam";
 import { assertHumanRespondent, formRequiresHumanSession } from "@/lib/forms/human-gate";
+import { isAnalyticsPreviewActive } from "@/lib/forms/preview";
 import { createResumeToken } from "@/lib/forms/tokens";
 
 type RouteCtx = { params: Promise<{ slug: string }> };
@@ -17,6 +18,16 @@ export async function POST(request: Request, ctx: RouteCtx) {
     body = (await request.json()) as typeof body;
   } catch {
     body = {};
+  }
+  const previewQuery = new URL(request.url).searchParams.get("preview") ?? undefined;
+  if (isAnalyticsPreviewActive({ previewQuery, body })) {
+    return NextResponse.json({
+      ok: true,
+      preview: true,
+      submissionId: "preview",
+      resumeToken: "preview",
+      versionId: null,
+    });
   }
   if (honeypotTripped(body.website)) {
     return NextResponse.json({ ok: true, resumeToken: "hp", submissionId: "hp" });

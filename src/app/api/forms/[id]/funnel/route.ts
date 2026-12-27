@@ -32,7 +32,13 @@ export async function GET(_request: Request, ctx: RouteCtx) {
     }),
     prisma.formSubmission.findMany({
       where: { formId: id },
-      include: { answers: { select: { blockKey: true, answeredAt: true } } },
+      select: {
+        id: true,
+        status: true,
+        durationMs: true,
+        lastBlockKey: true,
+        answers: { select: { blockKey: true, answeredAt: true } },
+      },
     }),
   ]);
 
