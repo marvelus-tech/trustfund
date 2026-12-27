@@ -1,3 +1,4 @@
+import { StudyStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 
 import { requireBrandUser } from "@/lib/brand-auth";
@@ -50,4 +51,46 @@ export async function GET(_request: Request, context: RouteContext) {
       chainStudyId: study.chainStudyId,
     },
   });
+}
+
+export async function DELETE(_request: Request, context: RouteContext) {
+  const auth = await requireBrandUser();
+  if (auth.error) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id } = await context.params;
+  const study = await prisma.study.findFirst({
+    where: { id, brandId: auth.user!.id },
+    include: { _count: { select: { submissions: true, payments: true } } },
+  });
+
+  if (!study) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
+  if (study.status !== StudyStatus.DRAFT) {
+    return NextResponse.json(
+      { error: "Only draft studies can be deleted", status: study.status },
+      { status: 409 },
+    );
+  }
+
+  if (study._count.submissions > 0 || study._count.payments > 0) {
+    return NextResponse.json(
+      { error: "Study has related records and cannot be deleted" },
+      { status: 409 },
+    );
+  }
+
+  if (study.fundedAmountUsdc != null || study.depositTxSignature || study.createTxSignature) {
+    return NextResponse.json(
+      { error: "Study has on-chain activity and cannot be deleted" },
+      { status: 409 },
+    );
+  }
+
+  await prisma.study.delete({ where: { id: study.id } });
+
+  return NextResponse.json({ deleted: true, id: study.id });
 }

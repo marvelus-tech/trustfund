@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { BlockRenderer } from "@/components/forms/blocks/BlockRenderer";
 import { FormWebMcp } from "@/components/forms/runner/FormWebMcp";
 import { nextBlockKey, progressRatio } from "@/lib/forms/logic";
 import type { FormDraftSchema } from "@/lib/forms/schema";
+import { dedupeStartSession } from "@/lib/forms/runner-session";
 import { validateAnswersForSubmit, validateBlockAnswer } from "@/lib/forms/validate";
 
 type FormRunnerProps = {
@@ -41,6 +42,12 @@ export function FormRunner({
   const [error, setError] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const sessionLockRef = useRef(dedupeStartSession());
+  const resumeTokenRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    resumeTokenRef.current = resumeToken;
+  }, [resumeToken]);
 
   const analyticsPayload = useCallback(
     () => ({
@@ -79,29 +86,36 @@ export function FormRunner({
 
   const ensureSession = useCallback(async (): Promise<string | null> => {
     if (preview) return null;
-    if (resumeToken) return resumeToken;
-    const res = await fetch(`/api/forms/public/${slug}/start`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ website: "", ...analyticsPayload() }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      if (data.code === "sign_in_required" || (requiresSignIn && res.status === 401)) {
-        throw new Error("Sign in with your tester wallet to start this study form.");
+    const existing = resumeTokenRef.current;
+    if (existing) return existing;
+
+    const token = await sessionLockRef.current.run(async () => {
+      const res = await fetch(`/api/forms/public/${slug}/start`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ website: "", ...analyticsPayload() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (data.code === "sign_in_required" || (requiresSignIn && res.status === 401)) {
+          throw new Error("Sign in with your tester wallet to start this study form.");
+        }
+        throw new Error(data.error ?? "Could not start");
       }
-      throw new Error(data.error ?? "Could not start");
-    }
-    const token = typeof data.resumeToken === "string" ? data.resumeToken : null;
-    if (!token) throw new Error("Could not start");
+      const next = typeof data.resumeToken === "string" ? data.resumeToken : null;
+      if (!next) throw new Error("Could not start");
+      return next;
+    });
+
+    resumeTokenRef.current = token;
     setResumeToken(token);
     return token;
-  }, [analyticsPayload, preview, requiresSignIn, resumeToken, slug]);
+  }, [analyticsPayload, preview, requiresSignIn, slug]);
 
   const persist = useCallback(
     async (nextAnswers: Record<string, unknown>, lastKey: string | null, finalize?: boolean) => {
       if (preview) return true;
-      const token = resumeToken ?? (await ensureSession());
+      const token = resumeTokenRef.current ?? (await ensureSession());
       if (!token) return false;
       const res = await fetch(`/api/forms/public/${slug}/progress`, {
         method: "POST",
@@ -116,7 +130,7 @@ export function FormRunner({
       });
       return res.ok;
     },
-    [analyticsPayload, ensureSession, preview, resumeToken, slug],
+    [analyticsPayload, ensureSession, preview, slug],
   );
 
   const currentBlock = schema.blocks.find((b) => b.key === currentKey) ?? null;
