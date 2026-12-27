@@ -14,9 +14,23 @@ import { buildJsonExport } from "../src/lib/forms/export.ts";
 import { buildAgentDescriptor } from "../src/lib/forms/agent-descriptor.ts";
 import { assertSafeWebhookUrl, signWebhookBody } from "../src/lib/forms/webhooks.ts";
 import { buildWalletProofMessage } from "../src/lib/forms/wallet-proof.ts";
+import {
+  DEFAULT_FORM_TITLE,
+  isDefaultFormTitle,
+  isPlaceholderFormSlug,
+} from "../src/lib/forms/slug-shared.ts";
+import { slugifyTitle } from "../src/lib/forms/slug.ts";
 import { createNonceValue } from "../src/lib/siws.ts";
 
 describe("nTrust Forms", () => {
+  it("detects placeholder form slugs and default titles", () => {
+    assert.equal(isDefaultFormTitle(DEFAULT_FORM_TITLE), true);
+    assert.equal(isDefaultFormTitle("My study"), false);
+    const slug = slugifyTitle(DEFAULT_FORM_TITLE);
+    assert.ok(isPlaceholderFormSlug(slug));
+    assert.equal(isPlaceholderFormSlug(slugifyTitle("Wallet onboarding")), false);
+  });
+
   it("parses empty draft schema", () => {
     const draft = emptyDraftSchema();
     assert.equal(formDraftSchema.safeParse(draft).success, true);
