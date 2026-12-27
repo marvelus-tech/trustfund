@@ -3,11 +3,12 @@ import { redirect } from "next/navigation";
 
 import { RoutePageShell } from "@/components/layout/RoutePageShell";
 import { requireSignedIn } from "@/lib/forms/access";
+import { signInRedirectPath } from "@/lib/sign-in";
 import { prisma } from "@/lib/db";
 
 export default async function FormsDashboardPage() {
   const session = await requireSignedIn();
-  if (!session) redirect("/?next=/forms");
+  if (!session) redirect(signInRedirectPath("/forms"));
 
   const forms = await prisma.form.findMany({
     where: { ownerId: session.sub, deletedAt: null },

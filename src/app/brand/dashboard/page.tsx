@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { StudyList } from "@/components/brand/StudyList";
 import { requireBrandUser } from "@/lib/brand-auth";
+import { signInRedirectPath } from "@/lib/sign-in";
 import { prisma } from "@/lib/db";
 import { isDatabaseConfigured } from "@/lib/db-errors";
 import { descriptions, pageMeta } from "@/lib/seo";
@@ -18,7 +19,7 @@ export const metadata = pageMeta({
 export default async function BrandDashboardPage() {
   const auth = await requireBrandUser();
   if (auth.error) {
-    redirect("/?next=/brand/dashboard");
+    redirect(signInRedirectPath("/brand/dashboard"));
   }
 
   if (!isDatabaseConfigured()) {

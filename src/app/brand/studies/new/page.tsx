@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { StudyCreateForm } from "@/components/brand/StudyCreateForm";
 import { requireBrandUser } from "@/lib/brand-auth";
+import { signInRedirectPath } from "@/lib/sign-in";
 import { descriptions, pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
@@ -15,7 +16,7 @@ export const metadata = pageMeta({
 export default async function NewStudyPage() {
   const auth = await requireBrandUser();
   if (auth.error) {
-    redirect("/?next=/brand/studies/new");
+    redirect(signInRedirectPath("/brand/studies/new"));
   }
 
   return (

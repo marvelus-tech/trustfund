@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { BrowserGate } from "@/components/tester/BrowserGate";
 import { RecordingSession } from "@/components/tester/RecordingSession";
 import { getSession, roleCanAccessTester } from "@/lib/auth-server";
+import { signInRedirectPath } from "@/lib/sign-in";
 import { prisma } from "@/lib/db";
 import type { studyTaskSchema } from "@/lib/study-schema";
 import type { z } from "zod";
@@ -30,7 +31,7 @@ export default async function TesterFeedRecordPage({
   const session = await getSession();
   if (!session || !roleCanAccessTester(session.role)) {
     const { studyId } = await params;
-    redirect(`/?next=/tester/feed/${studyId}/record`);
+    redirect(signInRedirectPath(`/tester/feed/${studyId}/record`));
   }
 
   const { studyId } = await params;

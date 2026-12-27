@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { BrowserGate } from "@/components/tester/BrowserGate";
 import { StartTestButton } from "@/components/tester/StartTestButton";
 import { getSession, roleCanAccessTester } from "@/lib/auth-server";
+import { signInRedirectPath } from "@/lib/sign-in";
 import { prisma } from "@/lib/db";
 import { studyCategoryLabel } from "@/lib/study-categories";
 import type { studyTaskSchema } from "@/lib/study-schema";
@@ -39,7 +40,7 @@ export default async function TesterFeedStudyPage({ params }: PageProps) {
   const { studyId } = await params;
   const session = await getSession();
   if (!session || !roleCanAccessTester(session.role)) {
-    redirect(`/?next=/tester/feed/${studyId}`);
+    redirect(signInRedirectPath(`/tester/feed/${studyId}`));
   }
 
   const study = await prisma.study.findUnique({ where: { id: studyId } });

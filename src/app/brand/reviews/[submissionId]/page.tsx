@@ -6,6 +6,7 @@ import { SubmissionReviewPanel } from "@/components/brand/SubmissionReviewPanel"
 import { SubmissionStatusChip } from "@/components/brand/SubmissionStatusChip";
 import { SubmissionStatusTimeline } from "@/components/trust/SubmissionStatusTimeline";
 import { requireBrandUser } from "@/lib/brand-auth";
+import { signInRedirectPath } from "@/lib/sign-in";
 import { serializeBrandSubmissionDetail } from "@/lib/brand-submissions";
 import { prisma } from "@/lib/db";
 import { isDatabaseConfigured } from "@/lib/db-errors";
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: PageProps) {
 export default async function BrandReviewDetailPage({ params }: PageProps) {
   const auth = await requireBrandUser();
   if (auth.error) {
-    redirect("/?next=/brand/reviews");
+    redirect(signInRedirectPath("/brand/reviews"));
   }
 
   if (!isDatabaseConfigured()) {

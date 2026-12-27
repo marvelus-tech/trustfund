@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { getSession } from "@/lib/auth-server";
+import { signInRedirectPath } from "@/lib/sign-in";
 import { prisma } from "@/lib/db";
 import { RolePicker } from "@/components/dashboard/RolePicker";
 import { LogoutButton } from "@/components/auth/LogoutButton";
@@ -16,7 +17,7 @@ export const metadata = pageMeta({
 
 export default async function DashboardPage() {
   const session = await getSession();
-  if (!session) redirect("/");
+  if (!session) redirect(signInRedirectPath("/dashboard"));
 
   const user = await prisma.user.findUnique({ where: { id: session.sub } });
   if (!user) redirect("/");

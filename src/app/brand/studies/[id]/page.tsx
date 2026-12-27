@@ -7,6 +7,7 @@ import { FundStudyPanel } from "@/components/brand/FundStudyPanel";
 import { SubmissionStatusChip } from "@/components/brand/SubmissionStatusChip";
 import { ExplorerLink } from "@/components/trust/ExplorerLink";
 import { requireBrandUser } from "@/lib/brand-auth";
+import { signInRedirectPath } from "@/lib/sign-in";
 import { hexToChainStudyId } from "@/lib/chain-study-id";
 import { prisma } from "@/lib/db";
 import { getServerEnv, getPublicEnv } from "@/lib/env";
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: PageProps) {
 export default async function StudyDetailPage({ params }: PageProps) {
   const auth = await requireBrandUser();
   if (auth.error) {
-    redirect("/?next=/brand/dashboard");
+    redirect(signInRedirectPath("/brand/dashboard"));
   }
 
   const { id } = await params;
