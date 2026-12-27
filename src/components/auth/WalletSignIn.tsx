@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import bs58 from "bs58";
@@ -18,6 +18,9 @@ export function WalletSignIn({ onSignedIn, nextPath: nextPathProp }: WalletSignI
   const { publicKey, signMessage, connected } = useWallet();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [clientReady, setClientReady] = useState(false);
+
+  useEffect(() => setClientReady(true), []);
 
   const signIn = useCallback(async () => {
     if (!publicKey || !signMessage) {
@@ -59,6 +62,14 @@ export function WalletSignIn({ onSignedIn, nextPath: nextPathProp }: WalletSignI
       setPending(false);
     }
   }, [onSignedIn, publicKey, redirectPath, signMessage]);
+
+  if (!clientReady) {
+    return (
+      <div className="flex flex-col gap-3" aria-hidden>
+        <div className="h-11 w-full rounded-lg border border-tf-border bg-tf-subtle" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3">

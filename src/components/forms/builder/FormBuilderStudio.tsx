@@ -70,13 +70,15 @@ export function FormBuilderStudio({
   const [generatePrompt, setGeneratePrompt] = useState("");
   const [generateBusy, setGenerateBusy] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Last title persisted on the server; header input updates `meta.title` live while typing. */
+  const savedTitleRef = useRef(initialMeta.title);
 
   const selected = schema.blocks.find((b) => b.key === selectedKey) ?? schema.blocks[0];
 
   const persistFormTitle = useCallback(
     async (title: string) => {
       const trimmed = title.trim().slice(0, 200);
-      if (!trimmed || trimmed === meta.title) return;
+      if (!trimmed || trimmed === savedTitleRef.current) return;
       setSaveState("saving");
       const res = await fetch(`/api/forms/${formId}`, {
         method: "PATCH",
@@ -91,10 +93,11 @@ export function FormBuilderStudio({
         return;
       }
       const data = await res.json();
+      savedTitleRef.current = data.form.title;
       setMeta(data.form);
       setSaveState("saved");
     },
-    [formId, meta.slug, meta.title],
+    [formId, meta.slug],
   );
 
   const persist = useCallback(
@@ -198,6 +201,7 @@ export function FormBuilderStudio({
       setAudit(data.audit ?? null);
       setAuditOpen(Boolean(data.audit));
       setRevision(data.form.draftRevision);
+      savedTitleRef.current = data.form.title;
       setMeta((m) => ({ ...m, title: data.form.title, draftRevision: data.form.draftRevision }));
       setGeneratePrompt("");
     } finally {
@@ -253,7 +257,7 @@ export function FormBuilderStudio({
               className="w-full max-w-md rounded-[10px] border border-transparent bg-transparent px-1 py-0.5 text-lg font-medium text-tf-ink hover:border-tf-line focus:border-tf-line focus:bg-tf-surface focus-tf"
               value={meta.title}
               onChange={(e) => setMeta((m) => ({ ...m, title: e.target.value }))}
-              onBlur={() => void persistFormTitle(meta.title)}
+              onBlur={(e) => void persistFormTitle(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 
@@ -16,7 +17,24 @@ function shortAddress(address: string): string {
 }
 
 export function WalletConnectPanel({ variant = "full", className = "" }: WalletConnectPanelProps) {
+  const [clientReady, setClientReady] = useState(false);
   const { connecting, connected, publicKey, wallet, disconnect } = useWallet();
+
+  useEffect(() => setClientReady(true), []);
+
+  if (!clientReady) {
+    return (
+      <div className={className} aria-hidden>
+        <div
+          className={
+            variant === "compact"
+              ? "inline-flex h-9 w-[9.5rem] rounded-lg border border-tf-border bg-tf-subtle"
+              : "h-11 w-full rounded-lg border border-tf-border bg-tf-subtle"
+          }
+        />
+      </div>
+    );
+  }
 
   const adapterNetwork =
     wallet?.adapter && "network" in wallet.adapter
