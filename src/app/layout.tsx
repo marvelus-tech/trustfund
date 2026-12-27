@@ -67,6 +67,13 @@ export default function RootLayout({
 
   return (
     <html lang="en">
+      <head>
+        <script
+          src="https://analytics.ahrefs.com/analytics.js"
+          data-key="rvBnasrONjdfsdwhpXmckQ"
+          async
+        />
+      </head>
       <body
         className={`${instrumentSans.variable} ${geistMono.variable} ${sourceSerif.variable} flex min-h-screen flex-col font-sans antialiased ${waitlist ? "ledger-waitlist" : ""}`}
       >
