@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { HeroProductTiles } from "@/components/marketing/HeroProductTiles";
 import { LandingCtaPanel } from "@/components/marketing/LandingCtaPanel";
+import { prelaunchHero, teamAnalyticsPain } from "@/lib/marketing/team-outcomes-copy";
 
 /** Ondo-forward light hero: editorial photo, display type, honest product tiles below. */
 export function EditorialHomeHero() {
@@ -31,15 +32,13 @@ export function EditorialHomeHero() {
               id="home-hero-heading"
               className="editorial-hero__headline text-balance text-4xl leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.35rem]"
             >
-              User research money that stays in its lane.
+              {prelaunchHero.headline}
             </h1>
-            <p className="max-w-xl text-pretty text-lg text-white/88">
-              Fund isolated vaults per study. Testers earn USDC when you approve their recordings. No
-              pooled brand treasury.
-            </p>
+            <p className="max-w-xl text-pretty text-lg text-white/88">{teamAnalyticsPain}</p>
+            <p className="max-w-xl text-pretty text-base text-white/75">{prelaunchHero.subhead}</p>
             <div className="flex flex-wrap items-center gap-3">
-              <Link href="/brand/studies/new" className="tf-btn-primary focus-tf">
-                Post a study
+              <Link href="/brand" className="tf-btn-primary focus-tf">
+                Run a study
               </Link>
               <Link
                 href="/tester"

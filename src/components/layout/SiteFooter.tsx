@@ -23,6 +23,9 @@ export function SiteFooter() {
             </span>
           </div>
           <nav className="flex flex-wrap items-center gap-6" aria-label="Footer">
+            <Link href="/brand" className="rounded hover:text-tf-ink focus-tf">
+              Run studies
+            </Link>
             <Link href="/guides/solana-user-testing" className="rounded hover:text-tf-ink focus-tf">
               User testing guide
             </Link>

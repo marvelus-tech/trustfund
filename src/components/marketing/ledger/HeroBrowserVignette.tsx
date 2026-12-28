@@ -340,13 +340,13 @@ function SwapViewport({
         <div className="flex h-10 items-center justify-between rounded-[0.625rem] border border-tf-line-on-white bg-tf-surface-2 px-3 text-xs text-tf-ink-3 md:h-11">
           <span>You pay</span>
           <span className="font-mono text-[0.9375rem] font-medium text-tf-ink">
-            250.00 <em className="not-italic text-tf-ink-3">USDC</em>
+            ··· <em className="not-italic text-tf-ink-3">USDC</em>
           </span>
         </div>
         <div className="mt-1.5 flex h-10 items-center justify-between rounded-[0.625rem] border border-tf-line-on-white bg-tf-surface-2 px-3 text-xs text-tf-ink-3 md:h-11">
           <span>You receive</span>
           <span className="font-mono text-[0.9375rem] font-medium text-tf-ink">
-            1.84 <em className="not-italic text-tf-ink-3">SOL</em>
+            ··· <em className="not-italic text-tf-ink-3">SOL</em>
           </span>
         </div>
         <p
@@ -588,7 +588,7 @@ function StudyApprovalModule({
         {(
           [
             { label: "Tester wallet", value: "7xKX…9pQ2", emphasis: false },
-            { label: "Escrow vault", value: "$25.00 USDC", emphasis: true },
+            { label: "Escrow vault", value: "USDC held", emphasis: true },
             { label: "Tester keeps", value: "100%", emphasis: false },
           ] as const
         ).map((row) => (
@@ -615,14 +615,14 @@ function StudyApprovalModule({
               APPROVED
             </span>
             <p className="font-mono text-[0.78rem] font-semibold tabular-nums text-tf-ink md:text-sm">
-              Releasing $25.00 USDC to tester
+              Releasing USDC to tester
             </p>
           </div>
         ) : (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <span className="inline-flex flex-wrap items-center gap-1.5 font-mono text-[0.65rem] font-medium tracking-wide text-tf-escrow md:text-xs">
               <span>ESCROW LOCKED</span>
-              <span className="font-semibold tabular-nums text-tf-ink">$25.00 USDC</span>
+              <span className="font-semibold text-tf-ink">USDC held</span>
             </span>
             <span
               className={`inline-flex h-10 shrink-0 items-center justify-center rounded-[0.625rem] bg-tf-escrow px-4 text-sm font-medium text-white transition-[transform,box-shadow] duration-150 ${
@@ -631,7 +631,7 @@ function StudyApprovalModule({
                   : ""
               }`}
             >
-              Approve &amp; Pay $25
+              Approve &amp; pay
             </span>
           </div>
         )}
@@ -641,8 +641,7 @@ function StudyApprovalModule({
 }
 
 function WalletPaidModule({ enterT, countT }: { enterT: number; countT: number }) {
-  const balanceUsd = 140 + countT * 25;
-  const balanceLabel = `$${balanceUsd.toFixed(2)} USDC`;
+  const showConfirmed = countT > 0.35;
   const enterOpacity = 0.35 + enterT * 0.65;
   const enterY = (1 - enterT) * 10;
 
@@ -667,8 +666,8 @@ function WalletPaidModule({ enterT, countT }: { enterT: number; countT: number }
           <span className="inline-flex h-6 items-center rounded-full bg-[#E8F5EE] px-2.5 font-mono text-[0.62rem] font-semibold tracking-wide text-[#0F7A4A] md:text-[0.66rem]">
             DEPOSIT CONFIRMED
           </span>
-          <p className="font-mono text-xl font-bold tabular-nums text-[#0F7A4A] md:text-2xl">
-            +$25.00 USDC
+          <p className="font-mono text-xl font-bold text-[#0F7A4A] md:text-2xl">
+            {showConfirmed ? "USDC received" : "Confirming…"}
           </p>
           <p className="text-[0.78rem] font-medium text-tf-ink-2 md:text-sm">
             USDC arrived in your wallet
@@ -678,8 +677,8 @@ function WalletPaidModule({ enterT, countT }: { enterT: number; countT: number }
         <div className="mt-5 rounded-lg border border-tf-line-on-white bg-tf-surface-2 px-3 py-3 md:mt-6">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[0.78rem] font-medium text-tf-ink-2 md:text-sm">USDC Balance</span>
-            <span className="font-mono text-[0.95rem] font-semibold tabular-nums text-tf-ink md:text-base">
-              {balanceLabel}
+            <span className="font-mono text-[0.95rem] font-semibold text-tf-ink md:text-base">
+              Updated
             </span>
           </div>
         </div>

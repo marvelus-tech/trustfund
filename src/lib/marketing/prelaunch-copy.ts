@@ -3,6 +3,14 @@
  * Single source so UI, SEO, and agents stay aligned.
  */
 
+import {
+  brandPageOutcomes,
+  prelaunchForTeams,
+  prelaunchForTesters,
+  prelaunchHero,
+  teamPaymentProtection,
+} from "@/lib/marketing/team-outcomes-copy";
+
 /** Locked monetization copy (20 Dec 2026). Plain USDC; buyer-side fee on top. */
 export const monetizationCopy = {
   asset: "Plain USDC only on Solana. No points, no token rebates.",
@@ -23,10 +31,7 @@ export const monetizationCopy = {
 
 export const prelaunchHome = {
   sectionA: {
-    headline: "Real Solana users.",
-    headlineMuted: "Paid only when approved.",
-    subhead:
-      "Vetted Solana users test products in their browser and get paid in USDC once approved.",
+    ...prelaunchHero,
     countdownLabel: "LAUNCHING SOON",
   },
   sectionB: {
@@ -104,7 +109,7 @@ export const prelaunchHome = {
       "I expected Connect here. The button was buried under the wallet menu, not on the home screen.",
     timestamp: "00:42",
     escrowPill: "HELD IN ESCROW",
-    payoutHint: "$25 USDC to tester",
+    payoutHint: "USDC paid after approval",
   },
   sectionC: {
     kicker: "Why it is different",
@@ -138,11 +143,11 @@ export const prelaunchHome = {
       {
         role: "THE TESTER",
         title: "Real Solana users, paid straight to their wallet.",
-        body: "Testers record their screen and voice on desktop, pin the moments that broke, and keep every dollar of the listed USDC once approved.",
+        body: "Testers record their screen and voice on desktop, pin the moments that broke, and receive the listed USDC once approved.",
         image: "/images/tester-recording.png",
         imageAlt: "A tester wearing headphones while testing a web app on a laptop",
         photoTag: "SCREEN + VOICE, RECORDING",
-        strip: ["5-min desktop recording", "$25 USDC per approval", "Paid to your wallet"],
+        strip: ["5-min desktop recording", "USDC on approval", "Paid to your wallet"],
       },
       {
         role: "THE TEAM RUNNING THE TEST",
@@ -151,7 +156,7 @@ export const prelaunchHome = {
         image: "/images/founder-reviewing.png",
         imageAlt: "A product lead reviewing a recorded user test session",
         photoTag: "REVIEW, AWAITING APPROVAL",
-        strip: ["Clip 00:42 pinned", "$30 USDC per approval", "Rejected slots refund"],
+        strip: ["Clip 00:42 pinned", "Pay approved sessions only", "Rejected slots refund"],
       },
     ],
   },
@@ -177,9 +182,7 @@ export const prelaunchHome = {
       { label: "Vault PDA", value: "7xK9vQ2f…m3Qp" },
       { label: "Payout tx", value: "5xK9…m3Qp" },
     ],
-    receiptFees: [
-      { label: "Tester payout", value: "$25.00 USDC", emphasis: "text-tf-escrow" },
-    ],
+    receiptFees: [{ label: "Payout status", value: "On approval", emphasis: "text-tf-escrow" }],
   },
   stepsShowcase: {
     eyebrow: "UNDER THE HOOD",
@@ -244,41 +247,25 @@ export const prelaunchHome = {
     devnetNote: "Pre-launch. Demos run on Solana devnet with test USDC",
   },
   forTesters: {
-    kicker: "For testers",
-    heading: "Real Solana users, paid to the wallet you connect.",
-    body: "Record screen and voice in your desktop browser. Pin the moments that broke. Keep every dollar of the listed USDC once a team approves the session.",
-    bullets: [
-      "Desktop browser sessions, no extension",
-      "Screen and microphone capture",
-      "$25 USDC per approved study, paid on approval",
-    ],
-    cta: "Join the tester waitlist",
+    ...prelaunchForTesters,
     image: "/images/tester-recording.png",
     imageAlt: "A tester wearing headphones while testing a web app on a laptop",
   },
   forTeams: {
-    kicker: "For teams",
-    heading: "Watch real friction. Pay only for sessions you approve.",
-    body: "Vetted Solana users try your onboarding, swap, or checkout flows. You review pinned clips and approve the recordings that delivered. Unused or rejected slots return to the study vault.",
-    bullets: [
-      "$30 USDC per approved session",
-      "Study packs: $199 for 5 sessions, $349 for 10",
-      "Founding launch pricing for the first 10 Solana teams on the waitlist",
-    ],
-    cta: "Join the brand waitlist",
+    ...prelaunchForTeams,
     image: "/images/founder-reviewing.png",
     imageAlt: "A product lead reviewing a recorded user test session",
-    moneyMapLink: "Read the full money map",
   },
 } as const;
 
 export const brandPageCopy = {
-  kicker: "Brands",
-  headline: "Fund vaults, not a black box treasury.",
-  subhead:
-    "Post remote usability tasks, lock USDC per study on Solana, and pay testers only after you review their screen and microphone recordings.",
+  kicker: "For teams",
+  headline: brandPageOutcomes.headline,
+  subhead: brandPageOutcomes.subhead,
   waitlistSubhead:
-    "Pre-launch: join the waitlist on the home page. Demos today run on Solana devnet with test USDC until we flip mainnet live.",
+    "Join the brand waitlist on the home page for launch access. Public demos use Solana devnet and test USDC until mainnet go-live.",
+  outcomes: brandPageOutcomes,
+  paymentProtection: teamPaymentProtection,
   vault: {
     kicker: "Vault model",
     heading: "One study, one vault lane",
@@ -286,10 +273,10 @@ export const brandPageCopy = {
   },
   pricing: {
     kicker: "Pricing",
-    heading: "Transparent fees like a payout line item",
-    body: `Example: ${monetizationCopy.perTesterExample} List buyer-side fee is ${monetizationCopy.listFeePercent}%. ${monetizationCopy.testerKeeps100}`,
+    heading: "Plain USDC per approved session",
+    body: "Listed buyer prices in USDC. You are charged only when you approve a recording. Unused or rejected slots refund from the study vault.",
   },
-  faqHeading: "Common brand questions",
+  faqHeading: "Common team questions",
 } as const;
 
 export const testerPageCopy = {

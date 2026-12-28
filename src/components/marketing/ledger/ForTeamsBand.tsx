@@ -43,8 +43,14 @@ export function ForTeamsBand() {
             >
               {forTeams.cta}
             </Link>
-            <Link href="/money-map" className="text-[0.9375rem] font-medium text-tf-accent-dim hover:underline focus-tf">
-              {forTeams.moneyMapLink} →
+            <Link href="/brand" className="text-[0.9375rem] font-medium text-tf-accent-dim hover:underline focus-tf">
+              {forTeams.pricingLink} →
+            </Link>
+            <Link
+              href="/tools/study-planner"
+              className="text-[0.9375rem] font-medium text-tf-accent-dim hover:underline focus-tf"
+            >
+              Study planner →
             </Link>
           </div>
         </div>

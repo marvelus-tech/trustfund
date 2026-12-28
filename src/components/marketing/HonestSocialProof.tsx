@@ -8,10 +8,10 @@ const stories = [
     cta: "Money map",
   },
   {
-    title: "Platform cut only when you pay a tester",
-    body: "Deposits into a vault are not marked up. The fee is a line item on approved payout, the same moment USDC leaves the vault.",
+    title: "Approve before USDC moves",
+    body: "Study budgets stay in isolated vaults until you approve a recording. Pricing for buyers is listed on the team page.",
     href: "/brand",
-    cta: "Brand fees",
+    cta: "Team pricing",
   },
   {
     title: "No invented logos",

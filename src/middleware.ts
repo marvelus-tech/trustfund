@@ -8,6 +8,7 @@ import {
 } from "@/lib/launch-preview";
 import { isWaitlistMode } from "@/lib/launch";
 import { validateNextPath } from "@/lib/sign-in";
+import { isWaitlistPublicTeamMarketing } from "@/lib/waitlist-public-routes";
 import { SESSION_COOKIE, type SessionPayload } from "@/lib/session";
 
 const BRAND_PREFIX = "/brand";
@@ -67,7 +68,12 @@ function withPreviewCookie(request: NextRequest, response: NextResponse): NextRe
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (isWaitlistMode() && isPersonaRoute(pathname) && !hasWaitlistPreviewUnlock(request)) {
+  if (
+    isWaitlistMode()
+    && isPersonaRoute(pathname)
+    && !isWaitlistPublicTeamMarketing(pathname)
+    && !hasWaitlistPreviewUnlock(request)
+  ) {
     const home = new URL("/", request.url);
     const ref = request.nextUrl.searchParams.get("ref");
     if (ref) home.searchParams.set("ref", ref);

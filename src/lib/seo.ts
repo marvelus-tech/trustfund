@@ -9,9 +9,9 @@ export const AUTH_ROBOTS = { index: false, follow: false } as const;
 export const descriptions = {
   layout:
     "nTrust is a Solana marketplace for unmoderated usability tests. Brands lock USDC in per-study vaults; testers record sessions and get paid on approval.",
-  home: "Join the nTrust waitlist: USDC user testing with per-study vaults on Solana. Testers record screen and mic; brands approve before payout. Devnet demos use test USDC.",
+  home: "See where Real Solana users get stuck during onboarding, swaps and deposits. Join the nTrust waitlist for USDC usability studies with per-study vaults. Devnet demos use test USDC.",
   brand:
-    "Fund an isolated USDC vault per study in plain USDC. Testers keep 100% of the listed payout; a 20% buyer-side platform fee is charged on top when you approve recordings.",
+    "Run Solana usability studies with Real Solana users. Set tasks, watch recordings, and approve sessions before USDC moves. Plain USDC pricing per approved session and study packs.",
   tester:
     "Earn USDC for Solana usability studies. Record desktop Chrome sessions with screen and microphone, keep self-custody, and get paid when brands approve.",
   howItWorks:
