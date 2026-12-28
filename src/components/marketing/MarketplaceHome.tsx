@@ -3,26 +3,67 @@ import Link from "next/link";
 import { HonestSocialProof } from "@/components/marketing/HonestSocialProof";
 import { IllustrativeQuote } from "@/components/marketing/IllustrativeQuote";
 import { EditorialHomeHero } from "@/components/marketing/EditorialHomeHero";
+import { ForTeamsBand } from "@/components/marketing/ledger/ForTeamsBand";
+import { ForTestersBand } from "@/components/marketing/ledger/ForTestersBand";
 import { VaultIsolationDiagram } from "@/components/marketing/VaultIsolationDiagram";
 import { SectionReveal } from "@/components/motion/SectionReveal";
+import {
+  teamPlannerTeaser,
+  teamSolanaPanelContrast,
+} from "@/lib/marketing/team-outcomes-copy";
 
 const steps = [
   {
     index: "01",
-    title: "Fund",
-    body: "Post tasks and move USDC from your wallet into that study's on-chain vault. No pooled treasury.",
+    title: "Set your tasks",
+    body: "Describe what Real Solana users should try. Use a script template or write your own study brief.",
   },
   {
     index: "02",
-    title: "Record",
-    body: "Testers connect a wallet, share screen and microphone, and walk through your prototype or live URL.",
+    title: "Watch recordings",
+    body: "Testers capture screen and voice on desktop while they connect wallets, swap, or deposit.",
   },
   {
     index: "03",
-    title: "Approve",
-    body: "Review recordings in the app. Approved submissions release USDC from the vault to the tester. Fee on payout only.",
+    title: "Review and approve",
+    body: "Pin where users got stuck, then approve only the sessions that helped. USDC moves after you approve.",
   },
 ] as const;
+
+function MarketplaceStartPitch() {
+  return (
+    <div className="grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-14">
+      <div className="space-y-3">
+        <p className="tf-section-label">For product teams</p>
+        <h2 className="text-2xl font-medium tracking-tight text-tf-text">
+          {teamSolanaPanelContrast}
+        </h2>
+        <p className="text-pretty text-tf-muted">{teamPlannerTeaser}</p>
+        <div className="flex flex-wrap gap-3 pt-2">
+          <Link href="/tools/study-planner" className="tf-btn-secondary focus-tf inline-flex">
+            Study planner
+          </Link>
+          <Link
+            href="/templates/wallet-onboarding-test-script"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-tf-link hover:text-tf-accent-dim focus-tf"
+          >
+            Wallet onboarding template →
+          </Link>
+        </div>
+      </div>
+      <div className="space-y-3">
+        <p className="tf-section-label">Pricing and vaults</p>
+        <p className="text-pretty text-lg text-tf-muted">
+          Buyer pricing and study packs live on the team page. Each study keeps its own USDC vault on
+          Solana until you approve payouts.
+        </p>
+        <Link href="/brand" className="tf-btn-primary focus-tf inline-flex">
+          Team pricing and workflow
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 function FullBleedSection({
   children,
@@ -48,76 +89,14 @@ export function MarketplaceHome() {
 
       <FullBleedSection className="bg-tf-subtle py-16 sm:py-20">
         <SectionReveal>
-          <div className="space-y-10">
-            <div className="max-w-2xl space-y-3">
-              <p className="tf-section-label">Audience</p>
-              <h2 id="audiences-heading" className="text-2xl font-medium tracking-tight text-tf-text">
-                Built for brands and testers
-              </h2>
-              <p className="text-pretty text-tf-muted">
-                Same chain, same USDC rails, different jobs. Pick the path that matches your wallet.
-              </p>
-            </div>
-            <div className="grid gap-6 md:grid-cols-2">
-              <article className="tf-card-elevated flex min-h-[280px] flex-col gap-4 p-6">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-tf-accent/20 bg-tf-accent/5">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
-                    <path
-                      d="M4 18h16M6 14l3-8h6l3 8M9 10h6"
-                      stroke="var(--tf-accent)"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </div>
-                <h3 className="text-lg font-medium text-tf-text">For brands</h3>
-                <ul className="list-disc space-y-2 pl-5 text-sm text-tf-muted">
-                  <li>Fund each usability study into its own vault, not a shared slush fund.</li>
-                  <li>Review screen and microphone recordings before any payout.</li>
-                  <li>20% buyer-side platform fee on top of tester payout; testers keep 100%.</li>
-                </ul>
-                <div className="mt-auto pt-2">
-                  <Link href="/brand" className="tf-btn-secondary focus-tf inline-flex">
-                    For brands
-                  </Link>
-                </div>
-              </article>
-              <article className="tf-card-elevated flex min-h-[280px] flex-col gap-4 p-6">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-tf-accent/20 bg-tf-accent/5">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
-                    <rect
-                      x="5"
-                      y="3"
-                      width="14"
-                      height="18"
-                      rx="2"
-                      stroke="var(--tf-accent)"
-                      strokeWidth="1.5"
-                    />
-                    <path
-                      d="M9 8h6M9 12h4"
-                      stroke="var(--tf-accent)"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </div>
-                <h3 className="text-lg font-medium text-tf-text">For testers</h3>
-                <ul className="list-disc space-y-2 pl-5 text-sm text-tf-muted">
-                  <li>Connect a Solana wallet and browse open studies.</li>
-                  <li>Record desktop sessions with browser screen and mic capture.</li>
-                  <li>Receive USDC when the brand approves your submission.</li>
-                </ul>
-                <div className="mt-auto pt-2">
-                  <Link href="/tester" className="tf-btn-secondary focus-tf inline-flex">
-                    For testers
-                  </Link>
-                </div>
-              </article>
-            </div>
-          </div>
+          <MarketplaceStartPitch />
         </SectionReveal>
       </FullBleedSection>
+
+      <div className="prelaunch-ledger -mx-0 space-y-0 pb-0">
+        <ForTestersBand />
+        <ForTeamsBand />
+      </div>
 
       <section aria-labelledby="steps-heading" className="space-y-10">
         <SectionReveal>

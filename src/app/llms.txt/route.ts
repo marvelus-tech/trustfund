@@ -5,6 +5,10 @@ const body = `# nTrust
 
 > nTrust runs USDC-backed remote usability studies on Solana. Brands fund isolated vaults; vetted Solana users record desktop Chrome sessions.
 
+## Teams (pricing and workflow)
+
+- ${SITE_URL}/brand
+
 ## Brand pricing (all-in USDC)
 
 - Per approved session with a vetted Solana user: $${PER_TESTER_USDC} USDC

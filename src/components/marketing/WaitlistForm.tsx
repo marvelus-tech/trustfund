@@ -381,7 +381,7 @@ function SegmentChoice({
     <button type="button" onClick={onChoose} className="ledger-segment-choice focus-tf group">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[0.625rem] bg-tf-band text-tf-ink">
         <span className="text-sm font-medium" aria-hidden>
-          {label.startsWith("Get") ? "$" : "◫"}
+          {label.startsWith("Get") ? "◎" : "◫"}
         </span>
       </span>
       <span className="min-w-0 text-left">

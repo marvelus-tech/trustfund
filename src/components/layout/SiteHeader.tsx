@@ -19,11 +19,16 @@ export function SiteHeader() {
           >
             <NTrustWordmark />
           </Link>
-          {!isMainnet() ? (
-            <span className="ledger-devnet-pill" role="status">
-              Devnet live
-            </span>
-          ) : null}
+          <nav className="flex items-center gap-5 text-sm text-tf-ink-2" aria-label="Main">
+            <Link href="/brand" className="rounded hover:text-tf-ink focus-tf">
+              Run studies
+            </Link>
+            {!isMainnet() ? (
+              <span className="ledger-devnet-pill" role="status">
+                Devnet live
+              </span>
+            ) : null}
+          </nav>
         </LedgerFrame>
       </header>
     );
