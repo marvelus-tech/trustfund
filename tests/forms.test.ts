@@ -25,6 +25,8 @@ import {
   isPlaceholderFormSlug,
 } from "../src/lib/forms/slug-shared.ts";
 import { slugifyTitle } from "../src/lib/forms/slug.ts";
+import { resolveThankYouChoiceHref } from "../src/lib/forms/thank-you-choices.ts";
+import { buildCryptoUsers2027Draft } from "../src/lib/forms/templates/crypto-users-2027.ts";
 import { createNonceValue } from "../src/lib/siws.ts";
 
 describe("nTrust Forms", () => {
@@ -321,6 +323,21 @@ describe("nTrust Forms", () => {
     assert.match(sig, /^[a-f0-9]{64}$/);
     assert.equal(assertSafeWebhookUrl("http://127.0.0.1/hook").ok, false);
     assert.equal(assertSafeWebhookUrl("https://hooks.example.com/ntrust").ok, true);
+  });
+
+  it("resolves thank-you CTAs for waitlist vs live launch", () => {
+    const thanks = buildCryptoUsers2027Draft().blocks.find((b) => b.type === "thank_you");
+    assert.ok(thanks && thanks.type === "thank_you");
+    const primary = thanks.primaryChoice;
+    assert.ok(primary);
+    assert.equal(
+      resolveThankYouChoiceHref(primary, { launched: false }),
+      "/?segment=brand&src=crypto-survey-2027#waitlist",
+    );
+    assert.equal(resolveThankYouChoiceHref(primary, { launched: true }), "/forms/new");
+    const draft = buildCryptoUsers2027Draft();
+    assert.equal(formDraftSchema.safeParse(draft).success, true);
+    assert.doesNotThrow(() => validateDraftForPublish(draft));
   });
 
   it("keeps runner copy free of banned terms", () => {

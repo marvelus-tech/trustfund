@@ -122,12 +122,13 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
           whatToTest: whatToTest.trim() || undefined,
           website,
           referredByCode,
-          source:
-            searchParams.get("src") === "chatgpt"
-              ? "chatgpt-study-planner"
-              : handoffMeta.scopeId
-                ? "study-planner-handoff"
-                : "prelaunch-home",
+          source: (() => {
+            const src = searchParams.get("src")?.trim() ?? "";
+            if (src === "chatgpt") return "chatgpt-study-planner";
+            if (src) return src.slice(0, 80);
+            if (handoffMeta.scopeId) return "study-planner-handoff";
+            return "prelaunch-home";
+          })(),
           utmSource: handoffMeta.utmSource,
           utmMedium: handoffMeta.utmMedium,
           utmCampaign: handoffMeta.utmCampaign,

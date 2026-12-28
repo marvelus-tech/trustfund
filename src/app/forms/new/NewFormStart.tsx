@@ -1,12 +1,33 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+
+import { CRYPTO_USERS_2027_TEMPLATE_ID } from "@/lib/forms/templates/crypto-users-2027";
 
 export function NewFormStart() {
   const router = useRouter();
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState(false);
+
+  async function createFromTemplate(templateId: string) {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/forms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ templateId }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Create failed");
+      router.push(`/forms/${data.form.id}/edit`);
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Create failed");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function createBlank() {
     setBusy(true);
@@ -67,6 +88,37 @@ export function NewFormStart() {
           Blank form
         </button>
       </div>
+
+      <section className="rounded-2xl border border-tf-line bg-tf-surface p-4">
+        <h2 className="text-sm font-medium text-tf-ink">Campaign templates</h2>
+        <p className="mt-1 text-sm text-tf-ink-2">
+          Owner drafts you can publish when ready. Preview without signing in on the demo route.
+        </p>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-medium text-tf-ink">Crypto users heading into 2027</p>
+            <p className="text-sm text-tf-ink-3">Six questions, dual end-screen CTAs, waitlist-aware links.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/demo/surveys/crypto-users-2027"
+              className="tf-btn-secondary text-sm focus-tf"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Preview
+            </Link>
+            <button
+              type="button"
+              className="tf-btn-primary text-sm focus-tf"
+              disabled={busy}
+              onClick={() => void createFromTemplate(CRYPTO_USERS_2027_TEMPLATE_ID)}
+            >
+              Use template
+            </button>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

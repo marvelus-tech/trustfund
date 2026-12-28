@@ -501,6 +501,127 @@ function BlockSettings({
           ))}
         </div>
       ) : null}
+      {block.type === "welcome" && "buttonLabel" in block ? (
+        <label className="block">
+          <span className="text-tf-ink-3">Start button</span>
+          <input
+            className="mt-1 w-full rounded-[10px] border border-tf-line px-2 py-1.5 focus-tf"
+            value={block.buttonLabel ?? "Start"}
+            onChange={(e) => onChange({ buttonLabel: e.target.value } as Partial<FormBlock>)}
+          />
+        </label>
+      ) : null}
+      {block.type === "thank_you" ? (
+        <ThankYouBlockSettings block={block} onChange={onChange} />
+      ) : null}
+    </div>
+  );
+}
+
+function ThankYouBlockSettings({
+  block,
+  onChange,
+}: {
+  block: Extract<FormBlock, { type: "thank_you" }>;
+  onChange: (patch: Partial<FormBlock>) => void;
+}) {
+  const updateChoice = (
+    which: "primaryChoice" | "secondaryChoice",
+    patch: Partial<NonNullable<typeof block.primaryChoice>>,
+  ) => {
+    const current = block[which] ?? { label: "" };
+    onChange({ [which]: { ...current, ...patch } } as Partial<FormBlock>);
+  };
+
+  return (
+    <div className="space-y-4 border-t border-tf-line pt-3">
+      <p className="text-xs font-medium text-tf-ink">End screen buttons</p>
+      <p className="text-xs text-tf-ink-3">
+        Set both primary and secondary for two CTAs. Use waitlist and live paths; launch mode picks
+        the right link. Leave secondary empty to keep the legacy single link and optional viral CTA.
+      </p>
+      <ChoiceFields
+        heading="Primary"
+        choice={block.primaryChoice}
+        onChange={(patch) => updateChoice("primaryChoice", patch)}
+      />
+      <ChoiceFields
+        heading="Secondary"
+        choice={block.secondaryChoice}
+        onChange={(patch) => updateChoice("secondaryChoice", patch)}
+      />
+      {!block.primaryChoice?.label || !block.secondaryChoice?.label ? (
+        <LegacyThankYouLinkFields block={block} onChange={onChange} />
+      ) : null}
+    </div>
+  );
+}
+
+function ChoiceFields({
+  heading,
+  choice,
+  onChange,
+}: {
+  heading: string;
+  choice?: Extract<FormBlock, { type: "thank_you" }>["primaryChoice"];
+  onChange: (patch: Partial<NonNullable<typeof choice>>) => void;
+}) {
+  return (
+    <fieldset className="space-y-2 rounded-lg border border-tf-line p-2">
+      <legend className="px-1 text-xs font-medium text-tf-ink-2">{heading}</legend>
+      <input
+        className="w-full rounded-[10px] border border-tf-line px-2 py-1 focus-tf"
+        placeholder="Button label"
+        value={choice?.label ?? ""}
+        onChange={(e) => onChange({ label: e.target.value })}
+      />
+      <input
+        className="w-full rounded-[10px] border border-tf-line px-2 py-1 focus-tf"
+        placeholder="Helper line (optional)"
+        value={choice?.helper ?? ""}
+        onChange={(e) => onChange({ helper: e.target.value })}
+      />
+      <input
+        className="w-full rounded-[10px] border border-tf-line px-2 py-1 font-mono text-xs focus-tf"
+        placeholder="Waitlist path (e.g. /?segment=brand#waitlist)"
+        value={choice?.waitlistHref ?? ""}
+        onChange={(e) => onChange({ waitlistHref: e.target.value || undefined })}
+      />
+      <input
+        className="w-full rounded-[10px] border border-tf-line px-2 py-1 font-mono text-xs focus-tf"
+        placeholder="After launch path (e.g. /forms/new)"
+        value={choice?.liveHref ?? ""}
+        onChange={(e) => onChange({ liveHref: e.target.value || undefined })}
+      />
+    </fieldset>
+  );
+}
+
+function LegacyThankYouLinkFields({
+  block,
+  onChange,
+}: {
+  block: Extract<FormBlock, { type: "thank_you" }>;
+  onChange: (patch: Partial<FormBlock>) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <label className="block">
+        <span className="text-tf-ink-3">Legacy button label</span>
+        <input
+          className="mt-1 w-full rounded-[10px] border border-tf-line px-2 py-1.5 focus-tf"
+          value={block.linkLabel ?? ""}
+          onChange={(e) => onChange({ linkLabel: e.target.value } as Partial<FormBlock>)}
+        />
+      </label>
+      <label className="block">
+        <span className="text-tf-ink-3">Legacy button URL</span>
+        <input
+          className="mt-1 w-full rounded-[10px] border border-tf-line px-2 py-1.5 font-mono text-xs focus-tf"
+          value={block.linkHref ?? ""}
+          onChange={(e) => onChange({ linkHref: e.target.value } as Partial<FormBlock>)}
+        />
+      </label>
     </div>
   );
 }
