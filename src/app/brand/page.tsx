@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { LedgerFrame } from "@/components/marketing/ledger/LedgerFrame";
 import { PreLaunchPersonaBanner } from "@/components/marketing/PreLaunchPersonaBanner";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { PersonaConnectCta } from "@/components/marketing/PersonaConnectCta";
@@ -52,7 +53,8 @@ export default function BrandMarketingPage() {
   const outcomes = copy.outcomes;
 
   return (
-    <article className="space-y-16 pb-4">
+    <LedgerFrame className="space-y-16 py-8 pb-4">
+    <article className="space-y-16">
       <PreLaunchPersonaBanner />
       <header className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-14">
         <div className="space-y-4">
@@ -187,5 +189,6 @@ export default function BrandMarketingPage() {
       </section>
 
     </article>
+    </LedgerFrame>
   );
 }
