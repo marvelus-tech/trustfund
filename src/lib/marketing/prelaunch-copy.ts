@@ -143,7 +143,7 @@ export const prelaunchHome = {
       {
         role: "THE TESTER",
         title: "Real Solana users, paid straight to their wallet.",
-        body: "Testers record their screen and voice on desktop, pin the moments that broke, and keep every dollar of the listed USDC once approved.",
+        body: "Testers record their screen and voice on desktop, pin the moments that broke, and receive the listed USDC once approved.",
         image: "/images/tester-recording.png",
         imageAlt: "A tester wearing headphones while testing a web app on a laptop",
         photoTag: "SCREEN + VOICE, RECORDING",
