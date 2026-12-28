@@ -46,12 +46,7 @@ export function PreLaunchHome() {
           <div className="flex flex-col justify-center">
             <h1 id="prelaunch-hero-heading" className="ledger-display-h1 text-pretty">
               {sectionA.headline}
-              <br />
-              <span className="text-tf-ink-2">{sectionA.headlineMuted}</span>
             </h1>
-            <p className="mt-5 max-w-xl text-[1.1875rem] leading-[1.85rem] tracking-tight text-tf-ink-2">
-              {sectionA.subhead}
-            </p>
             <div className="mt-6 lg:hidden">
               <HeroBrowserVignette />
             </div>

@@ -1,7 +1,6 @@
 /** Team-facing outcome messaging (landing + /brand). Slice per surface to avoid repetition. */
 
-export const teamOutcomeLead =
-  "See where real Solana users get stuck during onboarding, swaps and deposits." as const;
+export const teamOutcomeLead = "See where Solana users get stuck on your product." as const;
 
 export const teamAnalyticsPain =
   "Your analytics show where people drop off. Recorded sessions show why." as const;
@@ -10,12 +9,12 @@ export const teamSolanaPanelContrast =
   "Test with people who already use Solana wallets, without spending days recruiting them." as const;
 
 export const teamPlannerTeaser =
-  "Start with a ready-made test for your wallet onboarding or swap flow." as const;
+  "Use the study planner or optional script templates when you want a starting point." as const;
 
 export const teamWorkflowSteps = [
   {
     title: "Set your tasks",
-    body: "Describe what Real Solana users should try: connect a wallet, swap, or deposit. Use a script template or write your own.",
+    body: "Describe what testers should try on your product. Use a template or write your own.",
   },
   {
     title: "Watch recorded sessions",
@@ -32,18 +31,15 @@ export const teamPaymentProtection =
 
 export const prelaunchHero = {
   headline: teamOutcomeLead,
-  headlineMuted: "Paid only when you approve.",
-  subhead:
-    "nTrust is native to Solana: vetted users who already have wallets record real flows while you see where onboarding, swaps and deposits break.",
 } as const;
 
 export const prelaunchForTeams = {
   kicker: "For teams",
   heading: teamAnalyticsPain,
-  body: `${teamSolanaPanelContrast} Set tasks, watch recordings, and approve the sessions that help your product.`,
+  body: teamSolanaPanelContrast,
   bullets: [
-    "Pin moments where users hesitated or misunderstood",
-    "Isolated USDC vault per study on Solana",
+    "Set tasks, watch recordings, approve what helps",
+    teamPaymentProtection,
     teamPlannerTeaser,
   ],
   cta: "Join the brand waitlist",
@@ -52,29 +48,23 @@ export const prelaunchForTeams = {
 
 export const prelaunchForTesters = {
   kicker: "For testers",
-  heading: "Real Solana users, paid straight to their wallet.",
-    body: "Record screen and voice in your desktop browser. Pin the moments that broke. Receive the listed USDC in your wallet once a team approves the session.",
+  heading: "Real Solana users, paid to your wallet.",
+  body: "Record screen and voice on desktop. Pin what broke. Receive listed USDC once a team approves.",
   bullets: [
     "Desktop browser sessions, no extension",
     "Screen and microphone capture",
-    "USDC paid to your wallet once approved",
+    "USDC paid after approval",
   ],
   cta: "Join the tester waitlist",
 } as const;
 
 export const brandPageOutcomes = {
-  headline: "Run studies with Real Solana users.",
-  subhead: teamOutcomeLead,
-  painHeading: "Drop-off in metrics, friction on video",
+  headline: "Run studies with Solana users.",
+  subhead: teamSolanaPanelContrast,
+  painHeading: "Metrics and recordings",
   painBody: teamAnalyticsPain,
-  contrastHeading: "Skip generic panel recruiting",
-  contrastBody: teamSolanaPanelContrast,
-  nativeNote:
-    "nTrust runs on Solana: testers connect the wallets they already use, so onboarding and swap flows are tested in realistic conditions.",
-  workflowHeading: "How research runs on nTrust",
-  workflowIntro:
-    "Work in the order product teams actually think: tasks first, evidence second, payouts last.",
-  plannerHeading: "Start from a template",
-  plannerBody:
-    "The study planner helps you scope tasks and sample size. Script templates cover wallet onboarding, swaps, and similar flows.",
+  workflowHeading: "How research runs",
+  workflowIntro: "Tasks, evidence, then payouts.",
+  plannerHeading: "Planner and templates",
+  plannerBody: teamPlannerTeaser,
 } as const;

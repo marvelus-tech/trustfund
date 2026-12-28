@@ -56,31 +56,21 @@ export default function BrandMarketingPage() {
     <LedgerFrame className="space-y-16 py-8 pb-4">
     <article className="space-y-16">
       <PreLaunchPersonaBanner />
-      <header className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-14">
-        <div className="space-y-4">
-          <p className="tf-section-label">{copy.kicker}</p>
-          <h1 className="text-4xl font-medium leading-[1.1] tracking-tight text-tf-text sm:text-5xl">
-            {copy.headline}
-          </h1>
-          <p className="text-pretty text-lg text-tf-muted lg:hidden">{copy.subhead}</p>
-        </div>
-        <p className="text-pretty text-lg text-tf-muted lg:pt-8">
-          {waitlist ? copy.waitlistSubhead : copy.subhead}
+      <header className="max-w-2xl space-y-4">
+        <p className="tf-section-label">{copy.kicker}</p>
+        <h1 className="text-4xl font-medium leading-[1.1] tracking-tight text-tf-text sm:text-5xl">
+          {copy.headline}
+        </h1>
+        <p className="text-pretty text-lg text-tf-muted">
+          {waitlist ? copy.waitlistSubhead : outcomes.subhead}
         </p>
       </header>
 
-      <section aria-labelledby="pain-heading" className="grid gap-10 lg:grid-cols-2 lg:gap-14">
-        <div className="space-y-3">
-          <p className="tf-section-label">{outcomes.painHeading}</p>
-          <h2 id="pain-heading" className="text-2xl font-medium tracking-tight text-tf-text">
-            {outcomes.painBody}
-          </h2>
-          <p className="text-pretty text-tf-muted">{outcomes.nativeNote}</p>
-        </div>
-        <div className="space-y-3">
-          <p className="tf-section-label">{outcomes.contrastHeading}</p>
-          <p className="text-pretty text-lg text-tf-muted">{outcomes.contrastBody}</p>
-        </div>
+      <section aria-labelledby="pain-heading" className="max-w-2xl space-y-3">
+        <p className="tf-section-label">{outcomes.painHeading}</p>
+        <h2 id="pain-heading" className="text-2xl font-medium tracking-tight text-tf-text">
+          {outcomes.painBody}
+        </h2>
       </section>
 
       <TeamResearchWorkflow

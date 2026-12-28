@@ -21,7 +21,7 @@ const steps = [
   {
     index: "02",
     title: "Watch recordings",
-    body: "Testers capture screen and voice on desktop while they connect wallets, swap, or deposit.",
+    body: "Testers capture screen and voice on desktop while they use your product.",
   },
   {
     index: "03",
@@ -47,15 +47,14 @@ function MarketplaceStartPitch() {
             href="/templates/wallet-onboarding-test-script"
             className="inline-flex min-h-11 items-center text-sm font-medium text-tf-link hover:text-tf-accent-dim focus-tf"
           >
-            Wallet onboarding template →
+            Script templates →
           </Link>
         </div>
       </div>
       <div className="space-y-3">
         <p className="tf-section-label">Pricing and vaults</p>
-        <p className="text-pretty text-lg text-tf-muted">
-          Buyer pricing and study packs live on the team page. Each study keeps its own USDC vault on
-          Solana until you approve payouts.
+        <p className="text-pretty text-tf-muted">
+          Buyer pricing lives on the team page. Each study has its own USDC vault until you approve.
         </p>
         <Link href="/brand" className="tf-btn-primary focus-tf inline-flex">
           Team pricing and workflow
