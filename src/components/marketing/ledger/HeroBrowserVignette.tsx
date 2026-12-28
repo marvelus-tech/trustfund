@@ -247,7 +247,7 @@ export function HeroBrowserVignette() {
         </div>
 
         <div className="mt-4 border-t border-[#DCD6C9]/80 pt-3" id={controlsId} role="tablist" aria-label="Preview beats">
-          <div className="flex flex-nowrap gap-0.5 md:gap-3">
+          <div className="flex flex-wrap items-end justify-start gap-x-4 gap-y-2 md:gap-x-5">
             {BEAT_LABELS.map((label, index) => {
               const i = index as BeatIndex;
               const active = beat === i;
@@ -260,11 +260,11 @@ export function HeroBrowserVignette() {
                   role="tab"
                   aria-selected={active}
                   id={`${controlsId}-tab-${index}`}
-                  className="group flex min-w-0 flex-1 flex-col gap-1 rounded-md px-0.5 py-1 text-left focus-tf md:gap-1.5 md:px-1"
+                  className="group flex w-max max-w-full flex-none flex-col gap-1 rounded-md py-1 text-left focus-tf md:gap-1.5"
                   onClick={() => jumpToBeat(i)}
                 >
                   <span
-                    className={`truncate whitespace-nowrap text-[0.56rem] font-medium tracking-wide transition-colors sm:text-[0.62rem] md:text-[0.72rem] ${
+                    className={`whitespace-nowrap text-[0.62rem] font-medium tracking-wide transition-colors sm:text-[0.68rem] md:text-[0.72rem] ${
                       active ? "text-tf-ink" : "text-tf-ink-3 group-hover:text-tf-ink-2"
                     }`}
                   >

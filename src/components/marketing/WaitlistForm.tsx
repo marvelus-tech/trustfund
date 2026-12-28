@@ -11,6 +11,7 @@ import {
   referralUrlForCode,
 } from "@/lib/waitlist-referral-shared";
 import type { WaitlistSegmentInput } from "@/lib/waitlist-schema";
+import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/heroicons";
 
 const { sectionB } = prelaunchHome;
 
@@ -56,11 +57,11 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
   }>({});
 
   const stepPanelId = useId();
-  const stepFocusRef = useRef<HTMLButtonElement>(null);
+  const emailInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (wizardStep !== 2) return;
-    const id = requestAnimationFrame(() => stepFocusRef.current?.focus());
+    const id = requestAnimationFrame(() => emailInputRef.current?.focus());
     return () => cancelAnimationFrame(id);
   }, [wizardStep, segment]);
 
@@ -202,22 +203,14 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
               />
             </div>
           </fieldset>
-          <p className="flex items-center justify-center gap-1.5 border-t border-tf-line-on-white pt-3 text-center font-mono text-[0.6875rem] tracking-wide text-tf-ink-3">
-            <LockIcon />
+          <p className="border-t border-tf-line-on-white pt-3 text-center font-mono text-[0.6875rem] tracking-wide text-tf-ink-3">
             {sectionB.footnote}
           </p>
         </MotionPanel>
       ) : (
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           <MotionPanel key="step2" id={stepPanelId} className="space-y-4 border-t-0">
-            <Step2Header
-              stepFocusRef={stepFocusRef}
-              onBack={() => {
-                setWizardStep(1);
-                setError(null);
-                setState("idle");
-              }}
-            />
+            <Step2Header />
 
             {segment === "tester" ? (
               <MotionPanel className="space-y-4">
@@ -226,6 +219,7 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
                     {sectionB.fields.tester.email}
                   </span>
                   <input
+                    ref={emailInputRef}
                     type="email"
                     name="email"
                     autoComplete="email"
@@ -257,6 +251,7 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
                     {sectionB.fields.brand.email}
                   </span>
                   <input
+                    ref={emailInputRef}
                     type="email"
                     name="email"
                     autoComplete="work email"
@@ -311,17 +306,32 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
               </p>
             ) : null}
 
-            <button
-              type="submit"
-              disabled={state === "loading"}
-              className="ledger-btn-primary mt-1 focus-tf"
-            >
-              {state === "loading"
-                ? "Joining…"
-                : segment === "brand"
-                  ? sectionB.submitBrand
-                  : sectionB.submitTester}
-            </button>
+            <div className="mt-1 flex items-stretch gap-2.5">
+              <button
+                type="button"
+                className="ledger-btn-back focus-tf"
+                onClick={() => {
+                  setWizardStep(1);
+                  setError(null);
+                  setState("idle");
+                }}
+                aria-label="Back"
+                title="Back"
+              >
+                <ChevronLeftIcon size={20} className="shrink-0 text-tf-ink" />
+              </button>
+              <button
+                type="submit"
+                disabled={state === "loading"}
+                className="ledger-btn-primary ledger-btn-primary-flex min-w-0 flex-1 text-pretty leading-snug"
+              >
+                {state === "loading"
+                  ? "Joining…"
+                  : segment === "brand"
+                    ? sectionB.submitBrand
+                    : sectionB.submitTester}
+              </button>
+            </div>
             <p className="text-center font-mono text-[0.6875rem] tracking-wide text-tf-ink-3">
               {sectionB.trustMicro}
             </p>
@@ -332,26 +342,9 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
   );
 }
 
-function Step2Header({
-  stepFocusRef,
-  onBack,
-}: {
-  stepFocusRef: React.RefObject<HTMLButtonElement | null>;
-  onBack: () => void;
-}) {
+function Step2Header() {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-tf-line-on-white pb-3">
-      <div className="space-y-0.5">
-        <button
-          ref={stepFocusRef}
-          type="button"
-          className="inline-flex items-center gap-1 text-sm font-medium text-tf-accent-dim hover:text-tf-accent focus-tf"
-          onClick={onBack}
-        >
-          <span aria-hidden>←</span> {sectionB.backLabel}
-        </button>
-        <p className="text-[0.8125rem] text-tf-ink-2">Step 2 of 2 · enter your details</p>
-      </div>
+    <div className="flex items-center justify-end border-b border-tf-line-on-white pb-3">
       <StepProgress step={2} />
     </div>
   );
@@ -398,18 +391,7 @@ function SegmentChoice({
         <span className="ledger-segment-choice-label">{label}</span>
         <span className="ledger-segment-choice-hint">{hint}</span>
       </span>
-      <span className="ledger-segment-arrow" aria-hidden>
-        →
-      </span>
+      <ChevronRightIcon size={20} className="ledger-segment-chevron shrink-0" aria-hidden />
     </button>
-  );
-}
-
-function LockIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-      <rect x="4" y="10" width="16" height="11" rx="2" />
-      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-    </svg>
   );
 }

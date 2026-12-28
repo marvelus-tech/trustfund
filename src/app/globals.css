@@ -438,7 +438,15 @@ body.ledger-waitlist {
 }
 
 .ledger-btn-primary {
-  @apply inline-flex h-12 w-full items-center justify-center rounded-[10px] bg-tf-accent text-[0.9375rem] font-semibold text-white shadow-[0_1px_2px_rgba(17,20,24,0.08)] transition-[background-color,box-shadow] duration-150 focus-tf hover:bg-tf-accent-dim hover:shadow-[0_2px_8px_rgba(39,117,202,0.35)] disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex h-12 w-full items-center justify-center rounded-[10px] bg-tf-accent px-3 text-[0.9375rem] font-semibold text-white shadow-[0_1px_2px_rgba(17,20,24,0.08)] transition-[background-color,box-shadow] duration-150 focus-tf hover:bg-tf-accent-dim hover:shadow-[0_2px_8px_rgba(39,117,202,0.35)] disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.ledger-btn-primary-flex {
+  @apply w-auto max-sm:text-[0.875rem] max-sm:leading-tight;
+}
+
+.ledger-btn-back {
+  @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] border-2 border-tf-line-strong bg-white text-tf-ink shadow-[var(--tf-shadow-1)] transition-[border-color,background-color,box-shadow] duration-150 focus-tf hover:border-tf-accent hover:bg-tf-surface-2 hover:shadow-[var(--tf-shadow-2)];
 }
 
 .ledger-btn-ink {
@@ -465,13 +473,13 @@ body.ledger-waitlist {
   @apply mt-0.5 block text-[0.8125rem] font-normal leading-snug text-tf-ink-2;
 }
 
-.ledger-segment-arrow {
-  @apply ml-auto shrink-0 text-lg font-medium leading-none text-tf-accent-dim transition-transform duration-150;
+.ledger-segment-chevron {
+  @apply ml-auto text-tf-ink transition-transform duration-150 motion-reduce:transition-none;
 }
 
-.ledger-segment-choice:hover .ledger-segment-arrow,
-.ledger-segment-choice:focus-visible .ledger-segment-arrow {
-  @apply translate-x-0.5 text-tf-accent;
+.ledger-segment-choice:hover .ledger-segment-chevron,
+.ledger-segment-choice:focus-visible .ledger-segment-chevron {
+  @apply translate-x-0.5 text-tf-accent-dim motion-reduce:translate-x-0;
 }
 
 .ledger-step-prog i {
