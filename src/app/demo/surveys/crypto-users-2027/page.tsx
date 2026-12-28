@@ -19,11 +19,8 @@ export default function CryptoUsers2027DemoPage() {
   return (
     <div className="min-h-screen bg-tf-paper px-4 py-10">
       <div className="mx-auto mb-8 max-w-2xl">
-        <p className="font-mono text-xs uppercase tracking-[0.14em] text-tf-ink-3">Campaign preview</p>
+        <p className="font-mono text-xs uppercase tracking-[0.14em] text-tf-ink-3">nTrust Forms</p>
         <h1 className="mt-1 text-xl font-medium text-tf-ink">{CRYPTO_USERS_2027_TITLE}</h1>
-        <p className="mt-2 text-sm text-tf-ink-3">
-          Interactive walkthrough only. Answers are not saved.
-        </p>
       </div>
       <FormRunner
         slug="crypto-users-2027-preview"

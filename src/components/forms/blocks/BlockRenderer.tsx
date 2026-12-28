@@ -110,12 +110,18 @@ export function BlockRenderer({
                     }
                   }}
                 >
-                  <span className="font-medium text-tf-ink">{opt.label}</span>
-                  {opt.description ? (
-                    <span className="mt-1 block text-sm text-tf-ink-2">{opt.description}</span>
-                  ) : null}
-                  <span className="mt-1 block font-mono text-xs text-tf-ink-3">
-                    {idx < 9 ? `${idx + 1}` : ""}
+                  <span className="flex w-full items-center justify-between gap-3">
+                    <span className="min-w-0 flex-1 text-left">
+                      <span className="font-medium text-tf-ink">{opt.label}</span>
+                      {opt.description ? (
+                        <span className="mt-1 block text-sm text-tf-ink-2">{opt.description}</span>
+                      ) : null}
+                    </span>
+                    {idx < 9 ? (
+                      <span className="hidden shrink-0 font-mono text-xs text-tf-ink-3 md:inline">
+                        {idx + 1}
+                      </span>
+                    ) : null}
                   </span>
                 </button>
               );

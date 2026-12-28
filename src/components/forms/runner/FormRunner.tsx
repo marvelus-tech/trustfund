@@ -238,7 +238,7 @@ export function FormRunner({
     <div className={`mx-auto max-w-2xl ${embed ? "py-2" : ""}`}>
       {preview ? (
         <p className="mb-4 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-tf-ink-3">
-          Owner preview · nothing is saved
+          Preview only
         </p>
       ) : null}
       {agentJsonUrl ? (
@@ -265,9 +265,13 @@ export function FormRunner({
           {currentBlock.type !== "welcome" &&
           currentBlock.type !== "thank_you" &&
           !done ? (
-            <div className="mt-8 flex items-center justify-between gap-4">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="hidden font-mono text-xs text-tf-ink-3 md:block">Press Enter to continue</p>
-              <button type="button" className="tf-btn-primary focus-tf" onClick={() => void advance()}>
+              <button
+                type="button"
+                className="tf-btn-primary w-full focus-tf sm:w-auto"
+                onClick={() => void advance()}
+              >
                 Continue
               </button>
             </div>
@@ -310,7 +314,7 @@ function StudySheetRunner({
     <div className="mx-auto max-w-3xl rounded-2xl border border-tf-line bg-tf-surface p-6 md:p-8">
       {preview ? (
         <p className="mb-4 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-tf-ink-3">
-          Owner preview · nothing is saved
+          Preview only
         </p>
       ) : null}
       <div className="divide-y divide-tf-line">
