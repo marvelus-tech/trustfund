@@ -180,33 +180,36 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
   }
 
   return (
-    <div id="waitlist" className="ledger-waitlist-card max-w-[36rem]">
+    <div id="waitlist" className="ledger-waitlist-card max-w-[36rem]" data-waitlist-form>
       {wizardStep === 1 ? (
-        <MotionPanel key="step1" className="space-y-3.5">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xl font-medium tracking-tight text-tf-ink">{sectionB.title}</h2>
+        <MotionPanel key="step1" className="space-y-4">
+          <div className="flex items-center justify-between gap-3 border-b border-tf-line-on-white pb-3">
+            <h2 className="text-xl font-semibold tracking-tight text-tf-ink">{sectionB.title}</h2>
             <StepProgress step={1} />
           </div>
-          <MotionPanel role="radiogroup" aria-label={sectionB.title} className="space-y-2.5">
-            <SegmentChoice
-              label={sectionB.tabs.tester.label}
-              hint={sectionB.tabs.tester.hint}
-              onChoose={() => chooseSegment("tester")}
-            />
-            <SegmentChoice
-              label={sectionB.tabs.brand.label}
-              hint={sectionB.tabs.brand.hint}
-              onChoose={() => chooseSegment("brand")}
-            />
-          </MotionPanel>
-          <p className="flex items-center justify-center gap-1.5 text-center font-mono text-[0.6875rem] tracking-wide text-tf-ink-3">
+          <fieldset className="ledger-waitlist-fieldset">
+            <legend className="ledger-waitlist-legend">Choose one to continue</legend>
+            <div className="flex flex-col gap-2.5" role="group">
+              <SegmentChoice
+                label={sectionB.tabs.tester.label}
+                hint={sectionB.tabs.tester.hint}
+                onChoose={() => chooseSegment("tester")}
+              />
+              <SegmentChoice
+                label={sectionB.tabs.brand.label}
+                hint={sectionB.tabs.brand.hint}
+                onChoose={() => chooseSegment("brand")}
+              />
+            </div>
+          </fieldset>
+          <p className="flex items-center justify-center gap-1.5 border-t border-tf-line-on-white pt-3 text-center font-mono text-[0.6875rem] tracking-wide text-tf-ink-3">
             <LockIcon />
             {sectionB.footnote}
           </p>
         </MotionPanel>
       ) : (
         <form onSubmit={onSubmit} noValidate className="space-y-4">
-          <MotionPanel key="step2" id={stepPanelId} className="space-y-4">
+          <MotionPanel key="step2" id={stepPanelId} className="space-y-4 border-t-0">
             <Step2Header
               stepFocusRef={stepFocusRef}
               onBack={() => {
@@ -308,7 +311,11 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
               </p>
             ) : null}
 
-            <button type="submit" disabled={state === "loading"} className="ledger-btn-primary focus-tf">
+            <button
+              type="submit"
+              disabled={state === "loading"}
+              className="ledger-btn-primary mt-1 focus-tf"
+            >
               {state === "loading"
                 ? "Joining…"
                 : segment === "brand"
@@ -333,15 +340,18 @@ function Step2Header({
   onBack: () => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <button
-        ref={stepFocusRef}
-        type="button"
-        className="font-mono text-xs font-medium tracking-[0.08em] text-tf-accent-dim hover:underline focus-tf"
-        onClick={onBack}
-      >
-        ← {sectionB.backLabel}
-      </button>
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-tf-line-on-white pb-3">
+      <div className="space-y-0.5">
+        <button
+          ref={stepFocusRef}
+          type="button"
+          className="inline-flex items-center gap-1 text-sm font-medium text-tf-accent-dim hover:text-tf-accent focus-tf"
+          onClick={onBack}
+        >
+          <span aria-hidden>←</span> {sectionB.backLabel}
+        </button>
+        <p className="text-[0.8125rem] text-tf-ink-2">Step 2 of 2 · enter your details</p>
+      </div>
       <StepProgress step={2} />
     </div>
   );
@@ -378,15 +388,15 @@ function SegmentChoice({
   onChoose: () => void;
 }) {
   return (
-    <button type="button" onClick={onChoose} className="ledger-segment-choice focus-tf group">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[0.625rem] bg-tf-band text-tf-ink">
-        <span className="text-sm font-medium" aria-hidden>
-          {label.startsWith("Get") ? "◎" : "◫"}
-        </span>
-      </span>
-      <span className="min-w-0 text-left">
-        <span className="block text-[0.97rem] font-medium leading-snug text-tf-ink">{label}</span>
-        <span className="mt-0.5 block text-[0.84rem] text-tf-ink-2">{hint}</span>
+    <button
+      type="button"
+      onClick={onChoose}
+      className="ledger-segment-choice group"
+      aria-label={`${label}. ${hint}`}
+    >
+      <span className="min-w-0 flex-1 text-left">
+        <span className="ledger-segment-choice-label">{label}</span>
+        <span className="ledger-segment-choice-hint">{hint}</span>
       </span>
       <span className="ledger-segment-arrow" aria-hidden>
         →
