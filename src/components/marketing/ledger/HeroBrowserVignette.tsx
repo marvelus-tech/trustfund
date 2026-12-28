@@ -39,6 +39,12 @@ const BEAT4_MS = {
 } as const;
 const BEAT_LABELS = ["Testing", "Voice note", "Approved", "Wallet paid"] as const;
 
+/** Rounded once so Node SSR and the browser hydrate the same bar heights. */
+const WAVE_BAR_HEIGHTS_PX = Array.from({ length: 48 }, (_, i) => {
+  const h = 4 + Math.abs(Math.sin(i * 0.37) + Math.cos(i * 0.11)) * 10;
+  return `${h.toFixed(2)}px`;
+});
+
 const STAGE_HEIGHT_CLASS = "h-[28.125rem] md:h-[24.625rem]";
 
 type BeatIndex = 0 | 1 | 2 | 3;
@@ -488,8 +494,7 @@ function WaveformBars({
     <div className="absolute inset-0 flex items-center gap-0.5" aria-hidden>
       <span className="absolute left-0 right-0 top-[0.8rem] h-1 rounded-sm bg-[#D3CCBF]" />
       <div className="relative z-[1] flex h-7 w-full items-center gap-0.5">
-        {Array.from({ length: 48 }, (_, i) => {
-          const h = 4 + Math.abs(Math.sin(i * 0.37) + Math.cos(i * 0.11)) * 10;
+        {WAVE_BAR_HEIGHTS_PX.map((barHeight, i) => {
           const played = i <= playedThrough;
           return (
             <i
@@ -499,7 +504,7 @@ function WaveformBars({
               } ${playing ? "hero-wave-bar--active" : ""}`}
               style={
                 {
-                  "--bar-h": `${h}px`,
+                  "--bar-h": barHeight,
                   animationDelay: playing ? `${(i % 12) * 45}ms` : undefined,
                 } as CSSProperties
               }
