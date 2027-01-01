@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { forwardRef, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
@@ -41,11 +42,24 @@ function isWaitlistSegment(value: string | null): value is WaitlistSegmentInput 
 
 const SEGMENTS: WaitlistSegmentInput[] = ["tester", "brand"];
 
-export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: WaitlistSegmentInput }) {
+type WaitlistFormProps = {
+  defaultSegment?: WaitlistSegmentInput;
+  variant?: "home" | "testers";
+  waitlistTitle?: string;
+};
+
+export function WaitlistForm({
+  defaultSegment = "tester",
+  variant = "home",
+  waitlistTitle,
+}: WaitlistFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [segment, setSegment] = useState<WaitlistSegmentInput | null>(null);
-  const [formRevealed, setFormRevealed] = useState(false);
+  const testerOnly = variant === "testers";
+  const [segment, setSegment] = useState<WaitlistSegmentInput | null>(
+    testerOnly ? "tester" : null,
+  );
+  const [formRevealed, setFormRevealed] = useState(testerOnly);
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
@@ -158,11 +172,13 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
           website,
           referredByCode,
           source:
-            searchParams.get("src") === "chatgpt"
-              ? "chatgpt-study-planner"
-              : handoffMeta.scopeId
-                ? "study-planner-handoff"
-                : "prelaunch-home",
+            variant === "testers"
+              ? "testers-landing"
+              : searchParams.get("src") === "chatgpt"
+                ? "chatgpt-study-planner"
+                : handoffMeta.scopeId
+                  ? "study-planner-handoff"
+                  : "prelaunch-home",
           utmSource: handoffMeta.utmSource,
           utmMedium: handoffMeta.utmMedium,
           utmCampaign: handoffMeta.utmCampaign,
@@ -225,44 +241,54 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
 
   return (
     <div id="waitlist" className="ledger-waitlist-card waitlist-form-shell max-w-[36rem]" data-waitlist-form>
-      <h2 className="mb-4 text-xl font-semibold tracking-tight text-tf-ink">{sectionB.title}</h2>
+      <h2 className="mb-4 text-xl font-semibold tracking-tight text-tf-ink">
+        {waitlistTitle ?? sectionB.title}
+      </h2>
       <form onSubmit={onSubmit} noValidate className="space-y-4">
-        <div
-          className="waitlist-role-tray"
-          role="radiogroup"
-          id={roleGroupId}
-          aria-labelledby={`${roleGroupId}-label`}
-          onKeyDown={onRoleKeyDown}
-        >
-          <span id={`${roleGroupId}-label`} className="sr-only">
-            Choose your waitlist role
-          </span>
-          <RoleCardWrap>
-            <RoleCard
-              ref={testerCardRef}
-              segment="tester"
-              label={sectionB.tabs.tester.label}
-              hint={sectionB.tabs.tester.hint}
-              primaryValue={ROLE_META.tester.primaryValue}
-              secondaryValue={ROLE_META.tester.secondaryValue}
-              selected={segment === "tester"}
-              onSelect={() => selectSegment("tester")}
-            />
-          </RoleCardWrap>
-          <RoleCardWrap>
-            <RoleCard
-              ref={brandCardRef}
-              segment="brand"
-              label={sectionB.tabs.brand.label}
-              hint={sectionB.tabs.brand.hint}
-              primaryValue={ROLE_META.brand.primaryValue}
-              secondaryValue={ROLE_META.brand.secondaryValue}
-              selected={segment === "brand"}
-              onSelect={() => selectSegment("brand")}
-            />
-          </RoleCardWrap>
-          <p className="waitlist-role-reassurance">{sectionB.footnote}</p>
-        </div>
+        {testerOnly ? null : (
+          <div
+            className="waitlist-role-tray"
+            role="radiogroup"
+            id={roleGroupId}
+            aria-labelledby={`${roleGroupId}-label`}
+            onKeyDown={onRoleKeyDown}
+          >
+            <span id={`${roleGroupId}-label`} className="sr-only">
+              Choose your waitlist role
+            </span>
+            <RoleCardWrap>
+              <RoleCard
+                ref={testerCardRef}
+                segment="tester"
+                label={sectionB.tabs.tester.label}
+                hint={sectionB.tabs.tester.hint}
+                primaryValue={ROLE_META.tester.primaryValue}
+                secondaryValue={ROLE_META.tester.secondaryValue}
+                selected={segment === "tester"}
+                onSelect={() => selectSegment("tester")}
+              />
+              <Link
+                href="/testers"
+                className="mt-2 block text-center text-sm font-medium text-tf-accent-dim underline-offset-2 hover:underline focus-tf"
+              >
+                See paid tester benefits
+              </Link>
+            </RoleCardWrap>
+            <RoleCardWrap>
+              <RoleCard
+                ref={brandCardRef}
+                segment="brand"
+                label={sectionB.tabs.brand.label}
+                hint={sectionB.tabs.brand.hint}
+                primaryValue={ROLE_META.brand.primaryValue}
+                secondaryValue={ROLE_META.brand.secondaryValue}
+                selected={segment === "brand"}
+                onSelect={() => selectSegment("brand")}
+              />
+            </RoleCardWrap>
+            <p className="waitlist-role-reassurance">{sectionB.footnote}</p>
+          </div>
+        )}
 
         <div
           id={fieldsId}

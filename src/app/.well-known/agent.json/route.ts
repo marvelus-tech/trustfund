@@ -32,6 +32,8 @@ export async function GET() {
       launch_status: `${base}/api/launch/status`,
       waitlist_submit: `${base}/api/waitlist`,
       waitlist_export: `${base}/api/admin/waitlist`,
+      testers_landing: `${base}/testers`,
+      testers_agent: `${base}/testers/agent.json`,
     },
   });
 }

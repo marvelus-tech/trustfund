@@ -35,7 +35,7 @@ export function ForTestersBand() {
             ))}
           </ul>
           <Link
-            href="/?segment=tester#waitlist"
+            href="/testers#waitlist"
             className="ledger-btn-primary mt-8 inline-flex h-[3.25rem] items-center px-7 focus-tf"
           >
             {forTesters.cta}

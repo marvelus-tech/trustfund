@@ -32,7 +32,8 @@ const body = `# nTrust
 ## Waitlist
 
 - Brand waitlist: ${SITE_URL}/?segment=brand#waitlist
-- Tester waitlist: ${SITE_URL}/?segment=tester#waitlist
+- Tester waitlist: ${SITE_URL}/testers
+- Tester agent descriptor: ${SITE_URL}/testers/agent.json
 
 ## Policies
 
