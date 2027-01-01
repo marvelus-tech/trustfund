@@ -9,13 +9,13 @@ export function PreLaunchPersonaBanner() {
   return (
     <div
       role="status"
-      className="mb-8 rounded-xl border border-tf-accent/25 bg-tf-accent/5 px-4 py-3 text-sm text-tf-text"
+      className="mb-5 rounded-lg border border-tf-border bg-tf-subtle px-3 py-2 text-xs text-tf-muted sm:text-sm"
     >
-      <span className="font-medium">Pre-launch.</span> The marketplace opens soon.{" "}
+      <span className="font-medium text-tf-text">Pre-launch.</span> Marketplace opens soon.{" "}
       <Link href="/#waitlist" className="rounded text-tf-link underline-offset-2 hover:underline focus-tf">
         Join the waitlist
       </Link>{" "}
-      on the home page for first access.
+      on the home page.
     </div>
   );
 }
