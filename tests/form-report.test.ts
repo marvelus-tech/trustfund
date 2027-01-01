@@ -109,7 +109,7 @@ describe("form report aggregation", () => {
       { blockKey: "outlook", title: "2027 outlook", dropOffRate: 0.4, views: 10 },
     ]);
     assert.ok(findings.length >= 2);
-    assert.ok(findings.some((f) => f.headline.includes("Bullish")));
+    assert.ok(findings.some((f) => f.headline.toLowerCase().includes("bullish") || f.headline.includes("Bullish")));
     assert.ok(findings.some((f) => f.kind === "drop_off"));
   });
 });

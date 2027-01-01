@@ -1,25 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import type { KeyFinding } from "@/lib/forms/analytics/findings";
 
-import { IconXMark } from "./icons";
+import { IconFunnel, IconXMark } from "./icons";
 
 const DRAWER_TOP = "top-20 md:top-[4.75rem]";
 
+export function shortFilterTopic(title: string): string {
+  const t = title.trim();
+  if (/which chains/i.test(t)) return "Chains";
+  if (/wallet/i.test(t)) return "Wallets";
+  if (t.length > 28) return `${t.slice(0, 25)}…`;
+  return t.replace(/\?$/u, "");
+}
+
 export function ReportMetricsCard({
-  complete,
+  responseCount,
+  totalComplete,
+  isFiltered,
   completionRate,
   medianDurationMs,
-  filtered,
 }: {
-  complete: number;
+  responseCount: number;
+  totalComplete: number;
+  isFiltered: boolean;
   completionRate: number;
   medianDurationMs: number | null;
-  filtered?: boolean;
 }) {
   const formatMs = (ms: number | null) => {
     if (ms == null) return "—";
@@ -27,14 +37,14 @@ export function ReportMetricsCard({
     return `${Math.round(ms / 1000)}s`;
   };
 
+  const responseDisplay =
+    isFiltered && totalComplete > 0 ? `${responseCount} of ${totalComplete}` : String(responseCount);
+
   return (
     <div className="grid grid-cols-2 gap-3 rounded-xl border border-tf-line bg-tf-surface p-4 sm:grid-cols-3 sm:gap-4">
       <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-tf-muted">Complete</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums text-tf-ink">
-          {complete}
-          {filtered ? <span className="ml-1 text-sm font-normal text-tf-muted">filtered</span> : null}
-        </p>
+        <p className="text-xs font-medium uppercase tracking-wide text-tf-muted">Responses</p>
+        <p className="mt-1 text-2xl font-semibold tabular-nums text-tf-ink">{responseDisplay}</p>
       </div>
       <div>
         <p className="text-xs font-medium uppercase tracking-wide text-tf-muted">Completion rate</p>
@@ -48,7 +58,7 @@ export function ReportMetricsCard({
   );
 }
 
-export function ReportFilterSection({
+export function ReportFilterBar({
   filterBlock,
   filterOption,
   filterOptions,
@@ -57,7 +67,7 @@ export function ReportFilterSection({
   onOptionChange,
   onApply,
   onClear,
-  activeFilterLabel,
+  activeChipLabel,
   activeCount,
 }: {
   filterBlock: string;
@@ -68,69 +78,99 @@ export function ReportFilterSection({
   onOptionChange: (optionId: string) => void;
   onApply: () => void;
   onClear: () => void;
-  activeFilterLabel?: string | null;
+  activeChipLabel?: string | null;
   activeCount?: number | null;
 }) {
-  const showBanner = activeFilterLabel && activeCount != null;
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [open]);
+
+  const chipActive = activeChipLabel && activeCount != null;
 
   return (
-    <section className="space-y-3 rounded-xl border border-tf-line bg-tf-surface p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-medium text-tf-ink">Filter by answer</h2>
-        {showBanner ? (
-          <button type="button" className="text-sm font-medium text-tf-accent hover:underline focus-tf" onClick={onClear}>
-            Clear filter
+    <div ref={wrapRef} className="relative flex flex-wrap items-center gap-2">
+      {chipActive ? (
+        <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-tf-accent/30 bg-tf-accent-soft py-1 pl-3 pr-1.5 text-sm text-tf-ink">
+          <span className="truncate">
+            {activeChipLabel}, {activeCount} responses
+          </span>
+          <button
+            type="button"
+            className="rounded-full p-1 text-tf-ink hover:bg-tf-surface focus-tf"
+            aria-label="Remove filter"
+            onClick={onClear}
+          >
+            <IconXMark className="h-4 w-4" />
           </button>
-        ) : null}
-      </div>
-      {showBanner ? (
-        <p className="rounded-lg border border-tf-accent/25 bg-tf-accent-soft px-3 py-2 text-sm text-tf-ink">
-          Filter active: <span className="font-medium">{activeCount}</span> complete responses match{" "}
-          <span className="font-medium">{activeFilterLabel}</span>
-        </p>
+        </span>
       ) : null}
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
-        <label className="flex min-w-[12rem] flex-1 flex-col text-sm">
-          <span className="mb-1 text-tf-muted">Question</span>
-          <select
-            className="rounded-[10px] border border-tf-line bg-tf-paper px-3 py-2 focus-tf"
-            value={filterBlock}
-            onChange={(e) => onBlockChange(e.target.value)}
-          >
-            <option value="">All responses</option>
-            {filterOptions.map((q) => (
-              <option key={q.blockKey} value={q.blockKey}>
-                {q.title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex min-w-[12rem] flex-1 flex-col text-sm">
-          <span className="mb-1 text-tf-muted">Answer</span>
-          <select
-            className="rounded-[10px] border border-tf-line bg-tf-paper px-3 py-2 focus-tf"
-            value={filterOption}
-            disabled={!filterBlock}
-            onChange={(e) => onOptionChange(e.target.value)}
-          >
-            <option value="">Choose an answer</option>
-            {optionsForBlock.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          type="button"
-          className="tf-btn-primary text-sm focus-tf"
-          disabled={!filterBlock || !filterOption}
-          onClick={onApply}
-        >
-          Apply filter
-        </button>
-      </div>
-    </section>
+      <button
+        type="button"
+        className="tf-btn-secondary inline-flex items-center gap-2 text-sm focus-tf"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+      >
+        <IconFunnel />
+        {chipActive ? "Change filter" : "Filter"}
+      </button>
+      {open ? (
+        <div className="absolute left-0 top-full z-30 mt-2 w-[min(100vw-2rem,22rem)] rounded-xl border border-tf-line bg-tf-surface p-4 shadow-lg">
+          <p className="mb-3 text-sm font-medium text-tf-ink">Filter by answer</p>
+          <div className="space-y-3">
+            <label className="flex flex-col text-sm">
+              <span className="mb-1 text-tf-muted">Question</span>
+              <select
+                className="rounded-[10px] border border-tf-line bg-tf-paper px-3 py-2 focus-tf"
+                value={filterBlock}
+                onChange={(e) => onBlockChange(e.target.value)}
+              >
+                <option value="">All responses</option>
+                {filterOptions.map((q) => (
+                  <option key={q.blockKey} value={q.blockKey}>
+                    {q.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col text-sm">
+              <span className="mb-1 text-tf-muted">Answer</span>
+              <select
+                className="rounded-[10px] border border-tf-line bg-tf-paper px-3 py-2 focus-tf"
+                value={filterOption}
+                disabled={!filterBlock}
+                onChange={(e) => onOptionChange(e.target.value)}
+              >
+                <option value="">Choose an answer</option>
+                {optionsForBlock.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              className="tf-btn-primary w-full text-sm focus-tf"
+              disabled={!filterBlock || !filterOption}
+              onClick={() => {
+                onApply();
+                setOpen(false);
+              }}
+            >
+              Apply filter
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
   );
 }
 

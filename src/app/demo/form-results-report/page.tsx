@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 
 import { QuestionChartCard } from "@/components/forms/results/QuestionChartCard";
 import {
-  ReportFilterSection,
+  ReportFilterBar,
   ReportFindingList,
   ReportMetricsCard,
   ReportResponseDrawer,
@@ -84,13 +84,14 @@ function DemoInner() {
         {tab === "summary" ? (
           <div className="space-y-6">
             <ReportMetricsCard
-              complete={DEMO_FILTERED}
+              responseCount={DEMO_FILTERED}
+              totalComplete={DEMO_COMPLETE}
+              isFiltered
               completionRate={DEMO_COMPLETION_RATE}
               medianDurationMs={DEMO_MEDIAN_MS}
-              filtered
             />
 
-            <ReportFilterSection
+            <ReportFilterBar
               filterBlock={filterBlock}
               filterOption={filterOption}
               filterOptions={[{ blockKey: "chains", title: "Which chains do you use most?" }]}
@@ -103,7 +104,7 @@ function DemoInner() {
               onOptionChange={() => {}}
               onApply={() => {}}
               onClear={() => {}}
-              activeFilterLabel={filteredLabel}
+              activeChipLabel={`Chains: ${filteredLabel}`}
               activeCount={DEMO_FILTERED}
             />
 

@@ -19,6 +19,18 @@ export function IconCog({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
+export function IconFunnel({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M3 4.5h18M6 12h12M10 19.5h4"
+      />
+    </svg>
+  );
+}
+
 export function IconChevronLeft({ className = "h-4 w-4" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>

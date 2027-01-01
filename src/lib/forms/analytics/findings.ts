@@ -19,12 +19,14 @@ type FunnelHint = {
 
 export function buildKeyFindings(
   questions: QuestionSummary[],
-  completeCount: number,
+  audienceCount: number,
   completionRate: number,
   funnelHints: FunnelHint[],
+  options?: { filterActive?: boolean },
 ): KeyFinding[] {
   const findings: KeyFinding[] = [];
-  const showCountsFirst = completeCount < 10;
+  const showCountsFirst = audienceCount < 10;
+  const filterActive = options?.filterActive ?? false;
 
   for (const q of questions) {
     if (q.kind !== "choice" || q.answeredCount < 2) continue;
@@ -33,79 +35,79 @@ export function buildKeyFindings(
     const second = sorted[1];
     if (!top || top.count === 0) continue;
 
-    const share = q.answeredCount ? top.count / q.answeredCount : 0;
+    const base = q.answeredCount;
+    const share = base ? top.count / base : 0;
     const pct = Math.round(share * 100);
+    const majority = share >= 0.5;
     const tie = second && second.count === top.count;
-    const closeSplit = second && second.count / q.answeredCount >= 0.35 && share < 0.45;
-    const label = topicLabel(q.title);
+    const closeSplit = second && base && second.count / base >= 0.35 && share < 0.45;
 
     if (tie && second) {
       findings.push({
         id: `split-${q.blockKey}`,
         blockKey: q.blockKey,
         kind: "split",
-        headline: showCountsFirst
-          ? `${top.label} and ${second.label} tied on ${label}.`
-          : `${top.label} and ${second.label} tied on ${label}.`,
+        headline: `${top.label} and ${second.label} tied on ${quoteTitle(q.title)}.`,
         emphasis: showCountsFirst ? `${top.count} each` : `${pct}% each`,
-        detail: `Based on ${q.answeredCount} responses to this question.`,
+        detail: countDetail(top.count, base, filterActive, showCountsFirst, second.count),
       });
       continue;
     }
 
     if (closeSplit && second) {
-      const secondPct = Math.round((second.count / q.answeredCount) * 100);
+      const secondPct = Math.round((second.count / base) * 100);
       findings.push({
         id: `split-${q.blockKey}`,
         blockKey: q.blockKey,
         kind: "split",
-        headline: `No clear leader on ${label}.`,
+        headline: `No clear leader on ${quoteTitle(q.title)}.`,
         detail: showCountsFirst
-          ? `${top.label} (${top.count}) and ${second.label} (${second.count}) of ${q.answeredCount} responses.`
-          : `${top.label} (${pct}%) and ${second.label} (${secondPct}%) of respondents.`,
+          ? `${top.label} (${top.count}) and ${second.label} (${second.count}) of ${base} respondents.`
+          : `${top.label} (${pct}%) and ${second.label} (${secondPct}%) of ${base} respondents.`,
       });
       continue;
     }
 
     if (share >= 0.35) {
+      const finding = choiceTopFinding(q, top.label, pct, majority, showCountsFirst);
       findings.push({
         id: `top-${q.blockKey}`,
         blockKey: q.blockKey,
         kind: "top_answer",
-        headline: showCountsFirst
-          ? `Most respondents chose ${top.label} for ${label}.`
-          : `Most respondents chose ${top.label} for ${label}.`,
-        emphasis: showCountsFirst ? `${top.count} of ${q.answeredCount}` : `${pct}%`,
-        detail: showCountsFirst ? undefined : `${top.count} of ${q.answeredCount} who answered this question.`,
+        ...finding,
+        detail:
+          finding.detail ??
+          (showCountsFirst
+            ? `${top.count} of ${base} respondents.`
+            : `${top.count} of ${base} who answered${filterActive ? " (filtered view)" : ""}.`),
       });
     }
   }
 
   for (const q of questions) {
     if (q.kind !== "scale" || q.answeredCount < 3) continue;
-    const label = topicLabel(q.title);
     if (q.blockType === "nps" && q.npsScore != null) {
       findings.push({
         id: `nps-${q.blockKey}`,
         blockKey: q.blockKey,
         kind: "top_answer",
-        headline: `NPS for ${label} is`,
+        headline: `Net promoter score for ${quoteTitle(q.title)} is`,
         emphasis: String(q.npsScore),
-        detail: `Across ${q.answeredCount} responses.`,
+        detail: `Based on ${q.answeredCount} respondents in this report.`,
       });
     } else if (q.median != null) {
       findings.push({
         id: `median-${q.blockKey}`,
         blockKey: q.blockKey,
         kind: "top_answer",
-        headline: `Median score for ${label} is`,
+        headline: `Median score for ${quoteTitle(q.title)} is`,
         emphasis: String(q.median),
-        detail: `Across ${q.answeredCount} responses.`,
+        detail: `Based on ${q.answeredCount} respondents in this report.`,
       });
     }
   }
 
-  if (completeCount >= 5) {
+  if (audienceCount >= 5) {
     if (completionRate >= 0.75) {
       findings.push({
         id: "completion-high",
@@ -113,9 +115,9 @@ export function buildKeyFindings(
         kind: "completion",
         headline: "Most people who started finished the survey.",
         emphasis: `${Math.round(completionRate * 100)}%`,
-        detail: `${completeCount} complete responses.`,
+        detail: `${audienceCount} complete responses in this report.`,
       });
-    } else if (completionRate <= 0.5 && completeCount >= 3) {
+    } else if (completionRate <= 0.5 && audienceCount >= 3) {
       findings.push({
         id: "completion-low",
         blockKey: "",
@@ -132,12 +134,12 @@ export function buildKeyFindings(
     .sort((a, b) => b.dropOffRate - a.dropOffRate)[0];
 
   if (drop) {
+    const pct = Math.round(drop.dropOffRate * 100);
     findings.push({
       id: `drop-${drop.blockKey}`,
       blockKey: drop.blockKey,
       kind: "drop_off",
-      headline: `Notable drop-off after ${topicLabel(drop.title)}.`,
-      emphasis: `${Math.round(drop.dropOffRate * 100)}%`,
+      headline: `${pct}% stopped at ${dropStepLabel(drop.title)}.`,
       detail: `${drop.views} people viewed this step.`,
     });
   }
@@ -145,8 +147,104 @@ export function buildKeyFindings(
   return findings.slice(0, 5);
 }
 
-function topicLabel(title: string): string {
+function choiceTopFinding(
+  q: QuestionSummary & { kind: "choice" },
+  topLabel: string,
+  pct: number,
+  majority: boolean,
+  showCountsFirst: boolean,
+): Pick<KeyFinding, "headline" | "emphasis" | "detail"> {
+  if (q.blockType === "multiple_choice") {
+    const noun = pickNoun(q.title);
+    if (showCountsFirst) {
+      return {
+        headline: `${topLabel} was the most picked ${noun}.`,
+        emphasis: `${pct}%`,
+      };
+    }
+    return {
+      headline: `${pct}% use ${topLabel}, the most picked ${noun}.`,
+    };
+  }
+
+  if (isOutlookQuestion(q.title, topLabel)) {
+    const topic = outlookTopic(q.title);
+    if (majority && !showCountsFirst) {
+      return { headline: `Most respondents (${pct}%) feel ${topLabel.toLowerCase()} about ${topic}.` };
+    }
+    if (majority && showCountsFirst) {
+      return { headline: `Most respondents feel ${topLabel.toLowerCase()} about ${topic}.` };
+    }
+    return {
+      headline: `${topLabel} was the top answer to ${quoteTitle(q.title)}`,
+      emphasis: showCountsFirst ? undefined : `${pct}%`,
+    };
+  }
+
+  if (majority && !showCountsFirst) {
+    return {
+      headline: `Most respondents (${pct}%) chose ${topLabel} on ${quoteTitle(q.title)}.`,
+    };
+  }
+
+  return {
+    headline: `${topLabel} was the top answer to ${quoteTitle(q.title)}`,
+    emphasis: showCountsFirst ? undefined : `${pct}%`,
+  };
+}
+
+function quoteTitle(title: string): string {
   const t = title.trim();
-  if (t.length > 70) return `${t.slice(0, 67)}...`;
-  return t.endsWith("?") ? t.slice(0, -1).trim() : t;
+  const clipped = t.length > 72 ? `${t.slice(0, 69)}…` : t;
+  return `"${clipped}"`;
+}
+
+function outlookTopic(title: string): string {
+  const t = title.trim();
+  const lower = t.toLowerCase();
+  if (lower.includes("2027")) return "crypto in 2027";
+  if (lower.includes("crypto")) return "crypto";
+  return t.replace(/\?$/u, "").toLowerCase();
+}
+
+function isOutlookQuestion(title: string, topLabel: string): boolean {
+  const lower = title.toLowerCase();
+  if (lower.includes("feel") || lower.includes("outlook")) return true;
+  return /bullish|bearish|sideways/i.test(topLabel);
+}
+
+function pickNoun(title: string): string {
+  const lower = title.toLowerCase();
+  if (lower.includes("chain")) return "chain";
+  if (lower.includes("wallet")) return "wallet";
+  if (lower.includes("theme")) return "theme";
+  return "option";
+}
+
+function dropStepLabel(title: string): string {
+  const t = title.trim().replace(/\?$/u, "");
+  const lower = t.toLowerCase();
+  if (lower.startsWith("would you join ")) {
+    return `the ${t.slice("would you join ".length).toLowerCase()} question`;
+  }
+  if (lower.startsWith("would you ")) {
+    return `the ${t.slice("would you ".length).toLowerCase()} question`;
+  }
+  return `this step (${t.toLowerCase()})`;
+}
+
+function countDetail(
+  topCount: number,
+  base: number,
+  filterActive: boolean,
+  showCountsFirst: boolean,
+  secondCount?: number,
+): string | undefined {
+  if (showCountsFirst && secondCount != null) {
+    return `${topCount} and ${secondCount} of ${base} respondents.`;
+  }
+  if (filterActive) {
+    return `${topCount} of ${base} in the filtered view.`;
+  }
+  return undefined;
 }

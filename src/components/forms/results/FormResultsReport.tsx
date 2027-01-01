@@ -7,11 +7,12 @@ import type { FormReportPayload } from "@/lib/forms/analytics/report";
 import { IconArrowDownTray, IconCog } from "./icons";
 import { QuestionChartCard } from "./QuestionChartCard";
 import {
-  ReportFilterSection,
+  ReportFilterBar,
   ReportFindingList,
   ReportMetricsCard,
   ReportResponseDrawer,
   ResponsePreviewText,
+  shortFilterTopic,
 } from "./report-ui";
 
 type TabId = "summary" | "responses" | "funnel" | "themes";
@@ -256,11 +257,12 @@ export function FormResultsReport({
     return report.filterOptions.find((q) => q.blockKey === filterBlock)?.options ?? [];
   }, [report, filterBlock]);
 
-  const activeFilterLabel = useMemo(() => {
+  const activeChipLabel = useMemo(() => {
     if (!report?.filter) return null;
     const q = report.filterOptions.find((x) => x.blockKey === report.filter!.blockKey);
     const opt = q?.options.find((o) => o.id === report.filter!.optionId);
-    return opt?.label ?? null;
+    if (!opt || !q) return null;
+    return `${shortFilterTopic(q.title)}: ${opt.label}`;
   }, [report]);
 
   const runThemes = async () => {
@@ -408,17 +410,14 @@ export function FormResultsReport({
           ) : (
             <>
               <ReportMetricsCard
-                complete={report.metrics.filteredComplete}
+                responseCount={report.filter ? report.metrics.filteredComplete : report.metrics.complete}
+                totalComplete={report.metrics.complete}
+                isFiltered={Boolean(report.filter)}
                 completionRate={report.metrics.completionRate}
                 medianDurationMs={report.metrics.medianDurationMs}
-                filtered={Boolean(report.filter)}
               />
 
-              {showCountsFirst && report.metrics.complete > 0 ? (
-                <p className="text-sm text-tf-muted">Early results: showing counts because you have fewer than 10 complete responses.</p>
-              ) : null}
-
-              <ReportFilterSection
+              <ReportFilterBar
                 filterBlock={filterBlock}
                 filterOption={filterOption}
                 filterOptions={report.filterOptions}
@@ -430,9 +429,13 @@ export function FormResultsReport({
                 onOptionChange={setFilterOption}
                 onApply={applyFilter}
                 onClear={clearFilter}
-                activeFilterLabel={activeFilterLabel}
+                activeChipLabel={activeChipLabel}
                 activeCount={report.filter ? report.metrics.filteredComplete : null}
               />
+
+              {showCountsFirst && report.metrics.complete > 0 ? (
+                <p className="text-sm text-tf-muted">Early results: showing counts because you have fewer than 10 complete responses.</p>
+              ) : null}
 
               {report.findings.length > 0 ? (
                 <ReportFindingList findings={report.findings} onJump={jumpToChart} />
