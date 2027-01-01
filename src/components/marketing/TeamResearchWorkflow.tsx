@@ -116,7 +116,11 @@ function WorkflowPhotoCard({ card }: { card: (typeof teamWorkflowPhotoCards)[num
         }}
       />
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/10"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[35%] bg-gradient-to-b from-black/55 to-transparent"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent to-[45%]"
         aria-hidden
       />
 
@@ -127,10 +131,10 @@ function WorkflowPhotoCard({ card }: { card: (typeof teamWorkflowPhotoCards)[num
               <Icon size={20} />
             </span>
             <div>
-              <p className="text-[0.65rem] font-medium uppercase tracking-[0.08em] text-white/80">
+              <p className="text-[0.72rem] font-medium uppercase tracking-[0.08em] text-white/80">
                 {card.eyebrow}
               </p>
-              <h3 className="mt-0.5 text-lg font-medium leading-snug tracking-tight text-white">
+              <h3 className="mt-0.5 text-lg font-medium leading-snug tracking-tight text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.55)]">
                 {card.title}
               </h3>
             </div>

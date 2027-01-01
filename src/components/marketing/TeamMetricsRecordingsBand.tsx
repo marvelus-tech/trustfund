@@ -5,6 +5,9 @@ type TeamMetricsRecordingsBandProps = {
   headline: string;
 };
 
+const CHIP_SURFACE =
+  "rounded-xl border border-tf-border-strong bg-white px-4 py-3 shadow-[var(--tf-shadow-2)]";
+
 /** Wide metrics + recordings band for /brand (illustrative UI chips, not customer results). */
 export function TeamMetricsRecordingsBand({ eyebrow, headline }: TeamMetricsRecordingsBandProps) {
   return (
@@ -23,15 +26,15 @@ export function TeamMetricsRecordingsBand({ eyebrow, headline }: TeamMetricsReco
           </h2>
 
           <div className="mt-8 flex flex-col gap-3 sm:max-w-md">
-            <div className="rounded-xl border border-tf-border bg-white/90 px-4 py-3 shadow-[var(--tf-shadow-1)] backdrop-blur-sm">
+            <div className={CHIP_SURFACE}>
               <p className="text-[0.65rem] font-medium uppercase tracking-[0.06em] text-tf-muted">
-                Funnel view (example)
+                Funnel view
               </p>
               <p className="mt-1 text-sm font-medium text-tf-text">Wallet confirm</p>
-              <ExampleFunnelBars />
+              <FunnelStepBars />
               <p className="mt-2 text-xs text-tf-muted">Where sessions end without finishing a task</p>
             </div>
-            <div className="rounded-xl border border-tf-border bg-white/90 px-4 py-3 shadow-[var(--tf-shadow-1)] backdrop-blur-sm">
+            <div className={CHIP_SURFACE}>
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-medium text-tf-text">Session replay</p>
                 <span className="font-mono text-[0.65rem] font-medium uppercase tracking-wide text-tf-danger">
@@ -73,16 +76,43 @@ export function TeamMetricsRecordingsBand({ eyebrow, headline }: TeamMetricsReco
   );
 }
 
-function ExampleFunnelBars() {
-  const bars = [100, 78, 52, 34];
+const FUNNEL_STEPS = [
+  { label: "Start", heightPx: 28, variant: "solid" as const },
+  { label: "Task 2", heightPx: 22, variant: "hatched" as const },
+  { label: "Task 3", heightPx: 16, variant: "hatched" as const },
+  { label: "Drop-off", heightPx: 12, variant: "dropoff" as const },
+];
+
+function FunnelStepBars() {
   return (
-    <ul className="mt-3 flex items-end gap-1.5" aria-hidden>
-      {bars.map((h, i) => (
-        <li
-          key={i}
-          className="w-7 rounded-sm bg-tf-accent-soft"
-          style={{ height: `${h * 0.28}px` }}
-        />
+    <ul className="mt-3 flex items-end gap-2" aria-hidden>
+      {FUNNEL_STEPS.map((step) => (
+        <li key={step.label} className="flex flex-col items-center gap-1">
+          <div
+            className={`w-8 ${step.variant === "solid" ? "bg-tf-accent" : ""} ${
+              step.variant === "dropoff" ? "ring-2 ring-tf-danger ring-offset-1" : ""
+            }`}
+            style={{
+              height: step.heightPx,
+              ...(step.variant === "hatched"
+                ? {
+                    background:
+                      "repeating-linear-gradient(-45deg, var(--tf-accent-soft), var(--tf-accent-soft) 3px, #d4e4f7 3px, #d4e4f7 6px)",
+                  }
+                : step.variant === "dropoff"
+                  ? {
+                      background:
+                        "repeating-linear-gradient(-45deg, #e8eef5, #e8eef5 3px, #cfd9e6 3px, #cfd9e6 6px)",
+                    }
+                  : {}),
+            }}
+          />
+          {step.variant === "dropoff" ? (
+            <span className="text-[0.6rem] font-medium uppercase tracking-wide text-tf-danger">
+              Drop-off
+            </span>
+          ) : null}
+        </li>
       ))}
     </ul>
   );
