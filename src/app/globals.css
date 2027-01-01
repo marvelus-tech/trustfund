@@ -100,7 +100,8 @@ body {
 
   /** Small square tile: same gradient + halftone as report-banner-band (e.g. workflow photo cards). */
   .brand-gradient-icon-tile {
-    @apply relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-tf-accent/30;
+    @apply relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg border;
+    border-color: color-mix(in srgb, var(--tf-accent) 30%, transparent);
     box-shadow:
       0 1px 3px rgba(8, 14, 28, 0.4),
       inset 0 1px 0 rgba(255, 255, 255, 0.36);
