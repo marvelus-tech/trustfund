@@ -112,4 +112,18 @@ describe("form report aggregation", () => {
     assert.ok(findings.some((f) => f.headline.toLowerCase().includes("bullish") || f.headline.includes("Bullish")));
     assert.ok(findings.some((f) => f.kind === "drop_off"));
   });
+
+  it("skips findings for the filter question when a filter is active", () => {
+    const complete = new Set(["s1", "s2", "s3"]);
+    const summaries = aggregateQuestionSummaries(schema, rows(), complete, {
+      blockKey: "chain",
+      optionId: "sol",
+    });
+    const findings = buildKeyFindings(summaries, 2, 1, [], {
+      filterActive: true,
+      filterBlockKey: "chain",
+    });
+    assert.ok(!findings.some((f) => f.blockKey === "chain"));
+    assert.ok(findings.some((f) => f.blockKey === "outlook"));
+  });
 });

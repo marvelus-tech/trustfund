@@ -7,17 +7,22 @@ export function QuestionChartCard({
   showCountsFirst,
   onBarClick,
   id,
+  isFilterQuestion,
 }: {
   question: QuestionSummary;
   showCountsFirst: boolean;
   onBarClick: (blockKey: string, optionId: string, label: string, questionTitle: string) => void;
   id?: string;
+  isFilterQuestion?: boolean;
 }) {
   const topCount = Math.max(...question.bars.map((b) => b.count), 0);
 
   return (
     <section id={id} className="rounded-xl border border-tf-line bg-tf-surface p-4 sm:p-5">
       <h3 className="text-base font-medium text-tf-ink">{question.title}</h3>
+      {isFilterQuestion ? (
+        <p className="mt-1 text-xs font-medium text-tf-accent">Active filter is based on this question.</p>
+      ) : null}
       <p className="mt-1 text-sm text-tf-muted">
         {question.answeredCount} answered
         {question.kind === "scale" && question.average != null ? (

@@ -116,6 +116,7 @@ function DemoInner() {
                   key={q.blockKey}
                   question={q}
                   showCountsFirst={false}
+                  isFilterQuestion={q.blockKey === "chains"}
                   onBarClick={() => {
                     setDrawerMode("drill");
                     setDrawerOpen(true);

@@ -160,7 +160,7 @@ export async function loadFormReport(
     filter ? filteredComplete : complete,
     total ? complete / total : 0,
     funnelHints,
-    { filterActive: Boolean(filter) },
+    { filterActive: Boolean(filter), filterBlockKey: filter?.blockKey },
   );
 
   const hasLongText = schema.blocks.some(blockAcceptsThemeClustering);

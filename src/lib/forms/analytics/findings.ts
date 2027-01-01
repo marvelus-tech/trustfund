@@ -22,13 +22,15 @@ export function buildKeyFindings(
   audienceCount: number,
   completionRate: number,
   funnelHints: FunnelHint[],
-  options?: { filterActive?: boolean },
+  options?: { filterActive?: boolean; filterBlockKey?: string },
 ): KeyFinding[] {
   const findings: KeyFinding[] = [];
   const showCountsFirst = audienceCount < 10;
   const filterActive = options?.filterActive ?? false;
+  const filterBlockKey = options?.filterBlockKey;
 
   for (const q of questions) {
+    if (filterBlockKey && q.blockKey === filterBlockKey) continue;
     if (q.kind !== "choice" || q.answeredCount < 2) continue;
     const sorted = [...q.bars].sort((a, b) => b.count - a.count);
     const top = sorted[0];
@@ -85,6 +87,7 @@ export function buildKeyFindings(
   }
 
   for (const q of questions) {
+    if (filterBlockKey && q.blockKey === filterBlockKey) continue;
     if (q.kind !== "scale" || q.answeredCount < 3) continue;
     if (q.blockType === "nps" && q.npsScore != null) {
       findings.push({

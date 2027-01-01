@@ -452,6 +452,7 @@ export function FormResultsReport({
                     id={`chart-${q.blockKey}`}
                     question={q}
                     showCountsFirst={showCountsFirst}
+                    isFilterQuestion={report.filter?.blockKey === q.blockKey}
                     onBarClick={(blockKey, optionId, label, questionTitle) =>
                       setDrawer({ mode: "drill", blockKey, optionId, label, questionTitle })
                     }

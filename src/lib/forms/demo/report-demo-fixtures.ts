@@ -16,13 +16,6 @@ export const demoFindings: KeyFinding[] = [
     detail: "20 of 32 in the filtered view.",
   },
   {
-    id: "2",
-    blockKey: "chains",
-    kind: "top_answer",
-    headline: "100% use Solana, the most picked chain.",
-    detail: "32 of 32 in the filtered view.",
-  },
-  {
     id: "3",
     blockKey: "",
     kind: "drop_off",
