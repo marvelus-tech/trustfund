@@ -88,7 +88,7 @@ export function ReportKpiGrid({
       />
       <KpiCard
         label="Completion rate"
-        hero={<HeroMetric value={`${pct}`} unit="finished after starting" />}
+        hero={<HeroMetric value={`${pct}%`} unit="finished after starting" />}
         chip={
           partial > 0 ? (
             <span className={`${REPORT_CHIP} bg-tf-pending-soft text-tf-pending`}>{partial} partial</span>

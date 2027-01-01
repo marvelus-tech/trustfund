@@ -4,7 +4,7 @@ import type { QuestionSummary } from "@/lib/forms/analytics/aggregate";
 import { barFillWidthPercent } from "@/lib/forms/analytics/bar-chart-ui";
 
 import { IconChevronRight } from "./icons";
-import { REPORT_CARD, REPORT_INSET } from "./report-styles";
+import { REPORT_CARD } from "./report-styles";
 
 function LegendSwatches() {
   return (
@@ -19,6 +19,10 @@ function LegendSwatches() {
       </span>
     </div>
   );
+}
+
+function peopleLabel(count: number) {
+  return count === 1 ? "1 person" : `${count} people`;
 }
 
 export function QuestionChartCard({
@@ -38,6 +42,17 @@ export function QuestionChartCard({
   const equalShare =
     question.kind === "choice" && question.bars.length > 0 ? 100 / question.bars.length : null;
 
+  const metaLines: string[] = [];
+  if (isFilterQuestion) metaLines.push("Active filter uses this question.");
+  if (question.kind === "choice" && question.multiSelectNote) {
+    metaLines.push("Respondents could pick more than one option.");
+  }
+  if (question.kind === "scale" && question.average != null) {
+    const scale =
+      `Average ${question.average}` + (question.npsScore != null ? `, NPS ${question.npsScore}` : "");
+    metaLines.push(scale);
+  }
+
   return (
     <section id={id} className={`${REPORT_CARD} p-4 sm:p-5`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -45,20 +60,20 @@ export function QuestionChartCard({
         <span className="font-mono text-xs text-tf-muted">{question.answeredCount} answered</span>
       </div>
 
-      <div className={`${REPORT_INSET} mt-4 space-y-1`}>
-        {isFilterQuestion ? (
-          <p className="text-xs font-medium text-tf-accent">Active filter uses this question.</p>
-        ) : null}
-        {question.kind === "choice" && question.multiSelectNote ? (
-          <p className="text-xs text-tf-muted">Respondents could pick more than one option.</p>
-        ) : null}
-        {question.kind === "scale" && question.average != null ? (
-          <p className="text-xs text-tf-muted">
-            Average {question.average}
-            {question.npsScore != null ? `, NPS ${question.npsScore}` : null}
-          </p>
-        ) : null}
-      </div>
+      {metaLines.length > 0 ? (
+        <div className="mt-2 space-y-0.5">
+          {metaLines.map((line) => (
+            <p
+              key={line}
+              className={`text-xs leading-relaxed ${
+                line.startsWith("Active filter") ? "font-medium text-tf-accent" : "text-tf-muted"
+              }`}
+            >
+              {line}
+            </p>
+          ))}
+        </div>
+      ) : null}
 
       <ul className="mt-5 space-y-3">
         {question.bars.map((bar) => {
@@ -80,7 +95,7 @@ export function QuestionChartCard({
                 <span className="relative h-4 w-full bg-tf-subtle" aria-hidden>
                   {equalShare != null ? (
                     <span
-                      className="absolute bottom-0 top-0 w-px bg-tf-ink-3/50"
+                      className="absolute bottom-0 top-0 w-px bg-tf-muted/40"
                       style={{ left: `${equalShare}%` }}
                     />
                   ) : null}
@@ -92,27 +107,18 @@ export function QuestionChartCard({
                       data-percent={bar.percent}
                     />
                   ) : null}
-                  {width > 12 && bar.count > 0 ? (
-                    <span
-                      className="absolute top-1/2 z-[1] -translate-y-1/2 bg-tf-ink px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums text-white"
-                      style={{ left: `max(0px, calc(${width}% - 1.75rem))` }}
-                    >
-                      {showCountsFirst ? bar.count : `${bar.percent}%`}
-                    </span>
-                  ) : null}
                 </span>
 
-                <span className="flex shrink-0 items-baseline gap-1.5 text-right">
-                  {!showCountsFirst ? (
+                <span className="flex min-w-[4.5rem] flex-col items-end text-right">
+                  {showCountsFirst ? (
                     <>
-                      <span className="font-serif text-2xl tabular-nums text-tf-ink">{bar.percent}</span>
-                      <span className="font-mono text-xs text-tf-muted">%</span>
-                      <span className="font-mono text-xs text-tf-muted">{bar.count}</span>
+                      <span className="font-serif text-2xl tabular-nums leading-none text-tf-ink">{bar.count}</span>
+                      <span className="mt-0.5 font-mono text-xs text-tf-muted">{bar.percent}%</span>
                     </>
                   ) : (
                     <>
-                      <span className="font-serif text-2xl tabular-nums text-tf-ink">{bar.count}</span>
-                      <span className="font-mono text-xs text-tf-muted">count</span>
+                      <span className="font-serif text-2xl tabular-nums leading-none text-tf-ink">{bar.percent}%</span>
+                      <span className="mt-0.5 font-mono text-xs text-tf-muted">{peopleLabel(bar.count)}</span>
                     </>
                   )}
                 </span>

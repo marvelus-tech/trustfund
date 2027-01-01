@@ -195,12 +195,13 @@ function FindingCardBody({ f }: { f: KeyFinding }) {
           {f.headlineSuffix ?? null}
         </p>
       </div>
-      {f.detail ? (
-        <span className={`${REPORT_CHIP} bg-tf-band text-tf-ink-2`}>{f.detail}</span>
-      ) : null}
       {f.questionRef ? (
-        <p className={`${REPORT_INSET} text-sm text-tf-muted`}>{f.questionRef}</p>
+        <div className="rounded-md bg-tf-accent-soft/70 px-3 py-2">
+          <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-tf-muted">Question</p>
+          <p className="mt-1 text-sm leading-snug text-tf-ink-2">{f.questionRef}</p>
+        </div>
       ) : null}
+      {f.detail ? <p className="text-sm text-tf-muted">{f.detail}</p> : null}
     </div>
   );
 }
