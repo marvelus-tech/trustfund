@@ -8,7 +8,6 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ClipboardDocumentListIconSolid,
-  PlusIcon,
   VideoCameraIconSolid,
 } from "@/components/ui/heroicons";
 import { teamWorkflowPhotoCards } from "@/lib/marketing/team-outcomes-copy";
@@ -125,28 +124,20 @@ function WorkflowPhotoCard({ card }: { card: (typeof teamWorkflowPhotoCards)[num
       />
 
       <div className="absolute inset-0 flex flex-col justify-between p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <span className="brand-gradient-icon-tile h-10 w-10">
-              <span className="brand-gradient-icon-tile__bg" aria-hidden />
-              <span className="brand-gradient-icon-tile__grain" aria-hidden />
-              <Icon size={20} className="relative z-[1] text-white" />
-            </span>
-            <div>
-              <p className="text-[0.72rem] font-medium uppercase tracking-[0.08em] text-white/80">
-                {card.eyebrow}
-              </p>
-              <h3 className="mt-0.5 text-lg font-medium leading-snug tracking-tight text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.55)]">
-                {card.title}
-              </h3>
-            </div>
-          </div>
-          <span
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/90 text-tf-text shadow-sm"
-            aria-hidden
-          >
-            <PlusIcon size={18} />
+        <div className="flex items-start gap-3">
+          <span className="brand-gradient-icon-tile h-10 w-10">
+            <span className="brand-gradient-icon-tile__bg" aria-hidden />
+            <span className="brand-gradient-icon-tile__grain" aria-hidden />
+            <Icon size={20} className="relative z-[1] text-white" />
           </span>
+          <div>
+            <p className="text-[0.72rem] font-medium uppercase tracking-[0.08em] text-white/80">
+              {card.eyebrow}
+            </p>
+            <h3 className="mt-0.5 text-lg font-medium leading-snug tracking-tight text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.55)]">
+              {card.title}
+            </h3>
+          </div>
         </div>
 
         <div>
