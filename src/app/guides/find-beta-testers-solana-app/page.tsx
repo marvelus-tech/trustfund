@@ -7,6 +7,7 @@ import {
   GuideInternalLinks,
   GuideTable,
 } from "@/components/guides/GuideArticleChrome";
+import { FIND_BETA_TESTERS_TOC } from "@/lib/guides/toc";
 import { pageMeta } from "@/lib/seo";
 
 const GUIDE_PATH = "/guides/find-beta-testers-solana-app";
@@ -45,7 +46,7 @@ const faqItems = [
   {
     question: "Should I use a paid tester panel?",
     answer:
-      "Panels save time when you need screened participants on a deadline and cannot nurture your own list yet. Confirm the panel allows live wallet extensions in desktop Chrome and supports screen recording through signer popups, not only marketing site clicks.",
+      "Panels save time when you need screened participants on a deadline and cannot nurture your own list yet. Confirm the panel allows live wallet extensions in a desktop browser and supports screen recording through signer popups, not only marketing site clicks.",
   },
 ];
 
@@ -66,8 +67,9 @@ export default function FindBetaTestersSolanaAppGuidePage() {
         </>
       }
       faqItems={faqItems}
+      tocItems={FIND_BETA_TESTERS_TOC}
     >
-      <section className="space-y-3">
+      <section id="cold-dms" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Why cold DMs fail for Solana apps</h2>
         <p className="text-tf-ink-2">
           Founders often report sending two hundred plus messages and seeing only a handful of
@@ -87,7 +89,7 @@ export default function FindBetaTestersSolanaAppGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-4">
+      <section id="channels" className="space-y-4">
         <h2 className="text-2xl font-medium text-tf-ink">Compare recruiting channels</h2>
         <p className="text-tf-ink-2">
           Use this table to choose how you will recruit beta testers for app studies this week. Scores
@@ -160,7 +162,7 @@ export default function FindBetaTestersSolanaAppGuidePage() {
         </GuideTable>
       </section>
 
-      <section className="space-y-3">
+      <section id="unpaid-churn" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Why unpaid community testers churn</h2>
         <p className="text-tf-ink-2">
           Volunteers leave when the task is unclear, the build breaks silently, or their notes vanish.
@@ -178,7 +180,7 @@ export default function FindBetaTestersSolanaAppGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="screening" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Screen for real Solana users</h2>
         <p className="text-tf-ink-2">
           Self-reported usage plus light wallet history beats trusting a checkbox that says active
@@ -189,12 +191,12 @@ export default function FindBetaTestersSolanaAppGuidePage() {
         <ul className="list-disc space-y-2 pl-5 text-tf-ink-2">
           <li>Reject one-word answers on the free-text activity question.</li>
           <li>Match traders for swap and perps tests; include newcomers for wallet onboarding.</li>
-          <li>Require desktop Chrome if your study records screen and mic through the wallet flow.</li>
+          <li>Require a desktop browser if your study records screen and mic through the wallet flow.</li>
           <li>Run a five minute pilot with two screened users before you blast a large list.</li>
         </ul>
       </section>
 
-      <section className="space-y-3">
+      <section id="discord-reddit" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Discord and Reddit playbooks</h2>
         <p className="text-tf-ink-2">
           On Discord, ask moderators before you post in a main channel. Offer a short summary they can
@@ -214,7 +216,7 @@ export default function FindBetaTestersSolanaAppGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="waitlist" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Hackathons, builders, and your waitlist</h2>
         <p className="text-tf-ink-2">
           Hackathon teams give sharp technical feedback but may not match your retail persona. Use them
@@ -228,7 +230,7 @@ export default function FindBetaTestersSolanaAppGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="panels" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Paid panels and RFP questions</h2>
         <p className="text-tf-ink-2">
           When you recruit beta testers through a paid panel, send vendors the same task script you would
@@ -242,7 +244,7 @@ export default function FindBetaTestersSolanaAppGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="metrics" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Metrics and anti-patterns checklist</h2>
         <ul className="list-disc space-y-2 pl-5 text-tf-ink-2">
           <li>Track screener start rate, completion rate, and qualified rate separately.</li>
@@ -254,7 +256,7 @@ export default function FindBetaTestersSolanaAppGuidePage() {
         </ul>
       </section>
 
-      <section className="space-y-3">
+      <section id="recruiting-post" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Write the recruiting post</h2>
         <p className="text-tf-ink-2">
           Lead with what you need verified, not your fundraising headline. Include product one liner,
@@ -273,7 +275,7 @@ export default function FindBetaTestersSolanaAppGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="follow-up" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Follow-up loops that keep testers helping</h2>
         <p className="text-tf-ink-2">
           Send a short thank-you with what you fixed based on their clip. Invite top contributors to the
@@ -286,7 +288,7 @@ export default function FindBetaTestersSolanaAppGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="next-study" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Turn signups into a study</h2>
         <p className="text-tf-ink-2">
           Once you have eight to twelve qualified applicants for a five person study, use the{" "}
@@ -312,7 +314,7 @@ export default function FindBetaTestersSolanaAppGuidePage() {
         <GuideInternalLinks />
       </section>
 
-      <section className="space-y-4">
+      <section id="faq" className="space-y-4">
         <h2 className="text-2xl font-medium text-tf-ink">FAQ</h2>
         <FaqAccordion items={faqItems} />
       </section>

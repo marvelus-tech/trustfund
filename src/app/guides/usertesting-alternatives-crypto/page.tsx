@@ -4,9 +4,10 @@ import Link from "next/link";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import {
   GuideArticleChrome,
+  GuideComparisonTable,
   GuideInternalLinks,
-  GuideTable,
 } from "@/components/guides/GuideArticleChrome";
+import { ALTERNATIVES_TOC } from "@/lib/guides/toc";
 import { pageMeta } from "@/lib/seo";
 
 const GUIDE_PATH = "/guides/usertesting-alternatives-crypto";
@@ -40,7 +41,7 @@ const faqItems = [
   {
     question: "When does nTrust fit?",
     answer:
-      "nTrust targets remote usability studies where vetted Solana users record desktop Chrome sessions on your live product, think aloud through wallet approvals, and teams review before payouts move. It complements web2 tools when the bottleneck is participant fit, not slide prototypes.",
+      "nTrust targets remote usability studies where vetted Solana users record desktop browser sessions on your live product, think aloud through wallet approvals, and teams review before payouts move. It complements web2 tools when the bottleneck is participant fit, not slide prototypes.",
   },
   {
     question: "Do I still need surveys?",
@@ -66,8 +67,9 @@ export default function UsertestingAlternativesCryptoGuidePage() {
         </>
       }
       faqItems={faqItems}
+      tocItems={ALTERNATIVES_TOC}
     >
-      <section className="space-y-3">
+      <section id="web2-struggle" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Why web2 panels struggle with wallet flows</h2>
         <p className="text-tf-ink-2">
           Consumer panels optimize for shopping sites, mobile banking layouts, and Figma prototypes.
@@ -87,102 +89,88 @@ export default function UsertestingAlternativesCryptoGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-4">
+      <section id="comparison" className="space-y-4">
         <h2 className="text-2xl font-medium text-tf-ink">Platform comparison for crypto teams</h2>
         <p className="text-tf-ink-2">
           Facts below come from each company marketing site. Where crypto wallets are not mentioned,
           the table says not listed. Best fit is editorial guidance for Solana dApps, not a ranking.
         </p>
-        <GuideTable>
+        <GuideComparisonTable>
           <thead>
-            <tr className="border-b border-tf-line bg-tf-band">
-              <th scope="col" className="px-4 py-3 font-medium text-tf-ink">
-                Platform
-              </th>
-              <th scope="col" className="px-4 py-3 font-medium text-tf-ink">
-                Tester pool / crypto wallets
-              </th>
-              <th scope="col" className="px-4 py-3 font-medium text-tf-ink">
-                On-chain tasks
-              </th>
-              <th scope="col" className="px-4 py-3 font-medium text-tf-ink">
-                Session recording
-              </th>
-              <th scope="col" className="px-4 py-3 font-medium text-tf-ink">
-                Surveys
-              </th>
-              <th scope="col" className="px-4 py-3 font-medium text-tf-ink">
-                Payout method
-              </th>
-              <th scope="col" className="px-4 py-3 font-medium text-tf-ink">
-                Best fit for crypto teams
-              </th>
+            <tr>
+              <th scope="col">Platform</th>
+              <th scope="col">Tester pool / crypto wallets</th>
+              <th scope="col">On-chain tasks</th>
+              <th scope="col">Session recording</th>
+              <th scope="col">Surveys</th>
+              <th scope="col">Payout method</th>
+              <th scope="col">Best fit for crypto teams</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-tf-line text-[0.8125rem] leading-snug">
+          <tbody>
             <tr>
-              <td className="px-4 py-3 font-medium text-tf-ink">UserTesting</td>
-              <td className="px-4 py-3">Broad panels; crypto wallets not listed</td>
-              <td className="px-4 py-3">Live digital experiences; on-chain not listed</td>
-              <td className="px-4 py-3">Video-based feedback, highlight reels</td>
-              <td className="px-4 py-3">Listed (surveys among methods)</td>
-              <td className="px-4 py-3">Not listed on marketing pages</td>
-              <td className="px-4 py-3">Marketing sites and apps before wallet connect</td>
+              <td>UserTesting</td>
+              <td>Broad panels; crypto wallets not listed</td>
+              <td>Live digital experiences; on-chain not listed</td>
+              <td>Video-based feedback, highlight reels</td>
+              <td>Listed (surveys among methods)</td>
+              <td>Not listed on marketing pages</td>
+              <td>Marketing sites and apps before wallet connect</td>
             </tr>
             <tr>
-              <td className="px-4 py-3 font-medium text-tf-ink">Maze</td>
-              <td className="px-4 py-3">Maze panel; crypto wallets not listed</td>
-              <td className="px-4 py-3">Live website testing; on-chain not listed</td>
-              <td className="px-4 py-3">Unmoderated think-out-loud, clips, transcripts</td>
-              <td className="px-4 py-3">Listed</td>
-              <td className="px-4 py-3">Not listed on marketing pages</td>
-              <td className="px-4 py-3">Prototype and website iteration with panel recruiting</td>
+              <td>Maze</td>
+              <td>Maze panel; crypto wallets not listed</td>
+              <td>Live website testing; on-chain not listed</td>
+              <td>Unmoderated think-out-loud, clips, transcripts</td>
+              <td>Listed</td>
+              <td>Not listed on marketing pages</td>
+              <td>Prototype and website iteration with panel recruiting</td>
             </tr>
             <tr>
-              <td className="px-4 py-3 font-medium text-tf-ink">Lyssna</td>
-              <td className="px-4 py-3">10M+ panelists; crypto wallets not listed</td>
-              <td className="px-4 py-3">Usability on real flows; on-chain not listed</td>
-              <td className="px-4 py-3">Usability tests and interviews listed</td>
-              <td className="px-4 py-3">Listed</td>
-              <td className="px-4 py-3">Not listed on marketing pages</td>
-              <td className="px-4 py-3">SaaS teams needing fast panel surveys plus tests</td>
+              <td>Lyssna</td>
+              <td>10M+ panelists; crypto wallets not listed</td>
+              <td>Usability on real flows; on-chain not listed</td>
+              <td>Usability tests and interviews listed</td>
+              <td>Listed</td>
+              <td>Not listed on marketing pages</td>
+              <td>SaaS teams needing fast panel surveys plus tests</td>
             </tr>
             <tr>
-              <td className="px-4 py-3 font-medium text-tf-ink">Userbrain</td>
-              <td className="px-4 py-3">180k+ participants; crypto wallets not listed</td>
-              <td className="px-4 py-3">Websites, apps, prototypes by link; on-chain not listed</td>
-              <td className="px-4 py-3">Unmoderated think-out-loud with AI summaries</td>
-              <td className="px-4 py-3">Not listed as primary method</td>
-              <td className="px-4 py-3">Not listed on marketing pages</td>
-              <td className="px-4 py-3">Fast unmoderated website tests with consumer panel</td>
+              <td>Userbrain</td>
+              <td>180k+ participants; crypto wallets not listed</td>
+              <td>Websites, apps, prototypes by link; on-chain not listed</td>
+              <td>Unmoderated think-out-loud with AI summaries</td>
+              <td>Not listed as primary method</td>
+              <td>Not listed on marketing pages</td>
+              <td>Fast unmoderated website tests with consumer panel</td>
             </tr>
             <tr>
-              <td className="px-4 py-3 font-medium text-tf-ink">BetaTesting</td>
-              <td className="px-4 py-3">Large beta pool; ID verified; crypto wallets not listed</td>
-              <td className="px-4 py-3">Fintech and payments test type listed</td>
-              <td className="px-4 py-3">Multi-day real-world tests listed</td>
-              <td className="px-4 py-3">User research projects listed</td>
-              <td className="px-4 py-3">Not listed on marketing pages</td>
-              <td className="px-4 py-3">Beta programs needing long-running app installs</td>
+              <td>BetaTesting</td>
+              <td>Large beta pool; ID verified; crypto wallets not listed</td>
+              <td>Fintech and payments test type listed</td>
+              <td>Multi-day real-world tests listed</td>
+              <td>User research projects listed</td>
+              <td>Not listed on marketing pages</td>
+              <td>Beta programs needing long-running app installs</td>
             </tr>
-            <tr>
-              <td className="px-4 py-3 font-medium text-tf-ink">nTrust</td>
-              <td className="px-4 py-3">Vetted Solana users for usability studies</td>
-              <td className="px-4 py-3">Live wallet connect, sign, and product flows</td>
-              <td className="px-4 py-3">Desktop Chrome screen and microphone capture</td>
-              <td className="px-4 py-3">Study tasks plus post-task questions</td>
-              <td className="px-4 py-3">On approval after brand review (on-chain vault model)</td>
-              <td className="px-4 py-3">Solana dApps, DeFi, and wallet onboarding recordings</td>
+            <tr className="guide-row-ntrust">
+              <td>nTrust</td>
+              <td>Vetted Solana users for usability studies</td>
+              <td>Live wallet connect, sign, and product flows</td>
+              <td>Desktop browser screen and microphone capture</td>
+              <td>Study tasks plus post-task questions</td>
+              <td>On approval after brand review (on-chain vault model)</td>
+              <td>Solana dApps, DeFi, and wallet onboarding recordings</td>
             </tr>
           </tbody>
-        </GuideTable>
+        </GuideComparisonTable>
         <p className="text-sm text-tf-ink-3">
           Sources: usertesting.com/platform, maze.co/platform, lyssna.com, userbrain.com, betatesting.com,
           and ntrust.ing product pages. Re-check before procurement.
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="usertesting" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">UserTesting in crypto contexts</h2>
         <p className="text-tf-ink-2">
           UserTesting markets video-based feedback across websites, apps, and campaigns with panel
@@ -193,7 +181,7 @@ export default function UsertestingAlternativesCryptoGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="maze" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Maze as a maze alternative workflow</h2>
         <p className="text-tf-ink-2">
           Maze bundles recruiting, unmoderated think-out-loud studies, prototypes, live websites, and
@@ -203,7 +191,7 @@ export default function UsertestingAlternativesCryptoGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="others" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Lyssna, Userbrain, and BetaTesting notes</h2>
         <p className="text-tf-ink-2">
           Lyssna highlights a large panel, usability tests, interviews, and templates for ecommerce and
@@ -215,7 +203,7 @@ export default function UsertestingAlternativesCryptoGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="hybrid" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Hybrid stack many teams use</h2>
         <p className="text-tf-ink-2">
           A practical user testing platforms comparison for web3 often ends with two lanes: web2 tool for
@@ -229,7 +217,7 @@ export default function UsertestingAlternativesCryptoGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="keep-general" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">When to keep a general platform</h2>
         <p className="text-tf-ink-2">
           Stay with UserTesting, Maze, Lyssna, or Userbrain when you test landing copy, pricing pages
@@ -243,7 +231,7 @@ export default function UsertestingAlternativesCryptoGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="crypto-native" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">When to add a crypto-native panel</h2>
         <p className="text-tf-ink-2">
           Add specialist recruiting when tasks include connecting a wallet, approving spending limits,
@@ -257,7 +245,7 @@ export default function UsertestingAlternativesCryptoGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="checklist" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Evaluation checklist</h2>
         <ul className="list-disc space-y-2 pl-5 text-tf-ink-2">
           <li>Run one pilot study with a wallet connect task before annual contracts.</li>
@@ -269,7 +257,7 @@ export default function UsertestingAlternativesCryptoGuidePage() {
         </ul>
       </section>
 
-      <section className="space-y-3">
+      <section id="security" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Security and compliance questions to ask vendors</h2>
         <ul className="list-disc space-y-2 pl-5 text-tf-ink-2">
           <li>Where are recordings stored and who can download them?</li>
@@ -284,7 +272,7 @@ export default function UsertestingAlternativesCryptoGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="shortlist" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Building your shortlist</h2>
         <p className="text-tf-ink-2">
           Start with the question you must answer this month. If it is Does anyone understand our staking
@@ -298,7 +286,7 @@ export default function UsertestingAlternativesCryptoGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="next" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Next steps</h2>
         <p className="text-tf-ink-2">
           Draft tasks in the{" "}
@@ -328,7 +316,7 @@ export default function UsertestingAlternativesCryptoGuidePage() {
         <GuideInternalLinks />
       </section>
 
-      <section className="space-y-4">
+      <section id="faq" className="space-y-4">
         <h2 className="text-2xl font-medium text-tf-ink">FAQ</h2>
         <FaqAccordion items={faqItems} />
       </section>

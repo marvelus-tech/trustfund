@@ -124,6 +124,143 @@ body {
     background-size: 9px 9px;
   }
 
+  /** Long-form guide articles: editorial measure and rhythm. */
+  .guide-editorial {
+    color: var(--tf-ink);
+  }
+
+  .guide-crumb {
+    @apply mb-8 text-sm text-tf-ink-3;
+  }
+
+  .guide-header {
+    @apply mb-10 space-y-5 border-b border-tf-line pb-10;
+  }
+
+  .guide-title {
+    @apply text-balance text-[2rem] font-medium leading-[1.12] tracking-[-0.03em] text-tf-ink sm:text-[2.35rem];
+  }
+
+  .guide-lede {
+    font-size: 1.125rem;
+    line-height: 1.65;
+    @apply text-pretty text-tf-ink-2;
+  }
+
+  .guide-article-body {
+    @apply space-y-0;
+  }
+
+  .guide-article-body > section + section {
+    padding-top: 2.75rem;
+  }
+
+  .guide-section {
+    @apply pt-11 first:pt-0;
+  }
+
+  .guide-section-body {
+    @apply space-y-4;
+  }
+
+  .guide-h2 {
+    @apply mb-4 text-pretty text-[1.375rem] font-medium leading-snug tracking-[-0.02em] text-tf-ink sm:text-[1.5rem];
+  }
+
+  .guide-p {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    @apply text-pretty text-tf-ink-2;
+  }
+
+  .guide-article-body h2.text-2xl {
+    @apply mb-4 text-pretty text-[1.375rem] font-medium leading-snug tracking-[-0.02em] text-tf-ink sm:text-[1.5rem];
+  }
+
+  .guide-article-body p.text-tf-ink-2,
+  .guide-article-body ul.text-tf-ink-2 {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--tf-ink-2);
+  }
+
+  .guide-article-body p.text-tf-ink-2 {
+    text-wrap: pretty;
+  }
+
+  .guide-table-wrap {
+    @apply overflow-x-auto rounded-xl border border-tf-line-on-white bg-tf-paper;
+  }
+
+  .guide-table {
+    @apply w-full min-w-[36rem] border-collapse text-left;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    @apply text-tf-ink-2;
+  }
+
+  .guide-table thead th {
+    @apply border-b border-tf-line bg-tf-band px-4 py-3 font-medium text-tf-ink;
+  }
+
+  .guide-table tbody td {
+    @apply px-4 py-3 align-top;
+  }
+
+  .guide-table tbody tr {
+    @apply border-b border-tf-line last:border-0;
+  }
+
+  .guide-comparison-scroll {
+    @apply overflow-x-auto rounded-xl border border-tf-line-on-white bg-tf-paper;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .guide-table-comparison {
+    @apply min-w-[44rem];
+  }
+
+  .guide-table-comparison th:first-child,
+  .guide-table-comparison td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    @apply bg-tf-band;
+    box-shadow: 4px 0 8px -4px rgba(15, 23, 42, 0.08);
+  }
+
+  .guide-table-comparison tbody td:first-child {
+    @apply bg-tf-paper font-medium text-tf-ink;
+  }
+
+  .guide-table-comparison tbody tr.guide-row-ntrust td {
+    background: color-mix(in srgb, var(--tf-accent) 9%, var(--tf-paper));
+  }
+
+  .guide-table-comparison tbody tr.guide-row-ntrust td:first-child {
+    background: color-mix(in srgb, var(--tf-accent) 11%, var(--tf-paper));
+    box-shadow: inset 3px 0 0 var(--tf-accent-dim);
+  }
+
+  .guide-toc-label {
+    @apply mb-3 text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-tf-ink-3;
+  }
+
+  .guide-toc-list {
+    @apply list-none space-y-2 border-l border-tf-line pl-3;
+  }
+
+  .guide-toc-link {
+    @apply block text-[0.8125rem] leading-snug text-tf-ink-3 transition hover:text-tf-accent-dim;
+  }
+
+  .guide-hub-intro {
+    max-width: 68ch;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    @apply text-pretty text-tf-ink-2;
+  }
+
   .tf-section-label {
     @apply text-xs font-medium uppercase tracking-[0.14em] text-tf-muted;
   }

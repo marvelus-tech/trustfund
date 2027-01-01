@@ -8,6 +8,8 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 type FaqItem = { question: string; answer: string };
 
+export type GuideTocItem = { id: string; label: string };
+
 type Props = {
   guidePath: string;
   breadcrumbLabel: string;
@@ -16,8 +18,32 @@ type Props = {
   metaDescription: string;
   directAnswer: ReactNode;
   faqItems: FaqItem[];
+  tocItems?: GuideTocItem[];
   children: ReactNode;
 };
+
+export function GuideSection({
+  id,
+  title,
+  children,
+  className = "",
+}: {
+  id: string;
+  title: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section id={id} className={`guide-section scroll-mt-28 ${className}`.trim()}>
+      <h2 className="guide-h2">{title}</h2>
+      <div className="guide-section-body">{children}</div>
+    </section>
+  );
+}
+
+export function GuideP({ children }: { children: ReactNode }) {
+  return <p className="guide-p">{children}</p>;
+}
 
 export function GuideArticleChrome({
   guidePath,
@@ -27,6 +53,7 @@ export function GuideArticleChrome({
   metaDescription,
   directAnswer,
   faqItems,
+  tocItems,
   children,
 }: Props) {
   const articleJsonLd = {
@@ -72,30 +99,59 @@ export function GuideArticleChrome({
     })),
   };
 
+  const showToc = tocItems && tocItems.length > 2;
+
   return (
-    <div className="prelaunch-ledger -mx-0 pb-10">
+    <div className="prelaunch-ledger -mx-0 pb-12 md:pb-16">
       <JsonLd data={[articleJsonLd, breadcrumbJsonLd, faqJsonLd]} />
-      <LedgerFrame className="prose-ledger max-w-3xl space-y-10 py-8">
-        <nav aria-label="Breadcrumb" className="text-sm text-tf-ink-3">
-          <ol className="flex flex-wrap items-center gap-2">
-            <li>
-              <Link href={GUIDES_HUB_PATH} className="text-tf-accent-dim hover:underline focus-tf">
-                Guides
-              </Link>
-            </li>
-            <li aria-hidden className="text-tf-ink-3">
-              /
-            </li>
-            <li className="text-tf-ink-2">{breadcrumbLabel}</li>
-          </ol>
-        </nav>
+      <LedgerFrame className="py-8 md:py-12">
+        <div
+          className={
+            showToc
+              ? "mx-auto flex max-w-6xl flex-col gap-10 lg:flex-row lg:items-start lg:justify-center lg:gap-14 xl:gap-16"
+              : "mx-auto max-w-[68ch]"
+          }
+        >
+          <article className="guide-editorial min-w-0 w-full max-w-[68ch]">
+            <nav aria-label="Breadcrumb" className="guide-crumb">
+              <ol className="flex flex-wrap items-center gap-2">
+                <li>
+                  <Link href={GUIDES_HUB_PATH} className="text-tf-accent-dim hover:underline focus-tf">
+                    Guides
+                  </Link>
+                </li>
+                <li aria-hidden className="text-tf-ink-3">
+                  /
+                </li>
+                <li className="text-tf-ink-2">{breadcrumbLabel}</li>
+              </ol>
+            </nav>
 
-        <header className="space-y-4">
-          <h1 className="ledger-display-h1">{headline}</h1>
-          <p className="text-lg leading-relaxed text-tf-ink-2">{directAnswer}</p>
-        </header>
+            <header className="guide-header">
+              <h1 className="guide-title">{headline}</h1>
+              <p className="guide-lede">{directAnswer}</p>
+            </header>
 
-        {children}
+            <div className="guide-article-body">{children}</div>
+          </article>
+
+          {showToc ? (
+            <aside className="hidden shrink-0 lg:block lg:w-[10.5rem] xl:w-48" aria-label="On this page">
+              <nav className="guide-toc sticky top-24">
+                <p className="guide-toc-label">On this page</p>
+                <ol className="guide-toc-list">
+                  {tocItems!.map((item) => (
+                    <li key={item.id}>
+                      <a href={`#${item.id}`} className="guide-toc-link focus-tf">
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </aside>
+          ) : null}
+        </div>
       </LedgerFrame>
     </div>
   );
@@ -103,17 +159,24 @@ export function GuideArticleChrome({
 
 export function GuideTable({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-tf-line-on-white bg-tf-paper">
-      <table className="w-full min-w-[36rem] border-collapse text-left text-sm text-tf-ink-2">
-        {children}
-      </table>
+    <div className="guide-table-wrap">
+      <table className="guide-table">{children}</table>
+    </div>
+  );
+}
+
+/** Wide comparison table: sticky first column on small screens, optional nTrust row highlight via class on tr. */
+export function GuideComparisonTable({ children }: { children: ReactNode }) {
+  return (
+    <div className="guide-comparison-scroll -mx-1 px-1 sm:mx-0 sm:px-0">
+      <table className="guide-table guide-table-comparison">{children}</table>
     </div>
   );
 }
 
 export function GuideInternalLinks() {
   return (
-    <p className="text-tf-ink-2">
+    <GuideP>
       Related:{" "}
       <Link href="/guides/solana-user-testing" className="text-tf-accent-dim hover:underline focus-tf">
         Solana user testing guide
@@ -127,6 +190,6 @@ export function GuideInternalLinks() {
         brand waitlist
       </Link>
       .
-    </p>
+    </GuideP>
   );
 }

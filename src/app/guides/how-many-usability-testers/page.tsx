@@ -7,6 +7,7 @@ import {
   GuideInternalLinks,
   GuideTable,
 } from "@/components/guides/GuideArticleChrome";
+import { SAMPLE_SIZE_TOC } from "@/lib/guides/toc";
 import { pageMeta } from "@/lib/seo";
 
 const GUIDE_PATH = "/guides/how-many-usability-testers";
@@ -66,8 +67,9 @@ export default function HowManyUsabilityTestersGuidePage() {
         </>
       }
       faqItems={faqItems}
+      tocItems={SAMPLE_SIZE_TOC}
     >
-      <section className="space-y-3">
+      <section id="five-users" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">The classic five-user guidance</h2>
         <p className="text-tf-ink-2">
           Jakob Nielsen summarized years of evidence in{" "}
@@ -93,13 +95,13 @@ export default function HowManyUsabilityTestersGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="more-than-five" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">When crypto products need more than five</h2>
         <p className="text-tf-ink-2">
           DeFi power-user flows add risk labels, routing, and position management that newcomers never
           touch. Retention studies ask people to return after a day or a week, which is closer to
           longitudinal research than a single task test. Multiple wallets or devices multiply variants:
-          Phantom on Chrome today, Solflare tomorrow, mobile wallet deep links next sprint.
+          Phantom in a desktop browser today, Solflare tomorrow, mobile wallet deep links next sprint.
         </p>
         <p className="text-tf-ink-2">
           Separate segments should not share one sample of five. If half your testers are newcomers and
@@ -116,7 +118,7 @@ export default function HowManyUsabilityTestersGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-4">
+      <section id="decision-table" className="space-y-4">
         <h2 className="text-2xl font-medium text-tf-ink">Decision table</h2>
         <GuideTable>
           <thead>
@@ -167,7 +169,7 @@ export default function HowManyUsabilityTestersGuidePage() {
         </GuideTable>
       </section>
 
-      <section className="space-y-3">
+      <section id="discovery" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Discovery versus confidence studies</h2>
         <p className="text-tf-ink-2">
           The usability testing sample size debate mixes two goals. Discovery studies hunt for blockers
@@ -181,7 +183,7 @@ export default function HowManyUsabilityTestersGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="examples" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Examples by product surface</h2>
         <ul className="list-disc space-y-2 pl-5 text-tf-ink-2">
           <li>NFT mint landing without wallet: five users on copy and layout.</li>
@@ -192,7 +194,7 @@ export default function HowManyUsabilityTestersGuidePage() {
         </ul>
       </section>
 
-      <section className="space-y-3">
+      <section id="time-budget" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Budget time, not just headcount</h2>
         <p className="text-tf-ink-2">
           Five sessions at twenty five minutes each still need review time, tagging, and tickets. Plan at
@@ -201,7 +203,7 @@ export default function HowManyUsabilityTestersGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="rounds" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Recruit for rounds, not one mega batch</h2>
         <p className="text-tf-ink-2">
           Fifteen testers in one week sound thorough but produce fifteen similar videos before engineers
@@ -218,7 +220,7 @@ export default function HowManyUsabilityTestersGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="quality" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Pair sample size with recruiting quality</h2>
         <p className="text-tf-ink-2">
           Ten random signups who never used Solana will teach you less than five screened swappers.
@@ -243,7 +245,7 @@ export default function HowManyUsabilityTestersGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="stakeholders" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Stakeholder questions you can answer with five users</h2>
         <p className="text-tf-ink-2">
           Product leads often ask whether five is statistically valid. Frame the answer in risk reduction:
@@ -257,17 +259,17 @@ export default function HowManyUsabilityTestersGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="international" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">International and accessibility considerations</h2>
         <p className="text-tf-ink-2">
           If you serve multiple locales, five users per language cluster is safer than five total. Wallet
-          chrome differs by region, and support docs may not translate signer warnings. Accessibility
+          Wallet UI differs by region, and support docs may not translate signer warnings. Accessibility
           studies for keyboard navigation and screen readers also deserve their own quintet instead of a
           token participant who happens to use a keyboard once.
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="analytics" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">When analytics and usability work together</h2>
         <p className="text-tf-ink-2">
           Analytics show where drops happen; recordings show why. Use five users when the funnel flags a
@@ -280,7 +282,7 @@ export default function HowManyUsabilityTestersGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="reporting" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Reporting sample size to leadership</h2>
         <p className="text-tf-ink-2">
           Put the number in the study title: Five-user discovery, swap flow, week twelve. Note the segment
@@ -302,7 +304,7 @@ export default function HowManyUsabilityTestersGuidePage() {
         </p>
       </section>
 
-      <section className="space-y-3">
+      <section id="plan" className="space-y-3">
         <h2 className="text-2xl font-medium text-tf-ink">Plan the study</h2>
         <p className="text-tf-ink-2">
           Lock tasks, segment, and count in the study planner, then save scope on the{" "}
@@ -314,7 +316,7 @@ export default function HowManyUsabilityTestersGuidePage() {
         <GuideInternalLinks />
       </section>
 
-      <section className="space-y-4">
+      <section id="faq" className="space-y-4">
         <h2 className="text-2xl font-medium text-tf-ink">FAQ</h2>
         <FaqAccordion items={faqItems} />
       </section>

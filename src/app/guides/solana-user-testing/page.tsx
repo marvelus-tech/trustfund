@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
-import { JsonLd } from "@/components/seo/JsonLd";
-import { LedgerFrame } from "@/components/marketing/ledger/LedgerFrame";
+import { GuideArticleChrome } from "@/components/guides/GuideArticleChrome";
 import { GUIDES_HUB_PATH } from "@/lib/guides/catalog";
+import { SOLANA_USER_TESTING_TOC } from "@/lib/guides/toc";
 import { pageMeta } from "@/lib/seo";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { STUDY_TEMPLATE_SCRIPTS } from "@/lib/study-planner/template-scripts";
 
 const GUIDE_PATH = "/guides/solana-user-testing";
@@ -30,7 +29,7 @@ const faqItems = [
   {
     question: "What is solana user testing?",
     answer:
-      "It is remote usability research where people who already use Solana wallets try your product on desktop Chrome, follow written tasks, and record their screen and voice. You review recordings before you treat feedback as ship-ready.",
+      "It is remote usability research where people who already use Solana wallets try your product in a desktop browser, follow written tasks, and record their screen and voice. You review recordings before you treat feedback as ship-ready.",
   },
   {
     question: "How many users for usability testing on one flow?",
@@ -54,79 +53,26 @@ const faqItems = [
   },
 ];
 
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqItems.map((item) => ({
-    "@type": "Question",
-    name: item.question,
-    acceptedAnswer: { "@type": "Answer", text: item.answer },
-  })),
-};
-
-const articleJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  headline: "How do I user test a Solana product?",
-  description: metaDescription,
-  author: { "@type": "Organization", name: SITE_NAME },
-  publisher: {
-    "@type": "Organization",
-    name: SITE_NAME,
-    url: SITE_URL,
-  },
-  mainEntityOfPage: `${SITE_URL}${GUIDE_PATH}`,
-};
-
-const breadcrumbJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: "Guides",
-      item: `${SITE_URL}${GUIDES_HUB_PATH}`,
-    },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "How to user test a Solana product",
-      item: `${SITE_URL}${GUIDE_PATH}`,
-    },
-  ],
-};
-
 export default function SolanaUserTestingGuidePage() {
   return (
-    <div className="prelaunch-ledger -mx-0 pb-10">
-      <JsonLd data={[articleJsonLd, breadcrumbJsonLd, faqJsonLd]} />
-      <LedgerFrame className="prose-ledger max-w-3xl space-y-10 py-8">
-        <nav aria-label="Breadcrumb" className="text-sm text-tf-ink-3">
-          <ol className="flex flex-wrap items-center gap-2">
-            <li>
-              <Link href={GUIDES_HUB_PATH} className="text-tf-accent-dim hover:underline focus-tf">
-                Guides
-              </Link>
-            </li>
-            <li aria-hidden className="text-tf-ink-3">
-              /
-            </li>
-            <li className="text-tf-ink-2">Solana user testing</li>
-          </ol>
-        </nav>
-
-        <header className="space-y-4">
-          <h1 className="ledger-display-h1">How do I user test a Solana product?</h1>
-          <p className="text-lg leading-relaxed text-tf-ink-2">
-            Solana user testing means watching real users connect a wallet, read risk, sign transactions,
-            and recover from errors before you ship. This guide covers method choice, recruitment, task
-            design, and how to read recordings for dapp usability testing without guessing in internal
-            dogfooding alone.
-          </p>
-        </header>
-
-        <section className="space-y-3">
+    <GuideArticleChrome
+      guidePath={GUIDE_PATH}
+      breadcrumbLabel="Solana user testing"
+      breadcrumbJsonName="How to user test a Solana product"
+      headline="How do I user test a Solana product?"
+      metaDescription={metaDescription}
+      tocItems={SOLANA_USER_TESTING_TOC}
+      faqItems={faqItems}
+      directAnswer={
+        <>
+          Solana user testing means watching real users connect a wallet, read risk, sign transactions,
+          and recover from errors before you ship. This guide covers method choice, recruitment, task
+          design, and how to read recordings for dapp usability testing without guessing in internal
+          dogfooding alone.
+        </>
+      }
+    >
+        <section id="why-test" className="space-y-3">
           <h2 className="text-2xl font-medium text-tf-ink">
             Why Solana products need testing with real users
           </h2>
@@ -148,11 +94,11 @@ export default function SolanaUserTestingGuidePage() {
           </p>
         </section>
 
-        <section className="space-y-3">
+        <section id="method" className="space-y-3">
           <h2 className="text-2xl font-medium text-tf-ink">Choose a testing method</h2>
           <p className="text-tf-ink-2">
             For most Solana dApps, remote usability testing is the default. Send a link, ask testers to
-            use their own desktop Chrome profile, and capture screen plus microphone while they think
+            use their own desktop browser profile, and capture screen plus microphone while they think
             aloud. They keep familiar wallet settings, which matters when you test autofill, hardware
             wallet flows, or password managers.
           </p>
@@ -169,7 +115,7 @@ export default function SolanaUserTestingGuidePage() {
           </p>
         </section>
 
-        <section className="space-y-3">
+        <section id="recruit" className="space-y-3">
           <h2 className="text-2xl font-medium text-tf-ink">
             Where to find real Solana users to test
           </h2>
@@ -193,7 +139,7 @@ export default function SolanaUserTestingGuidePage() {
           </p>
         </section>
 
-        <section className="space-y-3">
+        <section id="sample-size" className="space-y-3">
           <h2 className="text-2xl font-medium text-tf-ink">How many testers to book</h2>
           <p className="text-tf-ink-2">
             For one critical flow, book five real Solana users. That sample size surfaces most
@@ -212,7 +158,7 @@ export default function SolanaUserTestingGuidePage() {
           </p>
         </section>
 
-        <section className="space-y-3">
+        <section id="tasks" className="space-y-3">
           <h2 className="text-2xl font-medium text-tf-ink">
             Write tasks testers can follow
           </h2>
@@ -241,7 +187,7 @@ export default function SolanaUserTestingGuidePage() {
           </p>
         </section>
 
-        <section className="space-y-3">
+        <section id="screener" className="space-y-3">
           <h2 className="text-2xl font-medium text-tf-ink">Screen for the right testers</h2>
           <p className="text-tf-ink-2">
             Match the screener to the surface you are testing. DEX and perps studies need people who
@@ -256,7 +202,7 @@ export default function SolanaUserTestingGuidePage() {
           </p>
         </section>
 
-        <section className="space-y-3">
+        <section id="onboarding" className="space-y-3">
           <h2 className="text-2xl font-medium text-tf-ink">
             Test onboarding and the first transaction
           </h2>
@@ -273,7 +219,7 @@ export default function SolanaUserTestingGuidePage() {
           </p>
         </section>
 
-        <section className="space-y-3">
+        <section id="results" className="space-y-3">
           <h2 className="text-2xl font-medium text-tf-ink">
             Read results and decide what to fix
           </h2>
@@ -293,7 +239,7 @@ export default function SolanaUserTestingGuidePage() {
           </p>
         </section>
 
-        <section className="space-y-3">
+        <section id="plan" className="space-y-3">
           <h2 className="text-2xl font-medium text-tf-ink">Plan your study</h2>
           <p className="text-tf-ink-2">
             Turn this outline into a scoped study with tasks, sample size, and a handoff for your team.
@@ -317,11 +263,10 @@ export default function SolanaUserTestingGuidePage() {
           </p>
         </section>
 
-        <section className="space-y-4">
+        <section id="faq" className="space-y-4">
           <h2 className="text-2xl font-medium text-tf-ink">FAQ</h2>
           <FaqAccordion items={faqItems} />
         </section>
-      </LedgerFrame>
-    </div>
+    </GuideArticleChrome>
   );
 }

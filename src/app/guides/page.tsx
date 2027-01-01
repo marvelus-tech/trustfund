@@ -32,14 +32,14 @@ export default function GuidesHubPage() {
   return (
     <div className="prelaunch-ledger -mx-0 pb-10">
       <JsonLd data={jsonLd} />
-      <LedgerFrame className="max-w-3xl space-y-10 py-8">
-        <header className="space-y-4">
+      <LedgerFrame className="space-y-10 py-8 md:py-12">
+        <header className="mx-auto max-w-[68ch] space-y-4">
           <p className="tf-section-label">Resources</p>
-          <h1 className="ledger-display-h1">Guides for Solana teams</h1>
-          <p className="text-lg leading-relaxed text-tf-ink-2">{GUIDES_HUB_META.intro}</p>
+          <h1 className="guide-title">Guides for Solana teams</h1>
+          <p className="guide-hub-intro">{GUIDES_HUB_META.intro}</p>
         </header>
 
-        <ul className="grid list-none gap-4 sm:grid-cols-2">
+        <ul className="mx-auto grid max-w-5xl list-none gap-4 sm:grid-cols-2">
           {GUIDE_HUB_CARDS.map((card) => (
             <li key={card.href}>
               <GuideHubCard card={card} />
