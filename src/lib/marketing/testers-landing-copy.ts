@@ -2,6 +2,10 @@
  * /testers landing: tester waitlist messaging (aligned with escrow flow in confirm-fund).
  */
 
+/** Recording MVP is Chromium desktop only (`src/lib/browser.ts`). */
+export const testersBrowserRequirement =
+  "A Chromium-based desktop browser with screen sharing" as const;
+
 export const testersLandingMeta = {
   title: "Get Paid to Test Solana Apps in USDC | nTrust",
   description:
@@ -36,7 +40,7 @@ export const testersLandingCopy = {
       },
       {
         title: "No stake required",
-        body: "You are not buying access or locking collateral. You bring a Solana wallet, desktop Chrome, and thoughtful feedback.",
+        body: `You are not buying access or locking collateral. You bring a Solana wallet, ${testersBrowserRequirement.toLowerCase()}, and thoughtful feedback.`,
       },
     ],
   },
@@ -83,7 +87,7 @@ export const testersLandingCopy = {
     body: "We need people who already use Solana wallets and can think aloud on desktop. You do not need to be a developer, but you should be honest when something confuses you.",
     traits: [
       "You use Solana wallets today, not just once for an airdrop",
-      "Desktop Chrome with screen share and a working microphone",
+      `${testersBrowserRequirement} and a working microphone`,
       "Comfort speaking while you click through real products",
     ],
   },
@@ -118,6 +122,6 @@ export const testersLandingFaq = [
   {
     question: "What do I need to record?",
     answer:
-      "Google Chrome on desktop, screen share permission, a microphone, and a Solana wallet. Sessions are task-based and usually short.",
+      `${testersBrowserRequirement}, a microphone, and a Solana wallet. Sessions are task-based and usually short.`,
   },
 ] as const;

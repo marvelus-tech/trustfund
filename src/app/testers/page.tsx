@@ -38,8 +38,8 @@ export default function TestersLandingPage() {
       <TestersWebMcp />
 
       <section className="border-t-0 py-8 md:py-10" aria-labelledby="testers-hero-heading">
-        <LedgerFrame className="grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-12">
-          <div className="flex min-w-0 flex-col gap-5 lg:max-w-[36rem]">
+        <LedgerFrame className="grid gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-12">
+          <div className="flex min-w-0 flex-col gap-5 lg:max-w-[36rem] lg:py-1">
             <div aria-label="Launch countdown">
               <PreLaunchCountdown launchAtIso={launchAtIso} compact />
             </div>
@@ -56,8 +56,8 @@ export default function TestersLandingPage() {
               <WaitlistForm variant="testers" waitlistTitle={copy.hero.waitlistTitle} />
             </Suspense>
           </div>
-          <div className="relative min-w-0">
-            <div className="relative aspect-[16/10] overflow-hidden rounded-[1.125rem] border border-tf-line bg-tf-band">
+          <div className="relative min-w-0 lg:min-h-full">
+            <div className="relative aspect-[16/10] min-h-[13rem] overflow-hidden rounded-[1.125rem] border border-tf-line bg-tf-band sm:min-h-[16rem] lg:absolute lg:inset-0 lg:aspect-auto lg:min-h-full">
               <Image
                 src="/images/tester-recording.png"
                 alt="A tester wearing headphones while testing a Solana web app on a laptop"
@@ -121,13 +121,14 @@ export default function TestersLandingPage() {
 
       <section className="ledger-section py-14 md:py-16" aria-labelledby="testers-who-heading">
         <LedgerFrame className="grid gap-8 lg:grid-cols-2 lg:items-center">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[1.125rem] border border-tf-line bg-tf-band">
+          <div className="relative aspect-[3/4] min-h-[18rem] overflow-hidden rounded-[1.125rem] border border-tf-line bg-tf-band sm:aspect-[4/3] sm:min-h-0">
             <Image
-              src="/images/tester-webcam-pov.png"
-              alt="Desktop screen capture view of a Solana wallet usability test"
+              src="/marketing/brand/stage-watch-sessions.jpg"
+              alt="Tester recording a desktop session with microphone and screen capture at a wooden desk"
               fill
               sizes="(max-width: 1024px) 100vw, 520px"
               className="object-cover"
+              style={{ objectPosition: "38% center" }}
             />
           </div>
           <div className="space-y-5">
@@ -166,7 +167,10 @@ export default function TestersLandingPage() {
             {copy.finalCta.heading}
           </h2>
           <p className="mx-auto max-w-xl text-lg text-tf-ink-2">{copy.finalCta.body}</p>
-          <Link href="#waitlist" className="ledger-btn-primary mx-auto inline-flex h-[3.25rem] items-center px-8 focus-tf">
+          <Link
+            href="#waitlist"
+            className="waitlist-cta-pill mx-auto inline-flex w-auto max-w-full px-8 focus-tf"
+          >
             {copy.hero.waitlistTitle}
           </Link>
         </LedgerFrame>
