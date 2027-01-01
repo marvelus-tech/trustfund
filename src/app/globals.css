@@ -76,10 +76,11 @@ body {
   }
 
   .report-bar-hatch {
-    background: repeating-linear-gradient(
+    background-color: var(--tf-accent-bar-muted);
+    background-image: repeating-linear-gradient(
       -45deg,
-      var(--tf-accent-bar-muted),
-      var(--tf-accent-bar-muted) 3px,
+      color-mix(in srgb, var(--tf-accent-bar-muted) 88%, var(--tf-accent)) 0,
+      color-mix(in srgb, var(--tf-accent-bar-muted) 88%, var(--tf-accent)) 3px,
       color-mix(in srgb, var(--tf-accent-bar-muted) 55%, white) 3px,
       color-mix(in srgb, var(--tf-accent-bar-muted) 55%, white) 6px
     );
