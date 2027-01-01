@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
+import { forwardRef, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { buildWaitlistPrefillFromSearchParams } from "@/lib/study-planner/handoff";
 import { prelaunchHome } from "@/lib/marketing/prelaunch-copy";
@@ -11,12 +11,19 @@ import {
   referralUrlForCode,
 } from "@/lib/waitlist-referral-shared";
 import type { WaitlistSegmentInput } from "@/lib/waitlist-schema";
-import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/heroicons";
+import { CheckIcon, ChevronTripleLeftIcon, ChevronTripleRightIcon } from "@/components/ui/heroicons";
 
 const { sectionB } = prelaunchHome;
 
+const ROLE_META: Record<
+  WaitlistSegmentInput,
+  { primaryValue: string; secondaryValue: string }
+> = {
+  tester: { primaryValue: "100%", secondaryValue: "of listed reward" },
+  brand: { primaryValue: "USDC", secondaryValue: "escrowed per study" },
+};
+
 type FormState = "idle" | "loading" | "error";
-type WizardStep = 1 | 2;
 
 function readStoredReferralCode(): string | undefined {
   if (typeof sessionStorage === "undefined") return undefined;
@@ -32,11 +39,13 @@ function isWaitlistSegment(value: string | null): value is WaitlistSegmentInput 
   return value === "tester" || value === "brand";
 }
 
+const SEGMENTS: WaitlistSegmentInput[] = ["tester", "brand"];
+
 export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: WaitlistSegmentInput }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [segment, setSegment] = useState<WaitlistSegmentInput>(defaultSegment);
-  const [wizardStep, setWizardStep] = useState<WizardStep>(1);
+  const [segment, setSegment] = useState<WaitlistSegmentInput | null>(null);
+  const [formRevealed, setFormRevealed] = useState(false);
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
@@ -56,20 +65,23 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
     utmCampaign?: string;
   }>({});
 
-  const stepPanelId = useId();
+  const roleGroupId = useId();
+  const fieldsId = useId();
   const emailInputRef = useRef<HTMLInputElement>(null);
+  const testerCardRef = useRef<HTMLButtonElement>(null);
+  const brandCardRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (wizardStep !== 2) return;
+    if (!formRevealed) return;
     const id = requestAnimationFrame(() => emailInputRef.current?.focus());
     return () => cancelAnimationFrame(id);
-  }, [wizardStep, segment]);
+  }, [formRevealed, segment]);
 
   useEffect(() => {
     const fromQuery = searchParams.get("segment");
     if (isWaitlistSegment(fromQuery)) {
       setSegment(fromQuery);
-      setWizardStep(2);
+      setFormRevealed(true);
     }
 
     const { whatToTest: prefill, handoff } = buildWaitlistPrefillFromSearchParams(searchParams);
@@ -77,7 +89,7 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
       setWhatToTest((prev) => (prev.trim() ? prev : prefill));
       if (fromQuery === "brand" || searchParams.get("src") === "chatgpt") {
         setSegment("brand");
-        setWizardStep(2);
+        setFormRevealed(true);
       }
     }
     if (Object.keys(handoff).length > 0) {
@@ -89,16 +101,38 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
         document.getElementById("waitlist")?.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     }
-  }, [searchParams]);
+  }, [searchParams, defaultSegment]);
 
-  function chooseSegment(next: WaitlistSegmentInput) {
+  function selectSegment(next: WaitlistSegmentInput) {
     setSegment(next);
+    setFormRevealed(true);
     setError(null);
-    setWizardStep(2);
+    setState("idle");
+  }
+
+  function onRoleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    const current = segment ?? "tester";
+    const idx = SEGMENTS.indexOf(current);
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+      e.preventDefault();
+      const next = SEGMENTS[(idx + 1) % SEGMENTS.length]!;
+      selectSegment(next);
+      (next === "tester" ? testerCardRef : brandCardRef).current?.focus();
+    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      const next = SEGMENTS[(idx - 1 + SEGMENTS.length) % SEGMENTS.length]!;
+      selectSegment(next);
+      (next === "tester" ? testerCardRef : brandCardRef).current?.focus();
+    }
   }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!segment) {
+      setError("Choose tester or brand to continue.");
+      return;
+    }
+
     setState("loading");
     setError(null);
 
@@ -180,218 +214,204 @@ export function WaitlistForm({ defaultSegment = "tester" }: { defaultSegment?: W
     }
   }
 
+  const submitLabel =
+    state === "loading"
+      ? "Joining…"
+      : segment === "brand"
+        ? sectionB.submitBrand
+        : segment === "tester"
+          ? sectionB.submitTester
+          : "Join the waitlist";
+
   return (
-    <div id="waitlist" className="ledger-waitlist-card max-w-[36rem]" data-waitlist-form>
-      {wizardStep === 1 ? (
-        <MotionPanel key="step1" className="space-y-4">
-          <div className="flex items-center justify-between gap-3 border-b border-tf-line-on-white pb-3">
-            <h2 className="text-xl font-semibold tracking-tight text-tf-ink">{sectionB.title}</h2>
-            <StepProgress step={1} />
+    <div id="waitlist" className="ledger-waitlist-card waitlist-form-shell max-w-[36rem]" data-waitlist-form>
+      <h2 className="mb-4 text-xl font-semibold tracking-tight text-tf-ink">{sectionB.title}</h2>
+      <form onSubmit={onSubmit} noValidate className="space-y-4">
+        <div
+          className="waitlist-role-tray"
+          role="radiogroup"
+          id={roleGroupId}
+          aria-labelledby={`${roleGroupId}-label`}
+          onKeyDown={onRoleKeyDown}
+        >
+          <span id={`${roleGroupId}-label`} className="sr-only">
+            Choose your waitlist role
+          </span>
+          <RoleCardWrap>
+            <RoleCard
+              ref={testerCardRef}
+              segment="tester"
+              label={sectionB.tabs.tester.label}
+              hint={sectionB.tabs.tester.hint}
+              primaryValue={ROLE_META.tester.primaryValue}
+              secondaryValue={ROLE_META.tester.secondaryValue}
+              selected={segment === "tester"}
+              onSelect={() => selectSegment("tester")}
+            />
+          </RoleCardWrap>
+          <RoleCardWrap>
+            <RoleCard
+              ref={brandCardRef}
+              segment="brand"
+              label={sectionB.tabs.brand.label}
+              hint={sectionB.tabs.brand.hint}
+              primaryValue={ROLE_META.brand.primaryValue}
+              secondaryValue={ROLE_META.brand.secondaryValue}
+              selected={segment === "brand"}
+              onSelect={() => selectSegment("brand")}
+            />
+          </RoleCardWrap>
+          <p className="waitlist-role-reassurance">{sectionB.footnote}</p>
+        </div>
+
+        <div
+          id={fieldsId}
+          className={`waitlist-fields-panel ${formRevealed ? "waitlist-fields-panel--open" : ""}`}
+          aria-hidden={!formRevealed}
+        >
+          <div>
+          {formRevealed && segment === "tester" ? (
+            <RoleFields className="space-y-3.5">
+              <label className="block space-y-1.5">
+                <span className="waitlist-field-label">{sectionB.fields.tester.email}</span>
+                <input
+                  ref={emailInputRef}
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="ledger-form-input waitlist-form-input"
+                  placeholder={sectionB.fields.tester.emailPlaceholder}
+                />
+              </label>
+              <label className="block space-y-1.5">
+                <span className="waitlist-field-label">{sectionB.fields.tester.name}</span>
+                <input
+                  type="text"
+                  name="name"
+                  autoComplete="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="ledger-form-input waitlist-form-input"
+                />
+              </label>
+            </RoleFields>
+          ) : null}
+          {formRevealed && segment === "brand" ? (
+            <RoleFields className="space-y-3.5">
+              <label className="block space-y-1.5">
+                <span className="waitlist-field-label">{sectionB.fields.brand.email}</span>
+                <input
+                  ref={emailInputRef}
+                  type="email"
+                  name="email"
+                  autoComplete="work email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="ledger-form-input waitlist-form-input"
+                  placeholder={sectionB.fields.brand.emailPlaceholder}
+                />
+              </label>
+              <label className="block space-y-1.5">
+                <span className="waitlist-field-label">{sectionB.fields.brand.businessName}</span>
+                <input
+                  type="text"
+                  name="company"
+                  autoComplete="organization"
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value)}
+                  className="ledger-form-input waitlist-form-input"
+                />
+              </label>
+              <label className="block space-y-1.5">
+                <span className="waitlist-field-label">{sectionB.fields.brand.whatToTest}</span>
+                <textarea
+                  name="whatToTest"
+                  rows={3}
+                  value={whatToTest}
+                  onChange={(e) => setWhatToTest(e.target.value)}
+                  className="ledger-form-input waitlist-form-input min-h-[5rem] resize-y py-2.5"
+                />
+              </label>
+            </RoleFields>
+          ) : null}
           </div>
-          <fieldset className="ledger-waitlist-fieldset">
-            <legend className="ledger-waitlist-legend">Choose one to continue</legend>
-            <div className="flex flex-col gap-2.5" role="group">
-              <SegmentChoice
-                label={sectionB.tabs.tester.label}
-                hint={sectionB.tabs.tester.hint}
-                onChoose={() => chooseSegment("tester")}
-              />
-              <SegmentChoice
-                label={sectionB.tabs.brand.label}
-                hint={sectionB.tabs.brand.hint}
-                onChoose={() => chooseSegment("brand")}
-              />
-            </div>
-          </fieldset>
-          <p className="border-t border-tf-line-on-white pt-3 text-center font-mono text-[0.6875rem] tracking-wide text-tf-ink-3">
-            {sectionB.footnote}
+        </div>
+
+        <label className="sr-only" aria-hidden>
+          Website
+          <input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+        </label>
+
+        {error ? (
+          <p className="text-sm text-tf-danger" role="alert">
+            {error}
           </p>
-        </MotionPanel>
-      ) : (
-        <form onSubmit={onSubmit} noValidate className="space-y-4">
-          <MotionPanel key="step2" id={stepPanelId} className="space-y-4 border-t-0">
-            <Step2Header />
+        ) : null}
 
-            {segment === "tester" ? (
-              <MotionPanel className="space-y-4">
-                <label className="block space-y-1.5">
-                  <span className="text-[0.8125rem] font-medium text-tf-ink">
-                    {sectionB.fields.tester.email}
-                  </span>
-                  <input
-                    ref={emailInputRef}
-                    type="email"
-                    name="email"
-                    autoComplete="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="ledger-form-input"
-                    placeholder={sectionB.fields.tester.emailPlaceholder}
-                  />
-                </label>
-                <label className="block space-y-1.5">
-                  <span className="text-[0.8125rem] font-medium text-tf-ink">
-                    {sectionB.fields.tester.name}
-                  </span>
-                  <input
-                    type="text"
-                    name="name"
-                    autoComplete="name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="ledger-form-input"
-                  />
-                </label>
-              </MotionPanel>
-            ) : (
-              <MotionPanel className="space-y-4">
-                <label className="block space-y-1.5">
-                  <span className="text-[0.8125rem] font-medium text-tf-ink">
-                    {sectionB.fields.brand.email}
-                  </span>
-                  <input
-                    ref={emailInputRef}
-                    type="email"
-                    name="email"
-                    autoComplete="work email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="ledger-form-input"
-                    placeholder={sectionB.fields.brand.emailPlaceholder}
-                  />
-                </label>
-                <label className="block space-y-1.5">
-                  <span className="text-[0.8125rem] font-medium text-tf-ink">
-                    {sectionB.fields.brand.businessName}
-                  </span>
-                  <input
-                    type="text"
-                    name="company"
-                    autoComplete="organization"
-                    value={company}
-                    onChange={(e) => setCompany(e.target.value)}
-                    className="ledger-form-input"
-                  />
-                </label>
-                <label className="block space-y-1.5">
-                  <span className="text-[0.8125rem] font-medium text-tf-ink">
-                    {sectionB.fields.brand.whatToTest}
-                  </span>
-                  <textarea
-                    name="whatToTest"
-                    rows={3}
-                    value={whatToTest}
-                    onChange={(e) => setWhatToTest(e.target.value)}
-                    className="ledger-form-input min-h-[5rem] resize-y py-2.5"
-                  />
-                </label>
-              </MotionPanel>
-            )}
-
-            <label className="sr-only" aria-hidden>
-              Website
-              <input
-                tabIndex={-1}
-                autoComplete="off"
-                value={website}
-                onChange={(e) => setWebsite(e.target.value)}
-              />
-            </label>
-
-            {error ? (
-              <p className="text-sm text-tf-danger" role="alert">
-                {error}
-              </p>
-            ) : null}
-
-            <div className="mt-1 flex items-stretch gap-2.5">
-              <button
-                type="button"
-                className="ledger-btn-back focus-tf"
-                onClick={() => {
-                  setWizardStep(1);
-                  setError(null);
-                  setState("idle");
-                }}
-                aria-label="Back"
-                title="Back"
-              >
-                <ChevronLeftIcon size={20} className="shrink-0 text-tf-ink" />
-              </button>
-              <button
-                type="submit"
-                disabled={state === "loading"}
-                className="ledger-btn-primary ledger-btn-primary-flex min-w-0 flex-1 text-pretty leading-snug"
-              >
-                {state === "loading"
-                  ? "Joining…"
-                  : segment === "brand"
-                    ? sectionB.submitBrand
-                    : sectionB.submitTester}
-              </button>
-            </div>
-            <p className="text-center font-mono text-[0.6875rem] tracking-wide text-tf-ink-3">
-              {sectionB.trustMicro}
-            </p>
-          </MotionPanel>
-        </form>
-      )}
+        <button
+          type="submit"
+          disabled={state === "loading" || !formRevealed || !segment}
+          className="waitlist-cta-pill focus-tf"
+        >
+          <ChevronTripleRightIcon size={16} className="waitlist-cta-chevron shrink-0 opacity-70" aria-hidden />
+          <span className="min-w-0 truncate">{submitLabel}</span>
+          <ChevronTripleLeftIcon size={16} className="waitlist-cta-chevron shrink-0 opacity-70" aria-hidden />
+        </button>
+      </form>
     </div>
   );
 }
 
-function Step2Header() {
-  return (
-    <div className="flex items-center justify-end border-b border-tf-line-on-white pb-3">
-      <StepProgress step={2} />
-    </div>
-  );
+function RoleCardWrap({ children }: { children: ReactNode }) {
+  return <div className="waitlist-role-card-wrap">{children}</div>;
 }
 
-function StepProgress({ step }: { step: WizardStep }) {
-  return (
-    <span className="ledger-step-prog flex gap-1" role="img" aria-label={`Step ${step} of 2`}>
-      <i className={step >= 1 ? "on" : ""} />
-      <i className={step >= 2 ? "on" : ""} />
-    </span>
-  );
+function RoleFields({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`waitlist-wizard-panel ${className}`}>{children}</div>;
 }
 
-function MotionPanel({
-  children,
-  className = "",
-  ...props
-}: HTMLAttributes<HTMLDivElement> & { children: ReactNode }) {
-  return (
-    <div className={`waitlist-wizard-panel ${className}`} {...props}>
-      {children}
-    </div>
-  );
-}
-
-function SegmentChoice({
-  label,
-  hint,
-  onChoose,
-}: {
-  label: string;
-  hint: string;
-  onChoose: () => void;
-}) {
+const RoleCard = forwardRef<
+  HTMLButtonElement,
+  {
+    segment: WaitlistSegmentInput;
+    label: string;
+    hint: string;
+    primaryValue: string;
+    secondaryValue: string;
+    selected: boolean;
+    onSelect: () => void;
+  }
+>(function RoleCard({ label, hint, primaryValue, secondaryValue, selected, onSelect }, ref) {
   return (
     <button
+      ref={ref}
       type="button"
-      onClick={onChoose}
-      className="ledger-segment-choice group"
-      aria-label={`${label}. ${hint}`}
+      role="radio"
+      aria-checked={selected}
+      onClick={onSelect}
+      className={`waitlist-role-card focus-tf ${selected ? "waitlist-role-card--selected" : ""}`}
     >
-      <span className="min-w-0 flex-1 text-left">
-        <span className="ledger-segment-choice-label">{label}</span>
-        <span className="ledger-segment-choice-hint">{hint}</span>
+      <span className="waitlist-role-check" aria-hidden>
+        {selected ? (
+          <span className="waitlist-role-check-filled">
+            <CheckIcon size={14} className="text-white" />
+          </span>
+        ) : (
+          <span className="waitlist-role-check-empty" />
+        )}
       </span>
-      <ChevronRightIcon size={20} className="ledger-segment-chevron shrink-0" aria-hidden />
+      <span className="min-w-0 flex-1 text-left">
+        <span className="waitlist-role-title">{label}</span>
+        <span className="waitlist-role-hint">{hint}</span>
+      </span>
+      <span className="waitlist-role-values shrink-0 text-right">
+        <span className="waitlist-role-value-primary">{primaryValue}</span>
+        <span className="waitlist-role-value-secondary">{secondaryValue}</span>
+      </span>
     </button>
   );
-}
+});

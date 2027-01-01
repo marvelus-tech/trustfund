@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Instrument_Sans, Source_Serif_4 } from "next/font/google";
+import { Geist_Mono, Instrument_Sans, Instrument_Serif, Source_Serif_4 } from "next/font/google";
 
 import { AppProviders } from "@/components/providers/AppProviders";
 import { RoutePageShell } from "@/components/layout/RoutePageShell";
@@ -27,6 +27,14 @@ const geistMono = Geist_Mono({
 const sourceSerif = Source_Serif_4({
   variable: "--font-serif",
   subsets: ["latin"],
+  style: ["italic"],
+  display: "swap",
+});
+
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
   style: ["italic"],
   display: "swap",
 });
@@ -91,7 +99,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${instrumentSans.variable} ${geistMono.variable} ${sourceSerif.variable} flex min-h-screen flex-col font-sans antialiased ${waitlist ? "ledger-waitlist" : ""}`}
+        className={`${instrumentSans.variable} ${geistMono.variable} ${sourceSerif.variable} ${instrumentSerif.variable} flex min-h-screen flex-col font-sans antialiased ${waitlist ? "ledger-waitlist" : ""}`}
       >
         <AppProviders>
           <div className="sticky top-0 z-40">

@@ -311,9 +311,12 @@ section[aria-labelledby="home-hero-heading"] .focus-tf:focus-visible {
     animation: waitlist-wizard-enter 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .waitlist-segment-choice:hover,
-  .waitlist-segment-choice:focus-visible {
-    transform: translateX(2px);
+  .waitlist-role-card:focus-visible {
+    transform: translateY(-1px);
+  }
+
+  .waitlist-fields-panel--open .waitlist-wizard-panel {
+    animation: waitlist-wizard-enter 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
@@ -576,37 +579,225 @@ body.ledger-waitlist {
   @apply h-12 w-full rounded-[10px] border-2 border-tf-line-strong bg-white px-3 text-sm text-tf-ink shadow-none transition-[border-color,box-shadow] duration-150 focus-tf focus-visible:border-tf-accent focus-visible:shadow-[0_0_0_3px_var(--tf-accent-soft)];
 }
 
-.ledger-segment-choice {
-  @apply flex w-full items-center gap-2 rounded-[10px] border-2 border-tf-line-strong bg-white px-4 py-3.5 text-left shadow-[var(--tf-shadow-1)] transition-[border-color,background-color,box-shadow] duration-150 focus-tf hover:border-tf-accent hover:bg-tf-surface-2 hover:shadow-[var(--tf-shadow-2)] active:border-tf-accent-dim active:bg-tf-accent-soft;
+/* Hero waitlist role picker */
+.waitlist-form-shell {
+  padding: 1.375rem 1.5rem 1.5rem;
 }
 
-.ledger-segment-choice-label {
-  @apply block text-[0.97rem] font-semibold leading-snug text-tf-ink;
+.waitlist-role-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.875rem;
+  border-radius: 1rem;
+  background-color: #e6e1d8;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(17, 20, 24, 0.045) 0,
+      rgba(17, 20, 24, 0.045) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+  repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.14) 0,
+    transparent 2px,
+    transparent 6px
+  );
+  box-shadow:
+    inset 0 1px 2px rgba(17, 20, 24, 0.06),
+    inset 0 0 0 1px rgba(17, 20, 24, 0.05);
 }
 
-.ledger-segment-choice-hint {
-  @apply mt-0.5 block text-[0.8125rem] font-normal leading-snug text-tf-ink-2;
-}
-
-.ledger-segment-chevron {
-  @apply ml-auto text-tf-ink transition-transform duration-150 motion-reduce:transition-none;
-}
-
-.ledger-segment-choice:hover .ledger-segment-chevron,
-.ledger-segment-choice:focus-visible .ledger-segment-chevron {
-  @apply translate-x-0.5 text-tf-accent-dim motion-reduce:translate-x-0;
-}
-
-.ledger-step-prog i {
+.waitlist-role-card-wrap {
   display: block;
-  width: 1.5rem;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--tf-line-strong);
 }
 
-.ledger-step-prog i.on {
-  background: var(--tf-accent);
+.waitlist-role-card {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1rem 1.125rem;
+  text-align: left;
+  border: 1px solid rgba(17, 20, 24, 0.07);
+  border-radius: 0.875rem;
+  background: #fff;
+  box-shadow:
+    0 1px 1px rgba(17, 20, 24, 0.04),
+    0 6px 18px -6px rgba(17, 20, 24, 0.12);
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.waitlist-role-card:hover {
+  border-color: rgba(17, 20, 24, 0.12);
+  box-shadow:
+    0 1px 2px rgba(17, 20, 24, 0.05),
+    0 10px 24px -8px rgba(17, 20, 24, 0.14);
+}
+
+.waitlist-role-card--selected {
+  border-color: rgba(17, 20, 24, 0.14);
+  box-shadow:
+    0 1px 2px rgba(17, 20, 24, 0.06),
+    0 12px 28px -10px rgba(17, 20, 24, 0.16);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .waitlist-role-card--selected {
+    transform: translateY(-1px);
+  }
+}
+
+.waitlist-role-check {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.waitlist-role-check-filled {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 999px;
+  background: var(--tf-ink);
+}
+
+.waitlist-role-check-empty {
+  display: block;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 999px;
+  background: #e8e4dc;
+  box-shadow: inset 0 0 0 1px rgba(17, 20, 24, 0.08);
+}
+
+.waitlist-role-title {
+  display: block;
+  font-family: var(--font-instrument-serif), var(--font-serif), ui-serif, Georgia, serif;
+  font-style: italic;
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--tf-ink);
+}
+
+.waitlist-role-hint {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--tf-ink-2);
+}
+
+.waitlist-role-values {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.125rem;
+  min-width: 5.5rem;
+}
+
+.waitlist-role-value-primary {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--tf-ink);
+}
+
+.waitlist-role-value-secondary {
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: var(--tf-ink-3);
+}
+
+.waitlist-role-reassurance {
+  margin: 0.25rem 0 0;
+  padding-top: 0.125rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--tf-ink-3);
+}
+
+.waitlist-fields-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
+}
+
+.waitlist-fields-panel--open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.waitlist-fields-panel > * {
+  overflow: hidden;
+}
+
+.waitlist-field-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--tf-ink);
+}
+
+.waitlist-form-input {
+  border-radius: 0.75rem;
+  border-color: var(--tf-line-strong);
+  box-shadow: 0 1px 2px rgba(17, 20, 24, 0.04);
+}
+
+.waitlist-cta-pill {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3.25rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #fff;
+  background: var(--tf-ink);
+  box-shadow:
+    0 1px 2px rgba(17, 20, 24, 0.12),
+    0 8px 20px -6px rgba(17, 20, 24, 0.35);
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    opacity 160ms ease;
+}
+
+.waitlist-cta-pill:hover:not(:disabled) {
+  background: #1a1e24;
+  box-shadow:
+    0 2px 4px rgba(17, 20, 24, 0.14),
+    0 12px 28px -8px rgba(17, 20, 24, 0.4);
+}
+
+.waitlist-cta-pill:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.waitlist-cta-chevron {
+  color: #fff;
 }
 
 .font-mono {
