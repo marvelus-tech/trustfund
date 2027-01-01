@@ -35,33 +35,23 @@ export function PreLaunchHome() {
       <JsonLd data={[orgJsonLd, siteJsonLd]} />
       <WaitlistWebMcp launchAtIso={launchAtIso} />
 
-      <section className="pt-5 md:pt-6" aria-label="Launch countdown">
-        <LedgerFrame>
-          <PreLaunchCountdown launchAtIso={launchAtIso} />
-        </LedgerFrame>
-      </section>
-
-      <section className="border-t-0 py-8 md:py-10" aria-labelledby="prelaunch-hero-heading">
-        <LedgerFrame className="grid gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-11">
-          <div className="flex flex-col justify-center">
+      <section className="border-t-0 py-8 md:py-10 lg:pt-6" aria-labelledby="prelaunch-hero-heading">
+        <LedgerFrame className="grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-11">
+          <div className="flex min-w-0 flex-col gap-6 lg:max-w-[36rem] lg:gap-7">
+            <div aria-label="Launch countdown">
+              <PreLaunchCountdown launchAtIso={launchAtIso} compact />
+            </div>
             <h1 id="prelaunch-hero-heading" className="ledger-display-h1 text-pretty">
               {sectionA.headline}
-              <br />
-              <span className="text-tf-ink-2">{sectionA.headlineMuted}</span>
             </h1>
-            <p className="mt-5 max-w-xl text-[1.1875rem] leading-[1.85rem] tracking-tight text-tf-ink-2">
-              {sectionA.subhead}
-            </p>
-            <div className="mt-6 lg:hidden">
+            <div className="lg:hidden">
               <HeroBrowserVignette />
             </div>
-            <div className="mt-7">
-              <Suspense fallback={<div className="ledger-waitlist-card max-w-[36rem] min-h-[12rem] animate-pulse rounded-[1.125rem] bg-tf-band" />}>
-                <WaitlistForm />
-              </Suspense>
-            </div>
+            <Suspense fallback={<div className="ledger-waitlist-card max-w-[36rem] min-h-[12rem] animate-pulse rounded-[1.125rem] bg-tf-band" />}>
+              <WaitlistForm />
+            </Suspense>
           </div>
-          <div className="hidden lg:flex lg:flex-col">
+          <div className="hidden min-w-0 lg:block">
             <HeroBrowserVignette />
           </div>
         </LedgerFrame>

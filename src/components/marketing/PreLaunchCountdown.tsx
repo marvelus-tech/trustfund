@@ -26,7 +26,14 @@ function pad(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-export function PreLaunchCountdown({ launchAtIso }: { launchAtIso: string | null }) {
+export function PreLaunchCountdown({
+  launchAtIso,
+  compact = false,
+}: {
+  launchAtIso: string | null;
+  compact?: boolean;
+}) {
+  const lbarClass = compact ? "ledger-lbar ledger-lbar--compact" : "ledger-lbar";
   const targetMs = useMemo(
     () => (launchAtIso ? Date.parse(launchAtIso) : null),
     [launchAtIso],
@@ -44,11 +51,9 @@ export function PreLaunchCountdown({ launchAtIso }: { launchAtIso: string | null
 
   if (targetMs === null) {
     return (
-      <div className="ledger-lbar">
+      <div className={lbarClass}>
         <div className="ledger-lbar-label">
-          <span className="font-mono text-[0.8125rem] font-semibold tracking-[0.09em] text-tf-ink">
-            {label}
-          </span>
+          <span className="ledger-lbar-eyebrow font-mono font-semibold text-tf-ink">{label}</span>
         </div>
         <div className="ledger-lbar-cells font-mono" role="status">
           <div className="ledger-lbar-cell">
@@ -74,11 +79,9 @@ export function PreLaunchCountdown({ launchAtIso }: { launchAtIso: string | null
 
   if (parts?.launched) {
     return (
-      <div className="ledger-lbar" role="status" aria-live="polite">
+      <div className={lbarClass} role="status" aria-live="polite">
         <div className="ledger-lbar-label">
-          <span className="font-mono text-[0.8125rem] font-semibold tracking-[0.09em] text-tf-escrow">
-            LIVE NOW
-          </span>
+          <span className="ledger-lbar-eyebrow font-mono font-semibold text-tf-escrow">LIVE NOW</span>
         </div>
       </div>
     );
@@ -88,15 +91,13 @@ export function PreLaunchCountdown({ launchAtIso }: { launchAtIso: string | null
 
   return (
     <div
-      className="ledger-lbar"
+      className={lbarClass}
       role="timer"
       aria-live="off"
       aria-label={`${label}. ${show.days} days, ${show.hours} hours, ${show.minutes} minutes, ${show.seconds} seconds.`}
     >
       <div className="ledger-lbar-label">
-        <span className="font-mono text-[0.8125rem] font-semibold tracking-[0.09em] text-tf-ink">
-          {label}
-        </span>
+        <span className="ledger-lbar-eyebrow font-mono font-semibold text-tf-ink">{label}</span>
       </div>
       <div className="ledger-lbar-cells">
         <div className="ledger-lbar-cell">

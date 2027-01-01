@@ -402,8 +402,20 @@ body.ledger-waitlist {
 .ledger-waitlist-card {
   border-radius: 1rem;
   background: var(--tf-surface);
-  padding: 1.25rem 1.5rem 1.125rem;
-  box-shadow: var(--tf-shadow-3), 0 0 0 1px rgba(17, 20, 24, 0.06);
+  padding: 1.25rem 1.5rem 1.25rem;
+  border: 1px solid var(--tf-line-strong);
+  box-shadow: var(--tf-shadow-2), 0 0 0 1px rgba(17, 20, 24, 0.04);
+}
+
+.ledger-waitlist-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.ledger-waitlist-legend {
+  @apply mb-3 text-[0.8125rem] font-medium text-tf-ink-2;
 }
 
 .ledger-lbar {
@@ -424,6 +436,64 @@ body.ledger-waitlist {
   padding: 0 1.75rem;
   background: var(--tf-surface-2);
   border-right: 1px solid var(--tf-line);
+}
+
+.ledger-lbar-eyebrow {
+  font-size: 0.8125rem;
+  letter-spacing: 0.09em;
+}
+
+.ledger-lbar--compact {
+  width: 100%;
+  max-width: 36rem;
+  grid-template-columns: minmax(4.75rem, auto) minmax(0, 1fr);
+}
+
+.ledger-lbar--compact .ledger-lbar-label {
+  padding: 0.5rem 0.625rem;
+}
+
+.ledger-lbar--compact .ledger-lbar-eyebrow {
+  font-size: 0.5625rem;
+  line-height: 1.35;
+  letter-spacing: 0.07em;
+}
+
+.ledger-lbar--compact .ledger-lbar-cells {
+  min-width: 0;
+}
+
+.ledger-lbar--compact .ledger-lbar-cell {
+  gap: 0.25rem;
+  padding: 0.5rem 0.125rem;
+  min-width: 0;
+}
+
+.ledger-lbar--compact .ledger-lbar-cell b {
+  font-size: 1.25rem;
+}
+
+.ledger-lbar--compact .ledger-lbar-cell span {
+  font-size: 0.5625rem;
+  letter-spacing: 0.07em;
+}
+
+@media (min-width: 640px) {
+  .ledger-lbar--compact .ledger-lbar-label {
+    padding: 0.625rem 0.75rem;
+  }
+
+  .ledger-lbar--compact .ledger-lbar-eyebrow {
+    font-size: 0.625rem;
+  }
+
+  .ledger-lbar--compact .ledger-lbar-cell {
+    padding: 0.5625rem 0.25rem;
+  }
+
+  .ledger-lbar--compact .ledger-lbar-cell b {
+    font-size: 1.375rem;
+  }
 }
 
 .ledger-lbar-cells {
@@ -457,7 +527,15 @@ body.ledger-waitlist {
 }
 
 .ledger-btn-primary {
-  @apply inline-flex h-12 w-full items-center justify-center rounded-[10px] bg-tf-accent text-[0.9375rem] font-medium text-white transition-colors hover:bg-tf-accent-dim disabled:opacity-60;
+  @apply inline-flex h-12 w-full items-center justify-center rounded-[10px] bg-tf-accent px-3 text-[0.9375rem] font-semibold text-white shadow-[0_1px_2px_rgba(17,20,24,0.08)] transition-[background-color,box-shadow] duration-150 focus-tf hover:bg-tf-accent-dim hover:shadow-[0_2px_8px_rgba(39,117,202,0.35)] disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.ledger-btn-primary-flex {
+  @apply w-auto max-sm:text-[0.875rem] max-sm:leading-tight;
+}
+
+.ledger-btn-back {
+  @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] border-2 border-tf-line-strong bg-white text-tf-ink shadow-[var(--tf-shadow-1)] transition-[border-color,background-color,box-shadow] duration-150 focus-tf hover:border-tf-accent hover:bg-tf-surface-2 hover:shadow-[var(--tf-shadow-2)];
 }
 
 .ledger-btn-ink {
@@ -469,20 +547,28 @@ body.ledger-waitlist {
 }
 
 .ledger-form-input {
-  @apply h-12 w-full rounded-[10px] border border-tf-line-strong bg-tf-surface-2 px-3 text-sm text-tf-ink shadow-none focus-tf;
+  @apply h-12 w-full rounded-[10px] border-2 border-tf-line-strong bg-white px-3 text-sm text-tf-ink shadow-none transition-[border-color,box-shadow] duration-150 focus-tf focus-visible:border-tf-accent focus-visible:shadow-[0_0_0_3px_var(--tf-accent-soft)];
 }
 
 .ledger-segment-choice {
-  @apply flex min-h-[4.375rem] w-full items-center gap-3.5 rounded-xl border border-tf-line-on-white bg-tf-surface-2 px-3.5 py-3 text-left transition-[border-color,box-shadow,transform] duration-150 focus-tf hover:-translate-y-px hover:border-tf-line-strong hover:shadow-[var(--tf-shadow-1)];
+  @apply flex w-full items-center gap-2 rounded-[10px] border-2 border-tf-line-strong bg-white px-4 py-3.5 text-left shadow-[var(--tf-shadow-1)] transition-[border-color,background-color,box-shadow] duration-150 focus-tf hover:border-tf-accent hover:bg-tf-surface-2 hover:shadow-[var(--tf-shadow-2)] active:border-tf-accent-dim active:bg-tf-accent-soft;
 }
 
-.ledger-segment-choice:hover .ledger-segment-arrow,
-.ledger-segment-choice:focus-visible .ledger-segment-arrow {
-  @apply bg-tf-accent text-white;
+.ledger-segment-choice-label {
+  @apply block text-[0.97rem] font-semibold leading-snug text-tf-ink;
 }
 
-.ledger-segment-arrow {
-  @apply ml-auto flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-tf-line-strong text-tf-ink-3 transition-colors;
+.ledger-segment-choice-hint {
+  @apply mt-0.5 block text-[0.8125rem] font-normal leading-snug text-tf-ink-2;
+}
+
+.ledger-segment-chevron {
+  @apply ml-auto text-tf-ink transition-transform duration-150 motion-reduce:transition-none;
+}
+
+.ledger-segment-choice:hover .ledger-segment-chevron,
+.ledger-segment-choice:focus-visible .ledger-segment-chevron {
+  @apply translate-x-0.5 text-tf-accent-dim motion-reduce:translate-x-0;
 }
 
 .ledger-step-prog i {
@@ -579,5 +665,26 @@ body.ledger-waitlist {
     align-items: center;
     gap: 0;
     padding: 0.5rem 0;
+  }
+
+  .ledger-lbar--compact {
+    max-width: none;
+    grid-template-columns: 1fr;
+  }
+
+  .ledger-lbar--compact .ledger-lbar-label {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .ledger-lbar--compact .ledger-lbar-eyebrow {
+    font-size: 0.625rem;
+  }
+
+  .ledger-lbar--compact .ledger-lbar-cell b {
+    font-size: 1.125rem;
+  }
+
+  .ledger-lbar--compact .ledger-lbar-cell {
+    padding: 0.375rem 0.125rem;
   }
 }

@@ -39,6 +39,12 @@ const BEAT4_MS = {
 } as const;
 const BEAT_LABELS = ["Testing", "Voice note", "Approved", "Wallet paid"] as const;
 
+/** Rounded once so Node SSR and the browser hydrate the same bar heights. */
+const WAVE_BAR_HEIGHTS_PX = Array.from({ length: 48 }, (_, i) => {
+  const h = 4 + Math.abs(Math.sin(i * 0.37) + Math.cos(i * 0.11)) * 10;
+  return `${h.toFixed(2)}px`;
+});
+
 const STAGE_HEIGHT_CLASS = "h-[28.125rem] md:h-[24.625rem]";
 
 type BeatIndex = 0 | 1 | 2 | 3;
@@ -247,7 +253,7 @@ export function HeroBrowserVignette() {
         </div>
 
         <div className="mt-4 border-t border-[#DCD6C9]/80 pt-3" id={controlsId} role="tablist" aria-label="Preview beats">
-          <div className="flex flex-nowrap gap-0.5 md:gap-3">
+          <div className="flex flex-nowrap gap-1">
             {BEAT_LABELS.map((label, index) => {
               const i = index as BeatIndex;
               const active = beat === i;
@@ -260,7 +266,7 @@ export function HeroBrowserVignette() {
                   role="tab"
                   aria-selected={active}
                   id={`${controlsId}-tab-${index}`}
-                  className="group flex min-w-0 flex-1 flex-col gap-1 rounded-md px-0.5 py-1 text-left focus-tf md:gap-1.5 md:px-1"
+                  className="group flex min-w-0 flex-1 flex-col gap-1 rounded-md py-1 text-left focus-tf md:gap-1.5"
                   onClick={() => jumpToBeat(i)}
                 >
                   <span
@@ -488,8 +494,7 @@ function WaveformBars({
     <div className="absolute inset-0 flex items-center gap-0.5" aria-hidden>
       <span className="absolute left-0 right-0 top-[0.8rem] h-1 rounded-sm bg-[#D3CCBF]" />
       <div className="relative z-[1] flex h-7 w-full items-center gap-0.5">
-        {Array.from({ length: 48 }, (_, i) => {
-          const h = 4 + Math.abs(Math.sin(i * 0.37) + Math.cos(i * 0.11)) * 10;
+        {WAVE_BAR_HEIGHTS_PX.map((barHeight, i) => {
           const played = i <= playedThrough;
           return (
             <i
@@ -499,7 +504,7 @@ function WaveformBars({
               } ${playing ? "hero-wave-bar--active" : ""}`}
               style={
                 {
-                  "--bar-h": `${h}px`,
+                  "--bar-h": barHeight,
                   animationDelay: playing ? `${(i % 12) * 45}ms` : undefined,
                 } as CSSProperties
               }

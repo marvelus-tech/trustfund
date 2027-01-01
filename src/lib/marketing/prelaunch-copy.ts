@@ -262,8 +262,7 @@ export const brandPageCopy = {
   kicker: "For teams",
   headline: brandPageOutcomes.headline,
   subhead: brandPageOutcomes.subhead,
-  waitlistSubhead:
-    "Join the brand waitlist on the home page for launch access. Public demos use Solana devnet and test USDC until mainnet go-live.",
+  waitlistSubhead: "Join the brand waitlist on the home page. Devnet demos use test USDC until mainnet.",
   outcomes: brandPageOutcomes,
   paymentProtection: teamPaymentProtection,
   vault: {
