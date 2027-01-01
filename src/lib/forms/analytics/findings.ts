@@ -8,6 +8,8 @@ export type KeyFinding = {
   headlineSuffix?: string;
   emphasis?: string;
   detail?: string;
+  /** Source question title when the finding relates to a specific survey question */
+  questionRef?: string;
 };
 
 type FunnelHint = {
@@ -49,8 +51,9 @@ export function buildKeyFindings(
         id: `split-${q.blockKey}`,
         blockKey: q.blockKey,
         kind: "split",
-        headline: `${top.label} and ${second.label} tied on ${quoteTitle(q.title)}.`,
+        headline: `${top.label} and ${second.label} tied.`,
         emphasis: showCountsFirst ? `${top.count} each` : `${pct}% each`,
+        questionRef: q.title.trim(),
         detail: countDetail(top.count, base, filterActive, showCountsFirst, second.count),
       });
       continue;
@@ -62,7 +65,8 @@ export function buildKeyFindings(
         id: `split-${q.blockKey}`,
         blockKey: q.blockKey,
         kind: "split",
-        headline: `No clear leader on ${quoteTitle(q.title)}.`,
+        headline: "No clear leader.",
+        questionRef: q.title.trim(),
         detail: showCountsFirst
           ? `${top.label} (${top.count}) and ${second.label} (${second.count}) of ${base} respondents.`
           : `${top.label} (${pct}%) and ${second.label} (${secondPct}%) of ${base} respondents.`,
@@ -76,6 +80,7 @@ export function buildKeyFindings(
         id: `top-${q.blockKey}`,
         blockKey: q.blockKey,
         kind: "top_answer",
+        questionRef: q.title.trim(),
         ...finding,
         detail:
           finding.detail ??
@@ -94,8 +99,9 @@ export function buildKeyFindings(
         id: `nps-${q.blockKey}`,
         blockKey: q.blockKey,
         kind: "top_answer",
-        headline: `Net promoter score for ${quoteTitle(q.title)} is`,
+        headline: "Net promoter score",
         emphasis: String(q.npsScore),
+        questionRef: q.title.trim(),
         detail: `Based on ${q.answeredCount} respondents in this report.`,
       });
     } else if (q.median != null) {
@@ -103,8 +109,9 @@ export function buildKeyFindings(
         id: `median-${q.blockKey}`,
         blockKey: q.blockKey,
         kind: "top_answer",
-        headline: `Median score for ${quoteTitle(q.title)} is`,
+        headline: "Median score",
         emphasis: String(q.median),
+        questionRef: q.title.trim(),
         detail: `Based on ${q.answeredCount} respondents in this report.`,
       });
     }
@@ -142,7 +149,9 @@ export function buildKeyFindings(
       id: `drop-${drop.blockKey}`,
       blockKey: drop.blockKey,
       kind: "drop_off",
-      headline: `${pct}% stopped at ${dropStepLabel(drop.title)}.`,
+      emphasis: `${pct}%`,
+      headline: `Stopped at ${dropStepLabel(drop.title)}.`,
+      questionRef: drop.title.trim(),
       detail: `${drop.views} people viewed this step.`,
     });
   }
@@ -162,44 +171,45 @@ function choiceTopFinding(
     if (showCountsFirst) {
       return {
         headline: `${topLabel} was the most picked ${noun}.`,
-        emphasis: `${pct}%`,
+        emphasis: String(topLabel),
       };
     }
     return {
-      headline: `${pct}% use ${topLabel}, the most picked ${noun}.`,
+      emphasis: `${pct}%`,
+      headline: `Use ${topLabel}, the most picked ${noun}.`,
     };
   }
 
   if (isOutlookQuestion(q.title, topLabel)) {
     const topic = outlookTopic(q.title);
     if (majority && !showCountsFirst) {
-      return { headline: `Most respondents (${pct}%) feel ${topLabel.toLowerCase()} about ${topic}.` };
+      return {
+        emphasis: `${pct}%`,
+        headline: `Most respondents feel ${topLabel.toLowerCase()} about ${topic}.`,
+      };
     }
     if (majority && showCountsFirst) {
-      return { headline: `Most respondents feel ${topLabel.toLowerCase()} about ${topic}.` };
+      return {
+        headline: `Most respondents feel ${topLabel.toLowerCase()} about ${topic}.`,
+      };
     }
     return {
-      headline: `${topLabel} was the top answer to ${quoteTitle(q.title)}`,
+      headline: `${topLabel} was the top answer.`,
       emphasis: showCountsFirst ? undefined : `${pct}%`,
     };
   }
 
   if (majority && !showCountsFirst) {
     return {
-      headline: `Most respondents (${pct}%) chose ${topLabel} on ${quoteTitle(q.title)}.`,
+      emphasis: `${pct}%`,
+      headline: `Most respondents chose ${topLabel}.`,
     };
   }
 
   return {
-    headline: `${topLabel} was the top answer to ${quoteTitle(q.title)}`,
+    headline: `${topLabel} was the top answer.`,
     emphasis: showCountsFirst ? undefined : `${pct}%`,
   };
-}
-
-function quoteTitle(title: string): string {
-  const t = title.trim();
-  const clipped = t.length > 72 ? `${t.slice(0, 69)}…` : t;
-  return `"${clipped}"`;
 }
 
 function outlookTopic(title: string): string {

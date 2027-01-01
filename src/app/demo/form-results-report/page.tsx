@@ -1,16 +1,19 @@
 "use client";
 
 import { Suspense, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { QuestionChartCard } from "@/components/forms/results/QuestionChartCard";
+import { ReportFunnelChart } from "@/components/forms/results/ReportFunnelChart";
+import { ReportTabNav } from "@/components/forms/results/ReportTabNav";
 import {
   ReportFilterBar,
   ReportFindingList,
   ReportMetricsCard,
   ReportResponseDrawer,
-  ResponsePreviewText,
+  ReportResponsesTable,
 } from "@/components/forms/results/report-ui";
+import { REPORT_CARD } from "@/components/forms/results/report-styles";
 import { RoutePageShell } from "@/components/layout/RoutePageShell";
 import {
   DEMO_COMPLETE,
@@ -21,10 +24,12 @@ import {
   buildDemoSubmissions,
   demoDrillRows,
   demoFindings,
+  demoFunnel,
   demoQuestions,
 } from "@/lib/forms/demo/report-demo-fixtures";
 
 const PAGE_SIZE = 25;
+type DemoTab = "summary" | "responses" | "funnel";
 
 export default function FormResultsReportDemoPage() {
   return (
@@ -37,7 +42,8 @@ export default function FormResultsReportDemoPage() {
 function DemoInner() {
   const params = useSearchParams();
   const view = params.get("view") ?? "summary";
-  const tab = view === "responses" ? "responses" : "summary";
+  const tab: DemoTab =
+    view === "responses" ? "responses" : view === "funnel" ? "funnel" : "summary";
   const forceDrawer = view === "drawer";
 
   const allSubmissions = useMemo(() => buildDemoSubmissions(), []);
@@ -67,18 +73,8 @@ function DemoInner() {
           <h1 className="text-2xl font-semibold tracking-tight text-tf-text">{DEMO_FORM_TITLE}</h1>
         </header>
 
-        <div className="mb-6 flex flex-wrap gap-1" aria-label="Report sections">
-          {(["Summary", "Responses", "Funnel"] as const).map((label) => {
-            const active = (label === "Summary" && tab === "summary") || (label === "Responses" && tab === "responses");
-            return (
-              <span
-                key={label}
-                className={`rounded-lg px-3 py-2 text-sm font-medium ${active ? "bg-tf-accent text-white" : "text-tf-ink"}`}
-              >
-                {label}
-              </span>
-            );
-          })}
+        <div className="mb-6">
+          <DemoTabLinks active={tab} />
         </div>
 
         {tab === "summary" ? (
@@ -129,35 +125,22 @@ function DemoInner() {
 
         {tab === "responses" ? (
           <div className="space-y-4">
-            <p className="text-sm text-tf-muted">
-              {DEMO_COMPLETE} complete responses
-            </p>
-            <div className="overflow-x-auto rounded-xl border border-tf-line">
-              <table className="min-w-full text-left text-sm">
-                <thead className="border-b border-tf-line bg-tf-subtle text-tf-muted">
-                  <tr>
-                    <th className="px-3 py-2 font-medium">Started</th>
-                    <th className="px-3 py-2 font-medium">Status</th>
-                    <th className="px-3 py-2 font-medium">Duration</th>
-                    <th className="px-3 py-2 font-medium">Preview</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pageSubmissions.map((sub) => (
-                    <tr key={sub.id} className="border-b border-tf-line last:border-0">
-                      <td className="px-3 py-2">{formatLocal(sub.startedAt)}</td>
-                      <td className="px-3 py-2 capitalize">{sub.status}</td>
-                      <td className="px-3 py-2 tabular-nums text-xs text-tf-muted">{formatMs(sub.durationMs)}</td>
-                      <td className="px-3 py-2">
-                        <button type="button" className="text-left focus-tf">
-                          <ResponsePreviewText parts={sub.answers.map((a) => a.display)} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <p className="text-sm text-tf-muted">{DEMO_COMPLETE} complete responses</p>
+            <ReportResponsesTable
+              rows={pageSubmissions.map((sub) => ({
+                id: sub.id,
+                status: sub.status,
+                startedAt: sub.startedAt,
+                durationMs: sub.durationMs,
+                previewParts: sub.answers.map((a) => a.display),
+              }))}
+              formatLocal={formatLocal}
+              formatMs={formatMs}
+              onRowOpen={() => {
+                setDrawerMode("submission");
+                setDrawerOpen(true);
+              }}
+            />
             {totalPages > 1 ? (
               <div className="flex items-center justify-between text-sm">
                 <button
@@ -183,6 +166,19 @@ function DemoInner() {
             ) : null}
           </div>
         ) : null}
+
+        {tab === "funnel" ? (
+          <section className={`${REPORT_CARD} p-4 sm:p-5`}>
+            <p className="mb-6 text-sm text-tf-muted">
+              {demoFunnel.formViews} views, {demoFunnel.starts} starts, {demoFunnel.completions} completions. Demo data.
+            </p>
+            <ReportFunnelChart
+              blocks={demoFunnel.blocks}
+              blockCompletionTimes={demoFunnel.blockCompletionTimes}
+              formatMs={formatMs}
+            />
+          </section>
+        ) : null}
       </div>
 
       <ReportResponseDrawer
@@ -200,5 +196,24 @@ function DemoInner() {
         }}
       />
     </RoutePageShell>
+  );
+}
+
+function DemoTabLinks({ active }: { active: DemoTab }) {
+  const router = useRouter();
+  const tabs: { id: DemoTab; label: string }[] = [
+    { id: "summary", label: "Summary" },
+    { id: "responses", label: "Responses" },
+    { id: "funnel", label: "Funnel" },
+  ];
+  return (
+    <ReportTabNav
+      tabs={tabs}
+      active={active}
+      onChange={(id) => {
+        const href = id === "summary" ? "/demo/form-results-report" : `/demo/form-results-report?view=${id}`;
+        router.push(href);
+      }}
+    />
   );
 }

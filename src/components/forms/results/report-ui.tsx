@@ -6,7 +6,8 @@ import { createPortal } from "react-dom";
 
 import type { KeyFinding } from "@/lib/forms/analytics/findings";
 
-import { IconFunnel, IconXMark } from "./icons";
+import { IconChevronRight, IconFunnel, IconXMark } from "./icons";
+import { REPORT_CARD } from "./report-styles";
 
 const DRAWER_TOP = "top-20 md:top-[4.75rem]";
 
@@ -40,19 +41,24 @@ export function ReportMetricsCard({
   const responseDisplay =
     isFiltered && totalComplete > 0 ? `${responseCount} of ${totalComplete}` : String(responseCount);
 
+  const cell = "px-4 py-4 sm:px-5 sm:py-5";
   return (
-    <div className="grid grid-cols-2 gap-3 rounded-xl border border-tf-line bg-tf-surface p-4 sm:grid-cols-3 sm:gap-4">
-      <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-tf-muted">Responses</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums text-tf-ink">{responseDisplay}</p>
+    <div className={`${REPORT_CARD} grid grid-cols-2 sm:grid-cols-3`}>
+      <div className={`${cell} border-b border-tf-line-on-white sm:border-b-0 sm:border-r`}>
+        <p className="text-sm text-tf-muted">Responses</p>
+        <p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight text-tf-ink">{responseDisplay}</p>
       </div>
-      <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-tf-muted">Completion rate</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums text-tf-ink">{Math.round(completionRate * 100)}%</p>
+      <div className={`${cell} border-b border-tf-line-on-white sm:border-b-0 sm:border-r`}>
+        <p className="text-sm text-tf-muted">Completion rate</p>
+        <p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight text-tf-ink">
+          {Math.round(completionRate * 100)}%
+        </p>
       </div>
-      <div className="col-span-2 sm:col-span-1">
-        <p className="text-xs font-medium uppercase tracking-wide text-tf-muted">Median time</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums text-tf-ink">{formatMs(medianDurationMs)}</p>
+      <div className={`${cell} col-span-2 sm:col-span-1`}>
+        <p className="text-sm text-tf-muted">Median time</p>
+        <p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight text-tf-ink">
+          {formatMs(medianDurationMs)}
+        </p>
       </div>
     </div>
   );
@@ -174,6 +180,30 @@ export function ReportFilterBar({
   );
 }
 
+function FindingCardBody({ f }: { f: KeyFinding }) {
+  return (
+    <div className="flex gap-4">
+      {f.emphasis != null ? (
+        <p className="w-[4.25rem] shrink-0 text-right text-2xl font-semibold tabular-nums leading-tight text-tf-accent sm:text-3xl">
+          {f.emphasis}
+        </p>
+      ) : null}
+      <div className={`min-w-0 flex-1 ${f.emphasis == null ? "" : ""}`}>
+        <p className="text-base font-semibold leading-snug text-tf-ink">
+          {f.headline}
+          {f.headlineSuffix ?? null}
+        </p>
+        {f.questionRef ? (
+          <p className="mt-2 rounded-md border border-tf-line-on-white bg-tf-paper px-2.5 py-1.5 text-sm text-tf-muted">
+            {f.questionRef}
+          </p>
+        ) : null}
+        {f.detail ? <p className="mt-2 text-sm text-tf-muted">{f.detail}</p> : null}
+      </div>
+    </div>
+  );
+}
+
 export function ReportFindingList({
   findings,
   onJump,
@@ -184,25 +214,24 @@ export function ReportFindingList({
   if (!findings.length) return null;
   return (
     <section>
-      <h2 className="mb-3 text-lg font-medium text-tf-ink">Key findings</h2>
+      <h2 className="mb-3 text-lg font-semibold text-tf-ink">Key findings</h2>
       <ul className="space-y-3">
         {findings.map((f) => {
-          const body = (
-            <>
-              <p className="text-base leading-snug text-tf-ink">
-                {f.headline}
-                {f.emphasis != null ? (
-                  <span className="ml-1 font-semibold tabular-nums text-tf-accent">{f.emphasis}</span>
-                ) : null}
-                {f.headlineSuffix ?? null}
-              </p>
-              {f.detail ? <p className="mt-1.5 text-sm text-tf-muted">{f.detail}</p> : null}
-            </>
+          const clickable = Boolean(f.blockKey);
+          const inner = (
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1">
+                <FindingCardBody f={f} />
+              </div>
+              {clickable ? (
+                <IconChevronRight className="mt-1 h-5 w-5 shrink-0 text-tf-muted transition group-hover:text-tf-accent group-focus-visible:text-tf-accent" />
+              ) : null}
+            </div>
           );
-          if (!f.blockKey) {
+          if (!clickable) {
             return (
-              <li key={f.id} className="rounded-xl border border-tf-line bg-tf-paper px-4 py-4">
-                {body}
+              <li key={f.id} className={`${REPORT_CARD} px-4 py-4 sm:px-5 sm:py-5`}>
+                {inner}
               </li>
             );
           }
@@ -210,10 +239,10 @@ export function ReportFindingList({
             <li key={f.id}>
               <button
                 type="button"
-                className="w-full rounded-xl border border-tf-line bg-tf-paper px-4 py-4 text-left transition hover:border-tf-accent/35 hover:bg-tf-accent-soft/40 focus-tf"
+                className={`group w-full ${REPORT_CARD} px-4 py-4 text-left transition hover:border-tf-accent/25 hover:shadow-[var(--tf-shadow-2)] focus-tf sm:px-5 sm:py-5`}
                 onClick={() => onJump(f.blockKey)}
               >
-                {body}
+                {inner}
               </button>
             </li>
           );
@@ -223,13 +252,72 @@ export function ReportFindingList({
   );
 }
 
+type ResponseTableRow = {
+  id: string;
+  status: string;
+  startedAt: string;
+  durationMs: number | null;
+  previewParts: string[];
+};
+
+export function ReportResponsesTable({
+  rows,
+  formatLocal,
+  formatMs,
+  onRowOpen,
+}: {
+  rows: ResponseTableRow[];
+  formatLocal: (iso: string) => string;
+  formatMs: (ms: number | null) => string;
+  onRowOpen: (id: string) => void;
+}) {
+  return (
+    <div className={`${REPORT_CARD} overflow-hidden`}>
+      <div className="overflow-x-auto">
+        <table className="min-w-full text-left text-sm">
+          <thead className="border-b border-tf-line-on-white bg-tf-subtle/80 text-tf-muted">
+            <tr>
+              <th className="px-4 py-2.5 text-sm font-medium">Started</th>
+              <th className="px-4 py-2.5 text-sm font-medium">Status</th>
+              <th className="px-4 py-2.5 text-sm font-medium">Duration</th>
+              <th className="px-4 py-2.5 text-sm font-medium">Answers</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((sub) => (
+              <tr
+                key={sub.id}
+                className="border-b border-tf-line-on-white last:border-0 transition-colors hover:bg-tf-subtle/70"
+              >
+                <td className="px-4 py-3 text-tf-ink">{formatLocal(sub.startedAt)}</td>
+                <td className="px-4 py-3 capitalize text-tf-ink-2">{sub.status.toLowerCase()}</td>
+                <td className="px-4 py-3 tabular-nums text-tf-muted">{sub.durationMs ? formatMs(sub.durationMs) : "—"}</td>
+                <td className="px-4 py-3">
+                  <button
+                    type="button"
+                    className="group/row flex w-full max-w-[22rem] items-center justify-between gap-2 text-left focus-tf"
+                    onClick={() => onRowOpen(sub.id)}
+                  >
+                    <ResponsePreviewText parts={sub.previewParts} />
+                    <IconChevronRight className="h-4 w-4 shrink-0 text-tf-muted opacity-0 transition group-hover/row:opacity-100 group-focus-visible/row:opacity-100" />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 export function ResponsePreviewText({ parts }: { parts: string[] }) {
   const clean = parts.map((p) => p.trim()).filter(Boolean);
   if (!clean.length) return <span className="text-tf-muted">View answers</span>;
   return (
     <span className="inline-flex flex-wrap gap-1.5">
       {clean.map((part, i) => (
-        <span key={i} className="rounded-md bg-tf-subtle px-2 py-0.5 text-xs text-tf-ink">
+        <span key={i} className="rounded-md border border-tf-line-on-white bg-tf-paper px-2 py-0.5 text-xs text-tf-ink">
           {part}
         </span>
       ))}

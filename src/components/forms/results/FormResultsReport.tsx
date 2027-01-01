@@ -6,14 +6,17 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormReportPayload } from "@/lib/forms/analytics/report";
 import { IconArrowDownTray, IconCog } from "./icons";
 import { QuestionChartCard } from "./QuestionChartCard";
+import { ReportFunnelChart } from "./ReportFunnelChart";
+import { ReportTabNav } from "./ReportTabNav";
 import {
   ReportFilterBar,
   ReportFindingList,
   ReportMetricsCard,
   ReportResponseDrawer,
-  ResponsePreviewText,
+  ReportResponsesTable,
   shortFilterTopic,
 } from "./report-ui";
+import { REPORT_CARD } from "./report-styles";
 
 type TabId = "summary" | "responses" | "funnel" | "themes";
 
@@ -322,23 +325,8 @@ export function FormResultsReport({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-tf-line pb-3">
-        <nav className="flex flex-wrap gap-1" aria-label="Report sections">
-          {tabs
-            .filter((t) => t.show !== false)
-            .map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`rounded-lg px-3 py-2 text-sm font-medium focus-tf ${
-                  tab === t.id ? "bg-tf-accent text-white" : "text-tf-ink hover:bg-tf-subtle"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-        </nav>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-tf-line-on-white pb-4">
+        <ReportTabNav tabs={tabs} active={tab} onChange={setTab} />
         <div className="relative flex flex-wrap items-center gap-2">
           <a href={`/api/forms/${formId}/responses?format=csv`} className="tf-btn-secondary inline-flex items-center gap-2 text-sm focus-tf">
             <IconArrowDownTray />
@@ -467,39 +455,18 @@ export function FormResultsReport({
       {tab === "responses" ? (
         <div className="space-y-4">
           {responsesLoading ? <p className="text-sm text-tf-muted">Loading responses…</p> : null}
-          <div className="overflow-x-auto rounded-xl border border-tf-line">
-            <table className="min-w-full text-left text-sm">
-              <thead className="border-b border-tf-line bg-tf-subtle text-tf-muted">
-                <tr>
-                  <th className="px-3 py-2 font-medium">Started</th>
-                  <th className="px-3 py-2 font-medium">Status</th>
-                  <th className="px-3 py-2 font-medium">Duration</th>
-                  <th className="px-3 py-2 font-medium">Preview</th>
-                </tr>
-              </thead>
-              <tbody>
-                {responses.map((sub) => {
-                  const previewParts = sub.answers.map((a) => a.display).filter(Boolean);
-                  return (
-                    <tr key={sub.id} className="border-b border-tf-line last:border-0">
-                      <td className="px-3 py-2">{formatLocal(sub.startedAt)}</td>
-                      <td className="px-3 py-2 capitalize">{sub.status.toLowerCase()}</td>
-                      <td className="px-3 py-2 font-mono text-xs">{sub.durationMs ? formatMs(sub.durationMs) : "—"}</td>
-                      <td className="px-3 py-2">
-                        <button
-                          type="button"
-                          className="max-w-[20rem] truncate text-left text-tf-accent underline-offset-2 hover:underline focus-tf"
-                          onClick={() => setDrawer({ mode: "submission", submissionId: sub.id })}
-                        >
-                          <ResponsePreviewText parts={previewParts} />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <ReportResponsesTable
+            rows={responses.map((sub) => ({
+              id: sub.id,
+              status: sub.status,
+              startedAt: sub.startedAt,
+              durationMs: sub.durationMs,
+              previewParts: sub.answers.map((a) => a.display).filter(Boolean),
+            }))}
+            formatLocal={formatLocal}
+            formatMs={formatMs}
+            onRowOpen={(id) => setDrawer({ mode: "submission", submissionId: id })}
+          />
           {responsesTotal > 25 ? (
             <div className="flex items-center justify-between text-sm">
               <button
@@ -527,41 +494,18 @@ export function FormResultsReport({
       ) : null}
 
       {tab === "funnel" ? (
-        <section className="rounded-xl border border-tf-line bg-tf-surface p-4">
+        <section className={`${REPORT_CARD} p-4 sm:p-5`}>
           {funnel ? (
-            <div className="space-y-4">
+            <div className="space-y-6">
               <p className="text-sm text-tf-muted">
-                {funnel.formViews} views · {funnel.starts} starts · {funnel.completions} completions · overall median{" "}
-                {formatMs(funnel.overallCompletionTime.medianMs)}
+                {funnel.formViews} views, {funnel.starts} starts, {funnel.completions} completions. Overall median{" "}
+                {formatMs(funnel.overallCompletionTime.medianMs)}.
               </p>
-              <div className="overflow-x-auto">
-                <table className="min-w-full text-left text-sm">
-                  <thead className="border-b border-tf-line text-tf-muted">
-                    <tr>
-                      <th className="px-2 py-2 font-medium">Block</th>
-                      <th className="px-2 py-2 font-medium">Views</th>
-                      <th className="px-2 py-2 font-medium">Completions</th>
-                      <th className="px-2 py-2 font-medium">Drop-off</th>
-                      <th className="px-2 py-2 font-medium">Median time</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {funnel.blocks.map((row) => (
-                      <tr key={row.blockKey} className="border-b border-tf-line last:border-0">
-                        <td className="px-2 py-2">{row.title}</td>
-                        <td className="px-2 py-2 font-mono text-xs">{row.views}</td>
-                        <td className="px-2 py-2 font-mono text-xs">{row.completions}</td>
-                        <td className="px-2 py-2 font-mono text-xs">
-                          {row.views ? `${Math.round(row.dropOffRate * 100)}%` : "—"}
-                        </td>
-                        <td className="px-2 py-2 font-mono text-xs">
-                          {formatMs(funnel.blockCompletionTimes[row.blockKey]?.medianMs ?? null)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <ReportFunnelChart
+                blocks={funnel.blocks}
+                blockCompletionTimes={funnel.blockCompletionTimes}
+                formatMs={formatMs}
+              />
             </div>
           ) : (
             <p className="text-sm text-tf-muted">Loading funnel…</p>

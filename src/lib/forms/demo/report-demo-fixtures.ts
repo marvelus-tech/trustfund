@@ -12,17 +12,71 @@ export const demoFindings: KeyFinding[] = [
     id: "1",
     blockKey: "outlook",
     kind: "top_answer",
-    headline: "Most respondents (62%) feel bullish about crypto in 2027.",
+    emphasis: "62%",
+    headline: "Most respondents feel bullish about crypto in 2027.",
+    questionRef: "How do you feel about crypto in 2027?",
     detail: "20 of 32 in the filtered view.",
   },
   {
     id: "3",
-    blockKey: "",
+    blockKey: "paid",
     kind: "drop_off",
-    headline: "41% stopped at the paid user testing question.",
+    emphasis: "41%",
+    headline: "Stopped at the paid user testing question.",
+    questionRef: "Would you join paid user testing?",
     detail: "12 people viewed this step.",
   },
 ];
+
+export const demoFunnel = {
+  formViews: 54,
+  starts: 45,
+  completions: DEMO_COMPLETE,
+  blocks: [
+    {
+      blockKey: "welcome",
+      title: "Welcome",
+      views: 54,
+      completions: 45,
+      dropOffRate: 0.17,
+    },
+    {
+      blockKey: "chains",
+      title: "Which chains do you use most?",
+      views: 45,
+      completions: 40,
+      dropOffRate: 0.11,
+    },
+    {
+      blockKey: "outlook",
+      title: "How do you feel about crypto in 2027?",
+      views: 40,
+      completions: 36,
+      dropOffRate: 0.1,
+    },
+    {
+      blockKey: "paid",
+      title: "Would you join paid user testing?",
+      views: 12,
+      completions: 7,
+      dropOffRate: 0.42,
+    },
+    {
+      blockKey: "thanks",
+      title: "Thank you",
+      views: 7,
+      completions: 7,
+      dropOffRate: 0,
+    },
+  ],
+  blockCompletionTimes: {
+    welcome: { medianMs: 4_000 },
+    chains: { medianMs: 11_000 },
+    outlook: { medianMs: 8_000 },
+    paid: { medianMs: 6_000 },
+    thanks: { medianMs: 2_000 },
+  },
+};
 
 export const demoQuestions: QuestionSummary[] = [
   {
