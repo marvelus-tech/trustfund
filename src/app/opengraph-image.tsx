@@ -4,7 +4,7 @@ export const alt = "nTrust: USDC usability studies on Solana";
 export const size = ogSize;
 export const contentType = ogContentType;
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
   return renderOgImage({
     kicker: "USDC  ·  Solana  ·  Per-study vaults",
     headline: "User research money that stays in its lane.",

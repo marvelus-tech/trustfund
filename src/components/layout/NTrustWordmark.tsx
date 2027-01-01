@@ -1,20 +1,49 @@
+/** Approved brand wordmark SVG aspect (viewBox width / height). */
+const WORDMARK_ASPECT = 923.16 / 257.59;
+
+const WORDMARK_SRC = {
+  primary: "/brand/ntrust-wordmark-primary.svg",
+  reversed: "/brand/ntrust-wordmark-reversed-on-ink.svg",
+  mono: "/brand/ntrust-wordmark-mono-black.svg",
+} as const;
+
+type WordmarkVariant = keyof typeof WORDMARK_SRC;
+
 type NTrustWordmarkProps = {
   className?: string;
-  /** Slightly muted `n` for footer / secondary placements. */
+  /** Slightly softer contrast for footer / secondary placements. */
   mutedN?: boolean;
+  /** Visual height in px; defaults to header-sized. */
+  height?: number;
+  variant?: WordmarkVariant;
 };
 
-/** Typographic wordmark: restrained Geist Mono `n` + Instrument Sans `Trust`. */
-export function NTrustWordmark({ className, mutedN = false }: NTrustWordmarkProps) {
-  const root = ["inline-flex items-baseline tracking-tight", className].filter(Boolean).join(" ");
-  const nClass = mutedN
-    ? "font-mono text-[0.9em] font-normal text-tf-ink-3"
-    : "font-mono text-[0.9em] font-normal text-tf-ink-2";
+/** nTrust wordmark from brand kit SVG (serif italic n + sans Trust). */
+export function NTrustWordmark({
+  className,
+  mutedN = false,
+  height = 28,
+  variant = "primary",
+}: NTrustWordmarkProps) {
+  const width = Math.round(height * WORDMARK_ASPECT);
+  const root = [
+    "inline-block shrink-0 align-middle leading-none",
+    mutedN ? "opacity-[0.82]" : "",
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <span className={root}>
-      <span className={nClass}>n</span>
-      <span>Trust</span>
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element -- brand SVG served as static asset
+    <img
+      src={WORDMARK_SRC[variant]}
+      alt="nTrust"
+      width={width}
+      height={height}
+      className={root}
+      style={{ height, width: "auto", maxWidth: "100%" }}
+      decoding="async"
+    />
   );
 }

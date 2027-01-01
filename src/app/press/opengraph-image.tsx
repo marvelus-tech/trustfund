@@ -4,7 +4,7 @@ export const alt = "nTrust press kit";
 export const size = ogSize;
 export const contentType = ogContentType;
 
-export default function PressOpenGraphImage() {
+export default async function PressOpenGraphImage() {
   return renderOgImage({
     kicker: "Press kit",
     headline: "Boilerplate, colors, and social cards.",

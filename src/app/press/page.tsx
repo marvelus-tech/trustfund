@@ -47,11 +47,10 @@ export default function PressPage() {
           <span className="font-mono text-sm">trustfund</span>.
         </p>
         <div className="rounded-xl border border-tf-border bg-tf-subtle px-6 py-10">
-          <p className="text-balance text-4xl font-medium tracking-tight text-tf-text">
-            <NTrustWordmark />
-          </p>
-          <p className="mt-2 text-sm text-tf-muted">
-            Wordmark is type only: Instrument Sans for Trust, Geist Mono for the leading n. No icon lockup.
+          <NTrustWordmark height={48} />
+          <p className="mt-4 text-sm text-tf-muted">
+            Wordmark lockup: italic serif lowercase n plus bold sans Trust. SVGs live in{" "}
+            <span className="font-mono text-xs">public/brand/</span>. Do not redraw or recolor the mark.
           </p>
         </div>
       </section>

@@ -56,6 +56,13 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     images: ["/opengraph-image"],
   },
+  icons: {
+    icon: [
+      { url: "/brand/ntrust-favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/brand/ntrust-favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/brand/ntrust-avatar.svg", type: "image/svg+xml" }],
+  },
 };
 
 export default function RootLayout({

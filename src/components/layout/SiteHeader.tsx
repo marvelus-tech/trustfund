@@ -15,9 +15,10 @@ export function SiteHeader() {
         <LedgerFrame className="flex h-14 items-center justify-between gap-3 md:h-16">
           <Link
             href="/"
-            className="rounded text-lg font-medium tracking-tight text-tf-ink focus-tf"
+            className="inline-flex items-center rounded focus-tf"
+            aria-label="nTrust home"
           >
-            <NTrustWordmark />
+            <NTrustWordmark height={32} />
           </Link>
           <nav className="flex items-center gap-5 text-sm text-tf-ink-2" aria-label="Main">
             <Link href="/brand" className="rounded hover:text-tf-ink focus-tf">
@@ -39,9 +40,10 @@ export function SiteHeader() {
       <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-3 px-4 py-2">
         <Link
           href="/"
-          className="shrink-0 rounded text-lg font-medium tracking-tight text-tf-text focus-tf"
+          className="inline-flex shrink-0 items-center rounded focus-tf"
+          aria-label="nTrust home"
         >
-          <NTrustWordmark />
+          <NTrustWordmark height={28} />
         </Link>
         <nav
           aria-label="Main"
