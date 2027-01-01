@@ -62,8 +62,7 @@ export const prelaunchHome = {
     submitTester: "Join the tester waitlist",
     submitBrand: "Join the brand waitlist",
     backLabel: "BACK",
-    footnote: "Email only for launch updates.",
-    trustMicro: "Early access at launch · Unsubscribe anytime",
+    footnote: "Email only for launch updates. Leave anytime.",
   },
   waitlistConfirmed: {
     eyebrow: "WAITLIST · CONFIRMED",

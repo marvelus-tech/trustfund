@@ -48,6 +48,33 @@ export function ChevronLeftIcon(props: IconProps) {
   );
 }
 
+/** Three stacked chevrons for pill CTAs (reference-style). */
+export function ChevronTripleLeftIcon(props: IconProps) {
+  const { size = 18, ...rest } = props;
+  return (
+    <svg {...iconProps({ size, ...rest })}>
+      <path d="M13.5 4.5L7.5 12l6 7.5M10.5 4.5L4.5 12l6 7.5" />
+    </svg>
+  );
+}
+
+export function ChevronTripleRightIcon(props: IconProps) {
+  const { size = 18, ...rest } = props;
+  return (
+    <svg {...iconProps({ size, ...rest })}>
+      <path d="M10.5 4.5l6 7.5-6 7.5M7.5 4.5l6 7.5-6 7.5" />
+    </svg>
+  );
+}
+
+export function CheckIcon(props: IconProps) {
+  return (
+    <svg {...iconProps({ ...props, strokeWidth: 2.25 })}>
+      <path d="M4.5 12.75l6 6 9-13.5" />
+    </svg>
+  );
+}
+
 export function ClipboardDocumentListIcon(props: IconProps) {
   return (
     <svg {...iconProps(props)}>
