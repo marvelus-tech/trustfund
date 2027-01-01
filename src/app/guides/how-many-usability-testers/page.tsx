@@ -292,6 +292,10 @@ export default function HowManyUsabilityTestersGuidePage() {
           If leadership still wants a bigger number, propose two structured rounds of five with a build in
           between. That usually costs less than a single unfocused dozen and ships fixes sooner.
         </p>
+        <p className="text-tf-ink-2">
+          Record the planner goal and segment in your brief so sample size stays tied to evidence instead
+          of habit.
+        </p>
       </section>
 
       <section className="space-y-3">
