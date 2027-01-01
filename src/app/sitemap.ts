@@ -9,6 +9,7 @@ const marketing = [
   "/how-it-works",
   "/money-map",
   "/press",
+  "/guides",
   "/guides/solana-user-testing",
   "/tools/study-planner",
   "/templates/dex-swap-test-script",

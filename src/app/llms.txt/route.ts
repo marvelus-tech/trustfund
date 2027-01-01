@@ -17,7 +17,9 @@ const body = `# nTrust
 
 ## Study planning
 
-- Guide: ${SITE_URL}/guides/solana-user-testing
+- Guides hub: ${SITE_URL}/guides
+- Guides catalog (JSON): ${SITE_URL}/guides.json
+- Solana user testing guide: ${SITE_URL}/guides/solana-user-testing
 - Interactive planner: ${SITE_URL}/tools/study-planner
 - MCP endpoint: ${SITE_URL}/api/mcp
 - MCP discovery: ${SITE_URL}/.well-known/mcp.json

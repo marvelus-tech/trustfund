@@ -32,6 +32,11 @@ export async function GET() {
       launch_status: `${base}/api/launch/status`,
       waitlist_submit: `${base}/api/waitlist`,
       waitlist_export: `${base}/api/admin/waitlist`,
+      guides_catalog: `${base}/guides.json`,
+    },
+    guides: {
+      hub: `${base}/guides`,
+      catalog: `${base}/guides.json`,
     },
   });
 }
