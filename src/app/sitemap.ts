@@ -6,6 +6,7 @@ const marketing = [
   "/",
   "/brand",
   "/tester",
+  "/testers",
   "/how-it-works",
   "/money-map",
   "/press",
