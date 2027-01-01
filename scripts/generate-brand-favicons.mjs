@@ -1,6 +1,7 @@
 /**
- * Renders marketing/brand/favicon.svg into PNG + ICO exports.
- * Gradient matches .brand-gradient-icon-tile__bg on main (--tf-accent → --tf-accent-dim → dark mix).
+ * Study-note “Wallet connect blue” favicons per design.html.
+ * Large PNGs rasterized from design-large-512.png; small PNGs/ICO from design-small-512.png;
+ * favicon.svg is a vector small variant (base + single orb + white nT).
  */
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -10,33 +11,18 @@ import toIco from "to-ico";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const brandDir = path.join(__dirname, "../public/marketing/brand");
+const assetDir = path.join(__dirname, "brand-assets");
 const compactPath = path.join(brandDir, "ntrust-compact-nt-primary.svg");
 
-/** color-mix(in srgb, #1f5f9e 55%, #0d1b2e) */
-const GRADIENT_END = "#17406c";
+const SIZE = 512;
+/** design.html: border-radius 112px on 512px tile (~22%) */
+const RX = 112;
 
-function buildFaviconSvg(compactInner) {
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <defs>
-    <linearGradient id="nt-bg" x1="0%" y1="0%" x2="92%" y2="100%">
-      <stop offset="0%" stop-color="#2775CA"/>
-      <stop offset="52%" stop-color="#1F5F9E"/>
-      <stop offset="100%" stop-color="${GRADIENT_END}"/>
-    </linearGradient>
-    <pattern id="nt-grain" width="9" height="9" patternUnits="userSpaceOnUse">
-      <circle cx="4.5" cy="4.5" r="0.55" fill="#ffffff" opacity="0.12"/>
-    </pattern>
-  </defs>
-  <rect width="512" height="512" rx="96" ry="96" fill="url(#nt-bg)"/>
-  <rect width="512" height="512" rx="96" ry="96" fill="url(#nt-grain)"/>
-  <g transform="translate(58, 132) scale(1.02)">
-    <g fill="#ffffff">
-${compactInner}
-    </g>
-  </g>
-</svg>`;
-}
+const BASE_GRADIENT_STOPS = `
+      <stop offset="0%" stop-color="#10377F"/>
+      <stop offset="30%" stop-color="#1B59BC"/>
+      <stop offset="65%" stop-color="#236DC8"/>
+      <stop offset="100%" stop-color="#163E94"/>`;
 
 function extractCompactGlyphs(svgText) {
   const open = '<g fill="#111418" transform="translate(168.415 218.262)">';
@@ -47,33 +33,77 @@ function extractCompactGlyphs(svgText) {
   return `<g transform="translate(168.415 218.262)">${inner}</g>`;
 }
 
-async function renderPng(svgBuffer, size, outPath) {
-  await sharp(svgBuffer, { density: Math.max(192, size * 4) })
-    .resize(size, size)
-    .png()
-    .toFile(outPath);
+/**
+ * design.html img: width 78%; left 50%; top 50%; transform translate(-50%, -48%)
+ */
+function monogramTransform() {
+  const markW = SIZE * 0.78;
+  const scale = markW / 387.95;
+  const x = SIZE * 0.5 - markW * 0.5;
+  const markH = 257.59 * scale;
+  const y = SIZE * 0.5 - markH * 0.48;
+  return `translate(${x.toFixed(2)}, ${y.toFixed(2)}) scale(${scale.toFixed(4)})`;
+}
+
+/** Small favicon.svg: base + single #5CB2F8 orb + white nT (no grain/vignette). */
+function buildSmallFaviconSvg(glyphs) {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" width="${SIZE}" height="${SIZE}">
+  <defs>
+    <linearGradient id="nt-base" x1="0" y1="0" x2="${SIZE}" y2="${SIZE}" gradientUnits="userSpaceOnUse">
+${BASE_GRADIENT_STOPS}
+    </linearGradient>
+    <radialGradient id="nt-orb-blue" cx="0.28" cy="0.26" rx="0.30" ry="0.275" fx="0.28" fy="0.26" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#5CB2F8" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#5CB2F8" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="nt-round">
+      <rect width="${SIZE}" height="${SIZE}" rx="${RX}" ry="${RX}"/>
+    </clipPath>
+    <filter id="nt-mark-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#000000" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <g clip-path="url(#nt-round)">
+    <rect width="${SIZE}" height="${SIZE}" fill="url(#nt-base)"/>
+    <rect width="${SIZE}" height="${SIZE}" fill="url(#nt-orb-blue)"/>
+    <g transform="${monogramTransform()}" fill="#ffffff" filter="url(#nt-mark-shadow)">
+${glyphs}
+    </g>
+  </g>
+</svg>`;
+}
+
+async function resizeFromSource(sourcePath, size, outPath) {
+  await sharp(sourcePath).resize(size, size, { fit: "fill" }).png().toFile(outPath);
 }
 
 async function main() {
+  const largeSrc = path.join(assetDir, "design-large-512.png");
+  const smallSrc = path.join(assetDir, "design-small-512.png");
   const compact = await readFile(compactPath, "utf8");
   const glyphs = extractCompactGlyphs(compact);
-  const svg = buildFaviconSvg(glyphs);
+
+  const smallSvg = buildSmallFaviconSvg(glyphs);
   const svgPath = path.join(brandDir, "favicon.svg");
-  await writeFile(svgPath, svg, "utf8");
+  await writeFile(svgPath, smallSvg, "utf8");
 
-  const svgBuffer = Buffer.from(svg);
-
-  const sizes = [
-    [16, "favicon-16.png"],
-    [32, "favicon-32.png"],
-    [48, "favicon-48.png"],
-    [180, "apple-touch-icon.png"],
-    [192, "icon-192.png"],
+  const largeOutputs = [
     [512, "icon-512.png"],
+    [192, "icon-192.png"],
+    [180, "apple-touch-icon.png"],
   ];
+  for (const [size, name] of largeOutputs) {
+    await resizeFromSource(largeSrc, size, path.join(brandDir, name));
+  }
 
-  for (const [size, name] of sizes) {
-    await renderPng(svgBuffer, size, path.join(brandDir, name));
+  const smallOutputs = [
+    [48, "favicon-48.png"],
+    [32, "favicon-32.png"],
+    [16, "favicon-16.png"],
+  ];
+  for (const [size, name] of smallOutputs) {
+    await resizeFromSource(smallSrc, size, path.join(brandDir, name));
   }
 
   const png16 = await readFile(path.join(brandDir, "favicon-16.png"));
@@ -83,11 +113,11 @@ async function main() {
   await writeFile(path.join(brandDir, "favicon.ico"), ico);
 
   const appDir = path.join(__dirname, "../src/app");
-  await writeFile(path.join(appDir, "icon.svg"), svg, "utf8");
+  await writeFile(path.join(appDir, "icon.svg"), smallSvg, "utf8");
   await writeFile(path.join(appDir, "favicon.ico"), ico);
-  await renderPng(svgBuffer, 180, path.join(appDir, "apple-icon.png"));
+  await resizeFromSource(largeSrc, 180, path.join(appDir, "apple-icon.png"));
 
-  console.log("Wrote favicon.svg, favicon.ico, PNG sizes, and src/app icon files.");
+  console.log("Study-note favicons written (large from design-large, small/ico from design-small, SVG vector small).");
 }
 
 main().catch((err) => {

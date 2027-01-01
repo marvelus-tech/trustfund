@@ -1,19 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="nt-bg" x1="0%" y1="0%" x2="92%" y2="100%">
-      <stop offset="0%" stop-color="#2775CA"/>
-      <stop offset="52%" stop-color="#1F5F9E"/>
-      <stop offset="100%" stop-color="#17406c"/>
+    <linearGradient id="nt-base" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+
+      <stop offset="0%" stop-color="#10377F"/>
+      <stop offset="30%" stop-color="#1B59BC"/>
+      <stop offset="65%" stop-color="#236DC8"/>
+      <stop offset="100%" stop-color="#163E94"/>
     </linearGradient>
-    <pattern id="nt-grain" width="9" height="9" patternUnits="userSpaceOnUse">
-      <circle cx="4.5" cy="4.5" r="0.55" fill="#ffffff" opacity="0.12"/>
-    </pattern>
+    <radialGradient id="nt-orb-blue" cx="0.28" cy="0.26" rx="0.30" ry="0.275" fx="0.28" fy="0.26" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#5CB2F8" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#5CB2F8" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="nt-round">
+      <rect width="512" height="512" rx="112" ry="112"/>
+    </clipPath>
+    <filter id="nt-mark-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#000000" flood-opacity="0.25"/>
+    </filter>
   </defs>
-  <rect width="512" height="512" rx="96" ry="96" fill="url(#nt-bg)"/>
-  <rect width="512" height="512" rx="96" ry="96" fill="url(#nt-grain)"/>
-  <g transform="translate(58, 132) scale(1.02)">
-    <g fill="#ffffff">
+  <g clip-path="url(#nt-round)">
+    <rect width="512" height="512" fill="url(#nt-base)"/>
+    <rect width="512" height="512" fill="url(#nt-orb-blue)"/>
+    <g transform="translate(56.32, 128.72) scale(1.0294)" fill="#ffffff" filter="url(#nt-mark-shadow)">
 <g transform="translate(168.415 218.262)"><g transform="translate(-233.027 -172.931) scale(0.380068)"><g transform="translate(0 550) scale(0.1 -0.1)"><path d="M4900 5004 c-111 -17 -263 -57 -339 -91 -32 -14 -73 -23 -102 -23
 -27 0 -49 -4 -49 -10 0 -5 -7 -10 -15 -10 -8 0 -15 -6 -15 -13 0 -8 -38 -39
 -84 -70 -225 -149 -555 -491 -758 -782 -124 -178 -376 -623 -379 -668 0 -7 -4
