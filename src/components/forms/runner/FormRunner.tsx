@@ -100,6 +100,11 @@ export function FormRunner({
         if (data.code === "sign_in_required" || (requiresSignIn && res.status === 401)) {
           throw new Error("Sign in with your tester wallet to start this study form.");
         }
+        if (data.code === "response_cap_reached") {
+          throw new Error(
+            typeof data.error === "string" ? data.error : "This survey is no longer accepting responses.",
+          );
+        }
         throw new Error(data.error ?? "Could not start");
       }
       const next = typeof data.resumeToken === "string" ? data.resumeToken : null;
@@ -128,7 +133,16 @@ export function FormRunner({
           ...analyticsPayload(),
         }),
       });
-      return res.ok;
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (data.code === "response_cap_reached") {
+          setError(
+            typeof data.error === "string" ? data.error : "This survey is no longer accepting responses.",
+          );
+        }
+        return false;
+      }
+      return true;
     },
     [analyticsPayload, ensureSession, preview, slug],
   );

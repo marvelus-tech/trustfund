@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { assertWalletAddress } from "@/lib/solana";
 import { verifySiwsSignature } from "@/lib/siws";
 import { SESSION_COOKIE, createSessionToken } from "@/lib/session";
+import { isSurveyPricingEnforced } from "@/lib/forms/survey-pricing";
 
 const bodySchema = z.object({
   wallet: z.string(),
@@ -51,9 +52,14 @@ export async function POST(request: Request) {
 
   await prisma.authNonce.update({ where: { nonce }, data: { used: true } });
 
+  const pricingLive = isSurveyPricingEnforced();
   const user = await prisma.user.upsert({
     where: { walletAddress: wallet },
-    create: { walletAddress: wallet },
+    create: {
+      walletAddress: wallet,
+      isFounding: !pricingLive,
+      foundingAt: pricingLive ? null : new Date(),
+    },
     update: { lastSignInAt: new Date() },
   });
 

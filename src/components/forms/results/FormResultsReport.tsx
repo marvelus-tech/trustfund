@@ -19,6 +19,8 @@ import {
   shortFilterTopic,
 } from "./report-ui";
 import { REPORT_CARD, REPORT_WORKSPACE } from "./report-styles";
+import { FormSurveyCapBanner } from "@/components/forms/FormSurveyCapBanner";
+import type { ResponseCapSnapshot } from "@/lib/forms/survey-pricing";
 
 type TabId = "summary" | "responses" | "funnel" | "themes";
 
@@ -111,6 +113,7 @@ export function FormResultsReport({
   const [webhookUrl, setWebhookUrl] = useState("");
   const [newWebhookSecret, setNewWebhookSecret] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [capUsage, setCapUsage] = useState<ResponseCapSnapshot | null>(null);
 
   const [responses, setResponses] = useState<SubmissionRow[]>([]);
   const [responsesPage, setResponsesPage] = useState(1);
@@ -135,10 +138,17 @@ export function FormResultsReport({
         params.set("filterBlock", filterBlock);
         params.set("filterOption", filterOption);
       }
-      const res = await fetch(`/api/forms/${formId}/summary?${params}`);
-      if (res.ok) {
-        const data = await res.json();
+      const [summaryRes, usageRes] = await Promise.all([
+        fetch(`/api/forms/${formId}/summary?${params}`),
+        fetch(`/api/forms/${formId}/usage`),
+      ]);
+      if (summaryRes.ok) {
+        const data = await summaryRes.json();
         setReport(data.report);
+      }
+      if (usageRes.ok) {
+        const data = await usageRes.json();
+        setCapUsage(data.usage ?? null);
       }
     } finally {
       setLoading(false);
@@ -338,6 +348,10 @@ export function FormResultsReport({
           isFiltered={Boolean(report.filter)}
           live={report.published}
         />
+      ) : null}
+
+      {report && capUsage ? (
+        <FormSurveyCapBanner formId={formId} title={report.formTitle} usage={capUsage} />
       ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-tf-line-on-white pb-4">
