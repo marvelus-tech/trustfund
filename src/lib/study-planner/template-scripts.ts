@@ -9,7 +9,7 @@ export const STUDY_TEMPLATE_SCRIPTS: StudyTemplateScript[] = [
   {
     slug: "dex-swap-test-script",
     title: "DEX swap usability test script",
-    description: "Remote tasks for vetted Solana users swapping on a DEX in desktop Chrome.",
+    description: "Remote tasks for vetted Solana users swapping on a DEX in a desktop browser.",
     script: `1. Connect the wallet you normally use for Solana swaps.
 2. Find the token you want to buy and explain what cues you used.
 3. Swap a small capped amount (devnet or agreed test cap) from USDC to SOL.
@@ -34,7 +34,7 @@ export const STUDY_TEMPLATE_SCRIPTS: StudyTemplateScript[] = [
     slug: "blink-test-script",
     title: "Blink and Actions test script",
     description: "Script for wallet actions opened from a Blink or action link.",
-    script: `1. Open the Blink URL in desktop Chrome.
+    script: `1. Open the Blink URL in your desktop browser.
 2. State what you believe will happen on chain before connecting.
 3. Connect your wallet when prompted.
 4. Review amounts, tokens, and warnings on the confirmation screen.

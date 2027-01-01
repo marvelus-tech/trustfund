@@ -151,7 +151,7 @@ const WAITLIST_GROUPS: readonly FooterGroup[] = [
   {
     id: "resources",
     title: "Resources",
-    links: [{ href: "/guides/solana-user-testing", label: "User testing guide" }],
+    links: [{ href: "/guides", label: "Guides" }],
   },
   {
     id: "legal",

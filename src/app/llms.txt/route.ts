@@ -17,7 +17,12 @@ const body = `# nTrust
 
 ## Study planning
 
-- Guide: ${SITE_URL}/guides/solana-user-testing
+- Guides hub: ${SITE_URL}/guides
+- Guides catalog (JSON): ${SITE_URL}/guides.json
+- Solana user testing guide: ${SITE_URL}/guides/solana-user-testing
+- Find beta testers (Solana): ${SITE_URL}/guides/find-beta-testers-solana-app
+- User testing platform comparison (crypto): ${SITE_URL}/guides/usertesting-alternatives-crypto
+- Usability study sample size: ${SITE_URL}/guides/how-many-usability-testers
 - Interactive planner: ${SITE_URL}/tools/study-planner
 - MCP endpoint: ${SITE_URL}/api/mcp
 - MCP discovery: ${SITE_URL}/.well-known/mcp.json

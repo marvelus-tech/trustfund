@@ -11,7 +11,7 @@ type TaskTemplate = {
 const BASE_SCREENER = [
   "Uses a Solana wallet regularly (not brand new to the chain).",
   "Completed an on-chain transaction in the last 30 days.",
-  "Comfortable sharing screen and microphone in desktop Chrome.",
+  "Comfortable sharing screen and microphone in a desktop browser.",
 ];
 
 const BASE_FOLLOW_UPS = [
@@ -59,7 +59,7 @@ const LIBRARY: Record<string, TaskTemplate> = {
     title: "Blink and Actions flow study",
     objective: "Test whether users understand the action preview, amount, and confirmation for a Blink.",
     tasks: [
-      "Open the shared Blink link on desktop Chrome.",
+      "Open the shared Blink link in a desktop browser.",
       "Read the action preview and state what will happen on chain.",
       "Choose amounts or options if offered.",
       "Connect your wallet when prompted.",
