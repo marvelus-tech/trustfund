@@ -40,8 +40,8 @@ export function QuestionChartCard({
         )}
         {question.kind === "choice" && question.multiSelectNote ? (
           <span>
-            {". "}
-            {question.multiSelectNote}
+            {". Respondents "}
+            {"could pick more than one option."}
           </span>
         ) : (
           "."
