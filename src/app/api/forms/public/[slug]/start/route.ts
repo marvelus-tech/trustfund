@@ -7,6 +7,7 @@ import { hashIp, honeypotTripped, isFormSubmitRateLimited } from "@/lib/forms/sp
 import { assertHumanRespondent, formRequiresHumanSession } from "@/lib/forms/human-gate";
 import { isAnalyticsPreviewActive } from "@/lib/forms/preview";
 import { createResumeToken } from "@/lib/forms/tokens";
+import { assertNewResponseAllowed } from "@/lib/forms/response-cap";
 
 type RouteCtx = { params: Promise<{ slug: string }> };
 
@@ -41,11 +42,22 @@ export async function POST(request: Request, ctx: RouteCtx) {
 
   const form = await prisma.form.findFirst({
     where: { slug, deletedAt: null },
-    include: { publishedVersion: true },
+    include: {
+      publishedVersion: true,
+      owner: { select: { isFounding: true } },
+    },
   });
 
   if (!form?.publishedVersion || !isFormPubliclyRunnable(form.status)) {
     return NextResponse.json({ error: "Form not available" }, { status: 404 });
+  }
+
+  const capGate = await assertNewResponseAllowed(form);
+  if (!capGate.ok) {
+    return NextResponse.json(
+      { error: capGate.message, code: capGate.code },
+      { status: capGate.status },
+    );
   }
 
   const human = await assertHumanRespondent(form, {

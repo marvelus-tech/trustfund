@@ -5,16 +5,34 @@ import { RoutePageShell } from "@/components/layout/RoutePageShell";
 import { requireSignedIn } from "@/lib/forms/access";
 import { signInRedirectPath } from "@/lib/sign-in";
 import { prisma } from "@/lib/db";
+import { FormSurveyCapBanner } from "@/components/forms/FormSurveyCapBanner";
+import { buildResponseCapSnapshot, isSurveyPricingEnforced } from "@/lib/forms/survey-pricing";
 
 export default async function FormsDashboardPage() {
   const session = await requireSignedIn();
   if (!session) redirect(signInRedirectPath("/forms"));
+
+  const owner = await prisma.user.findUnique({
+    where: { id: session.sub },
+    select: { isFounding: true },
+  });
 
   const forms = await prisma.form.findMany({
     where: { ownerId: session.sub, deletedAt: null },
     orderBy: { updatedAt: "desc" },
     include: { publishedVersion: { select: { versionNumber: true } } },
   });
+
+  const completeByForm =
+    forms.length === 0
+      ? []
+      : await prisma.formSubmission.groupBy({
+          by: ["formId"],
+          where: { formId: { in: forms.map((f) => f.id) }, status: "COMPLETE" },
+          _count: { _all: true },
+        });
+  const completeMap = new Map(completeByForm.map((row) => [row.formId, row._count._all]));
+  const pricingEnforced = isSurveyPricingEnforced();
 
   return (
     <RoutePageShell>
@@ -45,6 +63,18 @@ export default async function FormsDashboardPage() {
                   /f/{form.slug} · {form.status.toLowerCase()}
                   {form.publishedVersion ? ` · v${form.publishedVersion.versionNumber}` : ""}
                 </p>
+                {owner ? (
+                  <FormSurveyCapBanner
+                    formId={form.id}
+                    title={form.title}
+                    usage={buildResponseCapSnapshot({
+                      enforced: pricingEnforced,
+                      form,
+                      owner,
+                      completeCount: completeMap.get(form.id) ?? 0,
+                    })}
+                  />
+                ) : null}
               </div>
               <div className="flex gap-2 text-sm">
                 <Link href={`/forms/${form.id}/edit`} className="tf-btn-secondary focus-tf">

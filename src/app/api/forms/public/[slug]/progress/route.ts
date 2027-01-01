@@ -8,6 +8,7 @@ import { answerToText, validateAnswersForSubmit } from "@/lib/forms/validate";
 import { SubmissionStatus } from "@prisma/client";
 
 import { isAnalyticsPreviewActive } from "@/lib/forms/preview";
+import { assertNewResponseAllowed, maybeMarkResponseCapReached } from "@/lib/forms/response-cap";
 
 type RouteCtx = { params: Promise<{ slug: string }> };
 
@@ -43,7 +44,15 @@ export async function POST(request: Request, ctx: RouteCtx) {
 
   const submission = await prisma.formSubmission.findFirst({
     where: { resumeTokenHash: hashResumeToken(body.resumeToken) },
-    include: { form: { include: { publishedVersion: true } }, version: true },
+    include: {
+      form: {
+        include: {
+          publishedVersion: true,
+          owner: { select: { isFounding: true } },
+        },
+      },
+      version: true,
+    },
   });
 
   if (!submission || submission.form.slug !== slug) {
@@ -71,6 +80,14 @@ export async function POST(request: Request, ctx: RouteCtx) {
     const issues = validateAnswersForSubmit(schema, answers);
     if (issues.length > 0) {
       return NextResponse.json({ error: "Validation failed", issues }, { status: 400 });
+    }
+
+    const capGate = await assertNewResponseAllowed(submission.form);
+    if (!capGate.ok) {
+      return NextResponse.json(
+        { error: capGate.message, code: capGate.code },
+        { status: capGate.status },
+      );
     }
 
     const durationMs = Date.now() - submission.startedAt.getTime();
@@ -128,6 +145,8 @@ export async function POST(request: Request, ctx: RouteCtx) {
           type: "completed",
         },
       });
+
+      await maybeMarkResponseCapReached(tx, submission.form);
     });
 
     const { processSubmissionWebhooks } = await import("@/lib/forms/webhooks");

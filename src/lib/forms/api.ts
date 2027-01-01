@@ -15,6 +15,8 @@ export function formToJson(form: Form & { publishedVersion?: { id: string; versi
     settings: form.settings,
     agentSubmitEnabled: form.agentSubmitEnabled,
     humanOnly: form.humanOnly,
+    surveyTier: form.surveyTier,
+    responseCapReachedAt: form.responseCapReachedAt?.toISOString() ?? null,
     publishedVersionId: form.publishedVersionId,
     publishedVersionNumber: form.publishedVersion?.versionNumber ?? null,
     updatedAt: form.updatedAt.toISOString(),

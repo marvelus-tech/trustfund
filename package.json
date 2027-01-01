@@ -17,6 +17,7 @@
     "test:forms": "node --import tsx --test tests/forms.test.ts",
     "test:form-report": "node --import tsx --test tests/form-report.test.ts",
     "test:form-runner-session": "node --import tsx --test tests/form-runner-session.test.ts",
+    "test:survey-pricing": "node --import tsx --test tests/survey-pricing.test.ts",
     "brand:favicons": "node scripts/generate-brand-favicons.mjs"
   },
   "dependencies": {
