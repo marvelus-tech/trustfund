@@ -135,26 +135,28 @@ function DemoInner() {
           </div>
         ) : null}
         {tab === "summary" ? (
-        <section className="mb-8">
-          <h2 className="mb-3 text-base font-medium text-tf-ink">Key findings</h2>
-          <ul className="space-y-2">
-            {findings.map((f) => (
-              <li key={f.id} className="rounded-lg border border-tf-line bg-tf-paper px-4 py-3 text-sm text-tf-ink">
-                {f.text}
-              </li>
-            ))}
-          </ul>
-        </section>
-        <div className="space-y-4">
-          {questions.map((q) => (
-            <QuestionChartCard
-              key={q.blockKey}
-              question={q}
-              showCountsFirst={false}
-              onBarClick={() => {}}
-            />
-          ))}
-        </div>
+          <>
+            <section className="mb-8">
+              <h2 className="mb-3 text-base font-medium text-tf-ink">Key findings</h2>
+              <ul className="space-y-2">
+                {findings.map((f) => (
+                  <li key={f.id} className="rounded-lg border border-tf-line bg-tf-paper px-4 py-3 text-sm text-tf-ink">
+                    {f.text}
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <div className="space-y-4">
+              {questions.map((q) => (
+                <QuestionChartCard
+                  key={q.blockKey}
+                  question={q}
+                  showCountsFirst={false}
+                  onBarClick={() => {}}
+                />
+              ))}
+            </div>
+          </>
         ) : null}
       </div>
       {showDrawer ? (
