@@ -56,8 +56,8 @@ export default function TestersLandingPage() {
               <WaitlistForm variant="testers" waitlistTitle={copy.hero.waitlistTitle} />
             </Suspense>
           </div>
-          <div className="relative min-w-0 lg:min-h-full">
-            <div className="relative aspect-[16/10] min-h-[13rem] overflow-hidden rounded-[1.125rem] border border-tf-line bg-tf-band sm:min-h-[16rem] lg:absolute lg:inset-0 lg:aspect-auto lg:min-h-full">
+          <div className="relative flex min-w-0 flex-col max-lg:min-h-0 lg:h-full">
+            <div className="relative aspect-[16/10] w-full min-h-[13rem] overflow-hidden rounded-[1.125rem] border border-tf-line bg-tf-band sm:min-h-[16rem] lg:min-h-0 lg:flex-1 lg:aspect-auto">
               <Image
                 src="/images/tester-recording.png"
                 alt="A tester wearing headphones while testing a Solana web app on a laptop"
