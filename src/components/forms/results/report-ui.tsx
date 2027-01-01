@@ -7,7 +7,8 @@ import { createPortal } from "react-dom";
 import type { KeyFinding } from "@/lib/forms/analytics/findings";
 
 import { IconChevronRight, IconFunnel, IconXMark } from "./icons";
-import { REPORT_CARD } from "./report-styles";
+import { ReportSectionHeader } from "./ReportSectionHeader";
+import { REPORT_CARD, REPORT_CHIP, REPORT_INSET } from "./report-styles";
 
 const DRAWER_TOP = "top-20 md:top-[4.75rem]";
 
@@ -182,24 +183,24 @@ export function ReportFilterBar({
 
 function FindingCardBody({ f }: { f: KeyFinding }) {
   return (
-    <div className="flex gap-4">
-      {f.emphasis != null ? (
-        <p className="w-[4.25rem] shrink-0 text-right text-2xl font-semibold tabular-nums leading-tight text-tf-accent sm:text-3xl">
-          {f.emphasis}
-        </p>
-      ) : null}
-      <div className={`min-w-0 flex-1 ${f.emphasis == null ? "" : ""}`}>
-        <p className="text-base font-semibold leading-snug text-tf-ink">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-baseline gap-3">
+        {f.emphasis != null ? (
+          <span className="font-serif text-4xl font-medium tabular-nums leading-none text-tf-accent sm:text-5xl">
+            {f.emphasis}
+          </span>
+        ) : null}
+        <p className="min-w-0 flex-1 text-base font-semibold leading-snug text-tf-ink">
           {f.headline}
           {f.headlineSuffix ?? null}
         </p>
-        {f.questionRef ? (
-          <p className="mt-2 rounded-md border border-tf-line-on-white bg-tf-paper px-2.5 py-1.5 text-sm text-tf-muted">
-            {f.questionRef}
-          </p>
-        ) : null}
-        {f.detail ? <p className="mt-2 text-sm text-tf-muted">{f.detail}</p> : null}
       </div>
+      {f.detail ? (
+        <span className={`${REPORT_CHIP} bg-tf-band text-tf-ink-2`}>{f.detail}</span>
+      ) : null}
+      {f.questionRef ? (
+        <p className={`${REPORT_INSET} text-sm text-tf-muted`}>{f.questionRef}</p>
+      ) : null}
     </div>
   );
 }
@@ -214,7 +215,7 @@ export function ReportFindingList({
   if (!findings.length) return null;
   return (
     <section>
-      <h2 className="mb-3 text-lg font-semibold text-tf-ink">Key findings</h2>
+      <ReportSectionHeader title="Key findings" meta="Tap a finding to jump to its chart" />
       <ul className="space-y-3">
         {findings.map((f) => {
           const clickable = Boolean(f.blockKey);
@@ -230,7 +231,7 @@ export function ReportFindingList({
           );
           if (!clickable) {
             return (
-              <li key={f.id} className={`${REPORT_CARD} px-4 py-4 sm:px-5 sm:py-5`}>
+              <li key={f.id} className={`${REPORT_CARD} px-4 py-5 sm:px-6 sm:py-6`}>
                 {inner}
               </li>
             );
@@ -239,7 +240,7 @@ export function ReportFindingList({
             <li key={f.id}>
               <button
                 type="button"
-                className={`group w-full ${REPORT_CARD} px-4 py-4 text-left transition hover:border-tf-accent/25 hover:shadow-[var(--tf-shadow-2)] focus-tf sm:px-5 sm:py-5`}
+                className={`group w-full ${REPORT_CARD} px-4 py-5 text-left transition hover:border-tf-accent/25 hover:shadow-[var(--tf-shadow-3)] focus-tf sm:px-6 sm:py-6`}
                 onClick={() => onJump(f.blockKey)}
               >
                 {inner}
@@ -275,7 +276,7 @@ export function ReportResponsesTable({
     <div className={`${REPORT_CARD} overflow-hidden`}>
       <div className="overflow-x-auto">
         <table className="min-w-full text-left text-sm">
-          <thead className="border-b border-tf-line-on-white bg-tf-subtle/80 text-tf-muted">
+          <thead className="border-b border-tf-line-on-white bg-tf-band-cool/80 text-tf-muted">
             <tr>
               <th className="px-4 py-2.5 text-sm font-medium">Started</th>
               <th className="px-4 py-2.5 text-sm font-medium">Status</th>
@@ -289,9 +290,11 @@ export function ReportResponsesTable({
                 key={sub.id}
                 className="border-b border-tf-line-on-white last:border-0 transition-colors hover:bg-tf-subtle/70"
               >
-                <td className="px-4 py-3 text-tf-ink">{formatLocal(sub.startedAt)}</td>
+                <td className="px-4 py-3 font-mono text-xs text-tf-ink-2">{formatLocal(sub.startedAt)}</td>
                 <td className="px-4 py-3 capitalize text-tf-ink-2">{sub.status.toLowerCase()}</td>
-                <td className="px-4 py-3 tabular-nums text-tf-muted">{sub.durationMs ? formatMs(sub.durationMs) : "—"}</td>
+                <td className="px-4 py-3 font-mono text-xs tabular-nums text-tf-muted">
+                  {sub.durationMs ? formatMs(sub.durationMs) : "—"}
+                </td>
                 <td className="px-4 py-3">
                   <button
                     type="button"
@@ -388,14 +391,14 @@ export function ReportResponseDrawer({
     <>
       <button type="button" className="fixed inset-0 z-[200] bg-black/25" aria-label="Close panel" onClick={onClose} />
       <aside
-        className={`fixed ${DRAWER_TOP} bottom-0 right-0 z-[201] flex w-full max-w-md flex-col border-l border-tf-line bg-tf-surface shadow-xl`}
+        className={`fixed ${DRAWER_TOP} bottom-0 right-0 z-[201] flex w-full max-w-md flex-col border-l border-tf-line-on-white bg-tf-surface shadow-[var(--tf-shadow-3)]`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="report-drawer-title"
       >
         <header className="flex items-start justify-between gap-3 border-b border-tf-line px-4 py-3">
           <div className="min-w-0">
-            <h2 id="report-drawer-title" className="text-base font-medium text-tf-ink">
+            <h2 id="report-drawer-title" className="font-serif text-xl font-medium text-tf-ink">
               {title}
             </h2>
             {subtitle ? <p className="mt-0.5 text-sm text-tf-muted">{subtitle}</p> : null}
@@ -416,8 +419,8 @@ export function ReportResponseDrawer({
                 const preview = sub.answers.map((a) => a.display).filter(Boolean).slice(0, 4);
                 return (
                   <li key={sub.id}>
-                    <div className="rounded-xl border border-tf-line p-3">
-                      <p className="text-sm font-medium text-tf-ink">{formatLocal(sub.startedAt)}</p>
+                    <div className={`${REPORT_INSET} border-tf-accent/10`}>
+                      <p className="font-mono text-xs font-medium text-tf-ink">{formatLocal(sub.startedAt)}</p>
                       <div className="mt-2">
                         <ResponsePreviewText parts={preview} />
                       </div>

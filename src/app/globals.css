@@ -69,6 +69,22 @@ body {
 }
 
 @layer components {
+  .report-halftone {
+    background-color: var(--tf-accent-soft);
+    background-image: radial-gradient(circle at center, color-mix(in srgb, var(--tf-accent) 22%, transparent) 1px, transparent 1px);
+    background-size: 10px 10px;
+  }
+
+  .report-bar-hatch {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--tf-accent-bar-muted),
+      var(--tf-accent-bar-muted) 3px,
+      color-mix(in srgb, var(--tf-accent-bar-muted) 55%, white) 3px,
+      color-mix(in srgb, var(--tf-accent-bar-muted) 55%, white) 6px
+    );
+  }
+
   .tf-section-label {
     @apply text-xs font-medium uppercase tracking-[0.14em] text-tf-muted;
   }

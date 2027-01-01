@@ -4,23 +4,29 @@ import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { QuestionChartCard } from "@/components/forms/results/QuestionChartCard";
+import { ReportBanner } from "@/components/forms/results/ReportBanner";
 import { ReportFunnelChart } from "@/components/forms/results/ReportFunnelChart";
+import { ReportKpiGrid } from "@/components/forms/results/ReportKpiGrid";
+import { ReportSectionHeader } from "@/components/forms/results/ReportSectionHeader";
 import { ReportTabNav } from "@/components/forms/results/ReportTabNav";
 import {
   ReportFilterBar,
   ReportFindingList,
-  ReportMetricsCard,
   ReportResponseDrawer,
   ReportResponsesTable,
 } from "@/components/forms/results/report-ui";
-import { REPORT_CARD } from "@/components/forms/results/report-styles";
+import { REPORT_CARD, REPORT_WORKSPACE } from "@/components/forms/results/report-styles";
 import { RoutePageShell } from "@/components/layout/RoutePageShell";
 import {
   DEMO_COMPLETE,
   DEMO_COMPLETION_RATE,
+  DEMO_DATE_RANGE,
+  DEMO_DURATION_BUCKETS,
   DEMO_FILTERED,
   DEMO_FORM_TITLE,
   DEMO_MEDIAN_MS,
+  DEMO_PARTIAL,
+  DEMO_SPARKLINE,
   buildDemoSubmissions,
   demoDrillRows,
   demoFindings,
@@ -68,117 +74,129 @@ function DemoInner() {
 
   return (
     <RoutePageShell>
-      <div className="mx-auto max-w-5xl px-4 py-8">
-        <header className="mb-6">
-          <h1 className="text-2xl font-semibold tracking-tight text-tf-text">{DEMO_FORM_TITLE}</h1>
-        </header>
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
+        <div className={`${REPORT_WORKSPACE} space-y-6`}>
+          <ReportBanner
+            title={DEMO_FORM_TITLE}
+            dateRange={DEMO_DATE_RANGE}
+            responseCount={DEMO_FILTERED}
+            totalComplete={DEMO_COMPLETE}
+            isFiltered
+            live
+          />
 
-        <div className="mb-6">
           <DemoTabLinks active={tab} />
-        </div>
 
-        {tab === "summary" ? (
-          <div className="space-y-6">
-            <ReportMetricsCard
-              responseCount={DEMO_FILTERED}
-              totalComplete={DEMO_COMPLETE}
-              isFiltered
-              completionRate={DEMO_COMPLETION_RATE}
-              medianDurationMs={DEMO_MEDIAN_MS}
-            />
+          {tab === "summary" ? (
+            <div className="space-y-6">
+              <ReportSectionHeader title="Overview" meta="From complete responses" />
+              <ReportKpiGrid
+                responseCount={DEMO_FILTERED}
+                totalComplete={DEMO_COMPLETE}
+                isFiltered
+                completionRate={DEMO_COMPLETION_RATE}
+                complete={DEMO_COMPLETE}
+                partial={DEMO_PARTIAL}
+                medianDurationMs={DEMO_MEDIAN_MS}
+                sparkline={DEMO_SPARKLINE}
+                durationBuckets={DEMO_DURATION_BUCKETS}
+              />
 
-            <ReportFilterBar
-              filterBlock={filterBlock}
-              filterOption={filterOption}
-              filterOptions={[{ blockKey: "chains", title: "Which chains do you use most?" }]}
-              optionsForBlock={[
-                { id: "sol", label: "Solana" },
-                { id: "eth", label: "Ethereum" },
-                { id: "base", label: "Base" },
-              ]}
-              onBlockChange={() => {}}
-              onOptionChange={() => {}}
-              onApply={() => {}}
-              onClear={() => {}}
-              activeChipLabel={`Chains: ${filteredLabel}`}
-              activeCount={DEMO_FILTERED}
-            />
+              <ReportFilterBar
+                filterBlock={filterBlock}
+                filterOption={filterOption}
+                filterOptions={[{ blockKey: "chains", title: "Which chains do you use most?" }]}
+                optionsForBlock={[
+                  { id: "sol", label: "Solana" },
+                  { id: "eth", label: "Ethereum" },
+                  { id: "base", label: "Base" },
+                ]}
+                onBlockChange={() => {}}
+                onOptionChange={() => {}}
+                onApply={() => {}}
+                onClear={() => {}}
+                activeChipLabel={`Chains: ${filteredLabel}`}
+                activeCount={DEMO_FILTERED}
+              />
 
-            <ReportFindingList findings={demoFindings} onJump={() => {}} />
+              <ReportFindingList findings={demoFindings} onJump={() => {}} />
 
-            <div className="space-y-4">
-              {demoQuestions.map((q) => (
-                <QuestionChartCard
-                  key={q.blockKey}
-                  question={q}
-                  showCountsFirst={false}
-                  isFilterQuestion={q.blockKey === "chains"}
-                  onBarClick={() => {
-                    setDrawerMode("drill");
-                    setDrawerOpen(true);
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-        ) : null}
-
-        {tab === "responses" ? (
-          <div className="space-y-4">
-            <p className="text-sm text-tf-muted">{DEMO_COMPLETE} complete responses</p>
-            <ReportResponsesTable
-              rows={pageSubmissions.map((sub) => ({
-                id: sub.id,
-                status: sub.status,
-                startedAt: sub.startedAt,
-                durationMs: sub.durationMs,
-                previewParts: sub.answers.map((a) => a.display),
-              }))}
-              formatLocal={formatLocal}
-              formatMs={formatMs}
-              onRowOpen={() => {
-                setDrawerMode("submission");
-                setDrawerOpen(true);
-              }}
-            />
-            {totalPages > 1 ? (
-              <div className="flex items-center justify-between text-sm">
-                <button
-                  type="button"
-                  className="tf-btn-secondary text-sm focus-tf"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => p - 1)}
-                >
-                  Previous
-                </button>
-                <span className="text-tf-muted">
-                  Page {page} of {totalPages}
-                </span>
-                <button
-                  type="button"
-                  className="tf-btn-secondary text-sm focus-tf"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  Next
-                </button>
+              <div className="space-y-4">
+                {demoQuestions.map((q) => (
+                  <QuestionChartCard
+                    key={q.blockKey}
+                    question={q}
+                    showCountsFirst={false}
+                    isFilterQuestion={q.blockKey === "chains"}
+                    onBarClick={() => {
+                      setDrawerMode("drill");
+                      setDrawerOpen(true);
+                    }}
+                  />
+                ))}
               </div>
-            ) : null}
-          </div>
-        ) : null}
+            </div>
+          ) : null}
 
-        {tab === "funnel" ? (
-          <section className={`${REPORT_CARD} p-4 sm:p-5`}>
-            <p className="mb-6 text-sm text-tf-muted">
-              {demoFunnel.formViews} views, {demoFunnel.starts} starts, {demoFunnel.completions} completions. Demo data.
-            </p>
-            <ReportFunnelChart
-              blocks={demoFunnel.blocks}
-              blockCompletionTimes={demoFunnel.blockCompletionTimes}
-              formatMs={formatMs}
-            />
-          </section>
-        ) : null}
+          {tab === "responses" ? (
+            <div className="space-y-4">
+              <ReportSectionHeader title="Responses" meta="Newest first" />
+              <p className="text-sm text-tf-muted">{DEMO_COMPLETE} complete responses</p>
+              <ReportResponsesTable
+                rows={pageSubmissions.map((sub) => ({
+                  id: sub.id,
+                  status: sub.status,
+                  startedAt: sub.startedAt,
+                  durationMs: sub.durationMs,
+                  previewParts: sub.answers.map((a) => a.display),
+                }))}
+                formatLocal={formatLocal}
+                formatMs={formatMs}
+                onRowOpen={() => {
+                  setDrawerMode("submission");
+                  setDrawerOpen(true);
+                }}
+              />
+              {totalPages > 1 ? (
+                <div className="flex items-center justify-between text-sm">
+                  <button
+                    type="button"
+                    className="tf-btn-secondary text-sm focus-tf"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => p - 1)}
+                  >
+                    Previous
+                  </button>
+                  <span className="text-tf-muted">
+                    Page {page} of {totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    className="tf-btn-secondary text-sm focus-tf"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((p) => p + 1)}
+                  >
+                    Next
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {tab === "funnel" ? (
+            <section className={`${REPORT_CARD} p-4 sm:p-5`}>
+              <ReportSectionHeader title="Completion funnel" meta="Per survey step" />
+              <p className="mb-6 text-sm text-tf-muted">
+                {demoFunnel.formViews} views, {demoFunnel.starts} starts, {demoFunnel.completions} completions.
+              </p>
+              <ReportFunnelChart
+                blocks={demoFunnel.blocks}
+                blockCompletionTimes={demoFunnel.blockCompletionTimes}
+                formatMs={formatMs}
+              />
+            </section>
+          ) : null}
+        </div>
       </div>
 
       <ReportResponseDrawer

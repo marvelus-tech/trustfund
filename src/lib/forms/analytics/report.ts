@@ -11,6 +11,7 @@ import {
   type ReportFilter,
 } from "./aggregate";
 import { buildKeyFindings, type KeyFinding } from "./findings";
+import { buildCompletionSparkline, buildDurationBuckets } from "./report-series";
 
 export type FormReportPayload = {
   formTitle: string;
@@ -29,6 +30,10 @@ export type FormReportPayload = {
   findings: KeyFinding[];
   questions: QuestionSummary[];
   showThemesTab: boolean;
+  series: {
+    completionSparkline: number[];
+    durationBuckets: [number, number, number];
+  };
 };
 
 function parseFilter(
@@ -74,6 +79,7 @@ export async function loadFormReport(
       findings: [],
       questions: [],
       showThemesTab: false,
+      series: { completionSparkline: [], durationBuckets: [0, 0, 0] },
     };
   }
 
@@ -171,6 +177,11 @@ export async function loadFormReport(
     },
   });
 
+  const completionSparkline = buildCompletionSparkline(
+    completeRows.map((r) => r.completedAt ?? r.startedAt),
+  );
+  const durationBuckets = buildDurationBuckets(durations);
+
   return {
     formTitle: form.title,
     published: true,
@@ -191,5 +202,6 @@ export async function loadFormReport(
     findings,
     questions,
     showThemesTab: hasLongText || transcriptCount > 0,
+    series: { completionSparkline, durationBuckets },
   };
 }

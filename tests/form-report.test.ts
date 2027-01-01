@@ -7,6 +7,7 @@ import {
   type AnswerRow,
 } from "../src/lib/forms/analytics/aggregate.ts";
 import { barFillClassName, barFillWidthPercent } from "../src/lib/forms/analytics/bar-chart-ui.ts";
+import { buildCompletionSparkline, buildDurationBuckets } from "../src/lib/forms/analytics/report-series.ts";
 import { buildKeyFindings } from "../src/lib/forms/analytics/findings.ts";
 import { answerMatchesFilter, formatAnswerForDisplay } from "../src/lib/forms/analytics/answer-labels.ts";
 import { formDraftSchema } from "../src/lib/forms/schema.ts";
@@ -156,5 +157,18 @@ describe("form report aggregation", () => {
     assert.ok(drop);
     assert.equal(drop.emphasis, "41%");
     assert.match(drop.headline, /Drop off at the paid testing question/);
+  });
+
+  it("builds sparkline and duration buckets", () => {
+    const now = new Date("2027-01-14T12:00:00Z");
+    const days = buildCompletionSparkline(
+      [new Date("2027-01-13T10:00:00Z"), new Date("2027-01-14T09:00:00Z")],
+      14,
+      now,
+    );
+    assert.equal(days.length, 14);
+    assert.equal(days.at(-1), 1);
+    assert.equal(days.at(-2), 1);
+    assert.deepEqual(buildDurationBuckets([5_000, 20_000, 90_000]), [1, 1, 1]);
   });
 });

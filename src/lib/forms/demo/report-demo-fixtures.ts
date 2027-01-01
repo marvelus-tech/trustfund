@@ -6,6 +6,13 @@ export const DEMO_COMPLETE = 45;
 export const DEMO_FILTERED = 32;
 export const DEMO_COMPLETION_RATE = 0.82;
 export const DEMO_MEDIAN_MS = 26_000;
+export const DEMO_PARTIAL = 8;
+export const DEMO_DATE_RANGE = {
+  earliest: "2026-12-10T08:00:00.000Z",
+  latest: "2027-01-01T08:00:00.000Z",
+};
+export const DEMO_SPARKLINE = [1, 2, 2, 4, 3, 5, 4, 6, 5, 4, 7, 5, 3, 4];
+export const DEMO_DURATION_BUCKETS: [number, number, number] = [18, 20, 7];
 
 export const demoFindings: KeyFinding[] = [
   {

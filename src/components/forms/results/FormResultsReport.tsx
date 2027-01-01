@@ -6,17 +6,19 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormReportPayload } from "@/lib/forms/analytics/report";
 import { IconArrowDownTray, IconCog } from "./icons";
 import { QuestionChartCard } from "./QuestionChartCard";
+import { ReportBanner } from "./ReportBanner";
 import { ReportFunnelChart } from "./ReportFunnelChart";
+import { ReportKpiGrid } from "./ReportKpiGrid";
 import { ReportTabNav } from "./ReportTabNav";
+import { ReportSectionHeader } from "./ReportSectionHeader";
 import {
   ReportFilterBar,
   ReportFindingList,
-  ReportMetricsCard,
   ReportResponseDrawer,
   ReportResponsesTable,
   shortFilterTopic,
 } from "./report-ui";
-import { REPORT_CARD } from "./report-styles";
+import { REPORT_CARD, REPORT_WORKSPACE } from "./report-styles";
 
 type TabId = "summary" | "responses" | "funnel" | "themes";
 
@@ -323,8 +325,21 @@ export function FormResultsReport({
     });
   };
 
+  const displayCount = report?.filter ? report.metrics.filteredComplete : report?.metrics.complete ?? 0;
+
   return (
-    <div className="space-y-6">
+    <div className={`${REPORT_WORKSPACE} space-y-6`}>
+      {report ? (
+        <ReportBanner
+          title={report.formTitle}
+          dateRange={report.metrics.dateRange}
+          responseCount={displayCount}
+          totalComplete={report.metrics.complete}
+          isFiltered={Boolean(report.filter)}
+          live={report.published}
+        />
+      ) : null}
+
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-tf-line-on-white pb-4">
         <ReportTabNav tabs={tabs} active={tab} onChange={setTab} />
         <div className="relative flex flex-wrap items-center gap-2">
@@ -397,12 +412,17 @@ export function FormResultsReport({
             <p className="text-sm text-tf-muted">Loading summary…</p>
           ) : (
             <>
-              <ReportMetricsCard
+              <ReportSectionHeader title="Overview" meta="From complete responses" />
+              <ReportKpiGrid
                 responseCount={report.filter ? report.metrics.filteredComplete : report.metrics.complete}
                 totalComplete={report.metrics.complete}
                 isFiltered={Boolean(report.filter)}
                 completionRate={report.metrics.completionRate}
+                complete={report.metrics.complete}
+                partial={report.metrics.partial}
                 medianDurationMs={report.metrics.medianDurationMs}
+                sparkline={report.series.completionSparkline}
+                durationBuckets={report.series.durationBuckets}
               />
 
               <ReportFilterBar
@@ -433,6 +453,7 @@ export function FormResultsReport({
                 <p className="text-sm text-tf-muted">No complete responses yet. Share your survey to start collecting answers.</p>
               )}
 
+              <ReportSectionHeader title="By question" meta={`${report.questions.length} in this report`} />
               <div className="space-y-4">
                 {report.questions.map((q) => (
                   <QuestionChartCard
@@ -454,6 +475,7 @@ export function FormResultsReport({
 
       {tab === "responses" ? (
         <div className="space-y-4">
+          <ReportSectionHeader title="Responses" meta="Newest first" />
           {responsesLoading ? <p className="text-sm text-tf-muted">Loading responses…</p> : null}
           <ReportResponsesTable
             rows={responses.map((sub) => ({
@@ -497,6 +519,7 @@ export function FormResultsReport({
         <section className={`${REPORT_CARD} p-4 sm:p-5`}>
           {funnel ? (
             <div className="space-y-6">
+              <ReportSectionHeader title="Completion funnel" meta="Per survey step" />
               <p className="text-sm text-tf-muted">
                 {funnel.formViews} views, {funnel.starts} starts, {funnel.completions} completions. Overall median{" "}
                 {formatMs(funnel.overallCompletionTime.medianMs)}.
