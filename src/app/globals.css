@@ -15,6 +15,8 @@
   --tf-line-strong: #cfc8ba;
   --tf-line-on-white: #e8e5de;
   --tf-accent-soft: #e6eff9;
+  --tf-accent-bar-muted: #a8c4e8;
+  --tf-accent-bar-hover: #7aa8de;
   --tf-escrow: #0f7a4a;
   --tf-escrow-soft: #e4f3eb;
   --tf-pending: #8a5a00;
@@ -67,6 +69,35 @@ body {
 }
 
 @layer components {
+  .report-banner-band {
+    background: linear-gradient(
+      105deg,
+      color-mix(in srgb, var(--tf-accent-soft) 92%, white) 0%,
+      color-mix(in srgb, var(--tf-accent) 14%, var(--tf-accent-soft)) 52%,
+      color-mix(in srgb, var(--tf-accent) 22%, #f6f4ef) 100%
+    );
+  }
+
+  .report-halftone-panel {
+    background-image: radial-gradient(
+      circle at center,
+      color-mix(in srgb, var(--tf-accent) 38%, transparent) 1.25px,
+      transparent 1.25px
+    );
+    background-size: 9px 9px;
+  }
+
+  .report-bar-hatch {
+    background-color: var(--tf-accent-bar-muted);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--tf-accent-bar-muted) 88%, var(--tf-accent)) 0,
+      color-mix(in srgb, var(--tf-accent-bar-muted) 88%, var(--tf-accent)) 3px,
+      color-mix(in srgb, var(--tf-accent-bar-muted) 55%, white) 3px,
+      color-mix(in srgb, var(--tf-accent-bar-muted) 55%, white) 6px
+    );
+  }
+
   .tf-section-label {
     @apply text-xs font-medium uppercase tracking-[0.14em] text-tf-muted;
   }
