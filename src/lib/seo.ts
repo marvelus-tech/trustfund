@@ -14,6 +14,8 @@ export const descriptions = {
     "Run Solana usability studies with wallet-native testers. Set tasks, watch recordings, and approve sessions before USDC moves. Plain USDC pricing per approved session and study packs.",
   tester:
     "Earn USDC for Solana usability studies. Record desktop Chrome sessions with screen and microphone, keep self-custody, and get paid when brands approve.",
+  testersLanding:
+    "Get paid to test apps on Solana. Join nTrust for paid user testing and web3 beta tester work: crypto testing jobs that pay USDC when brands approve your session.",
   howItWorks:
     "How nTrust holds plain USDC per study on Solana: testers receive the full listed payout on approval and brands pay a buyer-side platform fee on top, not from tester earnings.",
   press:

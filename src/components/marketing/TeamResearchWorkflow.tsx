@@ -3,13 +3,11 @@
 import Image from "next/image";
 import { useCallback, useRef } from "react";
 
-import {
-  CheckBadgeIconSolid,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ClipboardDocumentListIconSolid,
-  VideoCameraIconSolid,
-} from "@/components/ui/heroicons";
+import { BadgeCheck, ClipboardList, Video } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+
+import { BrandIconTile } from "@/components/ui/BrandIconTile";
+import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/heroicons";
 import { teamWorkflowPhotoCards } from "@/lib/marketing/team-outcomes-copy";
 
 type TeamResearchWorkflowProps = {
@@ -19,11 +17,11 @@ type TeamResearchWorkflowProps = {
   className?: string;
 };
 
-const ICONS = {
-  clipboard: ClipboardDocumentListIconSolid,
-  video: VideoCameraIconSolid,
-  check: CheckBadgeIconSolid,
-} as const;
+const ICONS: Record<(typeof teamWorkflowPhotoCards)[number]["icon"], LucideIcon> = {
+  clipboard: ClipboardList,
+  video: Video,
+  check: BadgeCheck,
+};
 
 export function TeamResearchWorkflow({
   heading,
@@ -125,11 +123,7 @@ function WorkflowPhotoCard({ card }: { card: (typeof teamWorkflowPhotoCards)[num
 
       <div className="absolute inset-0 flex flex-col justify-between p-5">
         <div className="flex items-start gap-3">
-          <span className="brand-gradient-icon-tile h-10 w-10">
-            <span className="brand-gradient-icon-tile__bg" aria-hidden />
-            <span className="brand-gradient-icon-tile__grain" aria-hidden />
-            <Icon size={20} className="relative z-[1] text-white" />
-          </span>
+          <BrandIconTile icon={Icon} size="sm" />
           <div>
             <p className="text-[0.72rem] font-medium uppercase tracking-[0.08em] text-white/80">
               {card.eyebrow}
