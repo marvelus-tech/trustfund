@@ -45,6 +45,7 @@ export const teamWorkflowPhotoCards = [
     title: "Watch recorded sessions",
     body: "Screen and voice on desktop. Review pinned moments where friction showed up.",
     image: "/marketing/brand/stage-watch-sessions.jpg",
+    imageObjectPosition: "38% center",
     imageAlt: "Tester recording a desktop session with microphone and screen capture",
     facts: [
       { value: "Screen + voice", label: "on desktop" },
@@ -57,6 +58,7 @@ export const teamWorkflowPhotoCards = [
     title: "Review where users got stuck",
     body: "Approve sessions that answered your questions. Unused slots stay in the study vault.",
     image: "/marketing/brand/stage-review-stuck.jpg",
+    imageObjectPosition: "50% 22%",
     imageAlt: "Team lead reviewing a usability recording on a large display",
     facts: [
       { value: "100%", label: "of listed reward to testers" },

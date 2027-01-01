@@ -108,6 +108,12 @@ function WorkflowPhotoCard({ card }: { card: (typeof teamWorkflowPhotoCards)[num
         fill
         sizes="(max-width: 768px) 88vw, 33vw"
         className="object-cover"
+        style={{
+          objectPosition:
+            "imageObjectPosition" in card && card.imageObjectPosition
+              ? card.imageObjectPosition
+              : "center",
+        }}
       />
       <div
         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/10"
