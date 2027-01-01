@@ -1,7 +1,7 @@
 "use client";
 
 import type { QuestionSummary } from "@/lib/forms/analytics/aggregate";
-import { barFillClassName, barFillWidthPercent } from "@/lib/forms/analytics/bar-chart-ui";
+import { barFillWidthPercent } from "@/lib/forms/analytics/bar-chart-ui";
 
 import { IconChevronRight } from "./icons";
 import { REPORT_CARD } from "./report-styles";
@@ -80,7 +80,13 @@ export function QuestionChartCard({
                   <span className="relative h-3.5 min-w-0 flex-1 bg-tf-subtle" aria-hidden>
                     {width > 0 ? (
                       <span
-                        className={`absolute inset-y-0 left-0 ${barFillClassName(isLeader, interactive)}`}
+                        className={`absolute inset-y-0 left-0 ${
+                          isLeader
+                            ? "bg-tf-accent"
+                            : interactive
+                              ? "bg-tf-accent-bar-muted group-hover:bg-tf-accent-bar-hover"
+                              : "bg-transparent"
+                        }`}
                         style={{ width: `${width}%` }}
                         data-testid="bar-fill"
                         data-percent={bar.percent}
