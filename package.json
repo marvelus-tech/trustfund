@@ -52,6 +52,7 @@
     "chai": "^4.5.0",
     "eslint": "^9",
     "eslint-config-next": "15.1.12",
+    "icojs": "^1.0.2",
     "mocha": "^10.8.2",
     "postcss": "^8",
     "prisma": "^6.19.3",

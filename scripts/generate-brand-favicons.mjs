@@ -6,8 +6,8 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { encodeIco } from "icojs";
 import sharp from "sharp";
-import toIco from "to-ico";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const brandDir = path.join(__dirname, "../public/marketing/brand");
@@ -75,7 +75,20 @@ ${glyphs}
 }
 
 async function resizeFromSource(sourcePath, size, outPath) {
-  await sharp(sourcePath).resize(size, size, { fit: "fill" }).png().toFile(outPath);
+  await sharp(sourcePath).resize(size, size, { fit: "fill" }).ensureAlpha().png().toFile(outPath);
+}
+
+/** ICO directory entry type 40 = PNG payload (32-bit RGBA, preserves rounded corners). */
+function assertIcoUsesPngPayload(icoBuffer) {
+  const count = icoBuffer.readUInt16LE(4);
+  for (let i = 0; i < count; i++) {
+    const offset = 6 + i * 16;
+    const imageOffset = icoBuffer.readUInt32LE(offset + 12);
+    const sig = icoBuffer.subarray(imageOffset, imageOffset + 8).toString("hex");
+    if (!sig.startsWith("89504e47")) {
+      throw new Error(`ICO entry ${i} is not PNG-compressed (sig ${sig})`);
+    }
+  }
 }
 
 async function main() {
@@ -106,10 +119,13 @@ async function main() {
     await resizeFromSource(smallSrc, size, path.join(brandDir, name));
   }
 
-  const png16 = await readFile(path.join(brandDir, "favicon-16.png"));
-  const png32 = await readFile(path.join(brandDir, "favicon-32.png"));
-  const png48 = await readFile(path.join(brandDir, "favicon-48.png"));
-  const ico = await toIco([png16, png32, png48]);
+  const pngPaths = [16, 32, 48].map((n) => path.join(brandDir, `favicon-${n}.png`));
+  const pngBuffers = await Promise.all(pngPaths.map((p) => readFile(p)));
+  const icoArrayBuffer = await encodeIco(
+    pngBuffers.map((buffer) => ({ buffer, usePngIcon: true })),
+  );
+  const ico = Buffer.from(icoArrayBuffer);
+  assertIcoUsesPngPayload(ico);
   await writeFile(path.join(brandDir, "favicon.ico"), ico);
 
   const appDir = path.join(__dirname, "../src/app");
