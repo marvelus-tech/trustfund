@@ -1,4 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" fill="#F6F4EF"/><g transform="translate(46.080 123.729) scale(1.191296)"><g fill="#111418" transform="translate(168.415 218.262)"><g transform="translate(-233.027 -172.931) scale(0.380068)"><g transform="translate(0 550) scale(0.1 -0.1)"><path d="M4900 5004 c-111 -17 -263 -57 -339 -91 -32 -14 -73 -23 -102 -23
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="nt-bg" x1="0%" y1="0%" x2="92%" y2="100%">
+      <stop offset="0%" stop-color="#2775CA"/>
+      <stop offset="52%" stop-color="#1F5F9E"/>
+      <stop offset="100%" stop-color="#17406c"/>
+    </linearGradient>
+    <pattern id="nt-grain" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="4.5" cy="4.5" r="0.55" fill="#ffffff" opacity="0.12"/>
+    </pattern>
+  </defs>
+  <rect width="512" height="512" rx="96" ry="96" fill="url(#nt-bg)"/>
+  <rect width="512" height="512" rx="96" ry="96" fill="url(#nt-grain)"/>
+  <g transform="translate(58, 132) scale(1.02)">
+    <g fill="#ffffff">
+<g transform="translate(168.415 218.262)"><g transform="translate(-233.027 -172.931) scale(0.380068)"><g transform="translate(0 550) scale(0.1 -0.1)"><path d="M4900 5004 c-111 -17 -263 -57 -339 -91 -32 -14 -73 -23 -102 -23
 -27 0 -49 -4 -49 -10 0 -5 -7 -10 -15 -10 -8 0 -15 -6 -15 -13 0 -8 -38 -39
 -84 -70 -225 -149 -555 -491 -758 -782 -124 -178 -376 -623 -379 -668 0 -7 -4
 -3 -8 7 -6 15 -14 1 -34 -57 -15 -42 -30 -89 -33 -105 -3 -15 -14 -33 -24 -40
@@ -49,4 +65,7 @@
 65 340 6 44 15 104 20 134 14 79 12 255 -4 331 -7 36 -26 101 -41 145 -25 73
 -43 108 -97 187 -10 15 -18 32 -18 38 0 6 -19 19 -42 29 -24 11 -51 28 -60 40
 -11 13 -30 21 -50 21 -40 0 -109 31 -150 65 -27 23 -38 25 -116 24 -48 -1
--130 -7 -182 -15z"/></g></g><path d="M44.6002197265625 1226.32421875V1490H1256.15771484375V1226.32421875H804.556396484375V0H497.12158203125V1226.32421875Z" transform="translate(0.00 0.00) scale(0.146484 -0.146484)"/></g></g></svg>
+-130 -7 -182 -15z"/></g></g><path d="M44.6002197265625 1226.32421875V1490H1256.15771484375V1226.32421875H804.556396484375V0H497.12158203125V1226.32421875Z" transform="translate(0.00 0.00) scale(0.146484 -0.146484)"/></g>
+    </g>
+  </g>
+</svg>

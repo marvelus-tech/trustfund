@@ -58,10 +58,19 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/marketing/brand/ntrust-favicon-16.png", sizes: "16x16", type: "image/png" },
-      { url: "/marketing/brand/ntrust-favicon.svg", type: "image/svg+xml" },
+      { url: "/marketing/brand/favicon.ico", sizes: "48x48" },
+      { url: "/marketing/brand/favicon.svg", type: "image/svg+xml" },
+      { url: "/marketing/brand/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/marketing/brand/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/marketing/brand/favicon-48.png", sizes: "48x48", type: "image/png" },
     ],
-    apple: [{ url: "/marketing/brand/ntrust-avatar.svg", type: "image/svg+xml" }],
+    apple: [
+      {
+        url: "/marketing/brand/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
   },
 };
 
