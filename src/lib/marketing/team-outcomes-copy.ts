@@ -26,6 +26,46 @@ export const teamWorkflowSteps = [
   },
 ] as const;
 
+/** Photo workflow cards on /brand (facts must match product; no invented outcomes). */
+export const teamWorkflowPhotoCards = [
+  {
+    eyebrow: "Plan",
+    title: "Set your tasks",
+    body: "Describe what testers should try. Use a template or write your own.",
+    image: "/marketing/brand/stage-set-tasks.jpg",
+    imageAlt: "Researcher planning study tasks at a desk with a laptop and notes",
+    facts: [
+      { value: "Templates", label: "or write your own" },
+      { value: "5 to 10", label: "testers per study" },
+    ],
+    icon: "clipboard" as const,
+  },
+  {
+    eyebrow: "Record",
+    title: "Watch recorded sessions",
+    body: "Screen and voice on desktop. Review pinned moments where friction showed up.",
+    image: "/marketing/brand/stage-watch-sessions.jpg",
+    imageAlt: "Tester recording a desktop session with microphone and screen capture",
+    facts: [
+      { value: "Screen + voice", label: "on desktop" },
+      { value: "Pinned", label: "friction moments" },
+    ],
+    icon: "video" as const,
+  },
+  {
+    eyebrow: "Review",
+    title: "Review where users got stuck",
+    body: "Approve sessions that answered your questions. Unused slots stay in the study vault.",
+    image: "/marketing/brand/stage-review-stuck.jpg",
+    imageAlt: "Team lead reviewing a usability recording on a large display",
+    facts: [
+      { value: "100%", label: "of listed reward to testers" },
+      { value: "USDC", label: "paid only on approval" },
+    ],
+    icon: "check" as const,
+  },
+] as const;
+
 export const teamPaymentProtection =
   "Each study budget sits in its own USDC vault on Solana. You pay only for sessions you approve." as const;
 

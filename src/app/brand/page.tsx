@@ -6,6 +6,7 @@ import { PreLaunchPersonaBanner } from "@/components/marketing/PreLaunchPersonaB
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { PersonaConnectCta } from "@/components/marketing/PersonaConnectCta";
 import { TeamBuyerPricing } from "@/components/marketing/TeamBuyerPricing";
+import { TeamMetricsRecordingsBand } from "@/components/marketing/TeamMetricsRecordingsBand";
 import { TeamResearchWorkflow } from "@/components/marketing/TeamResearchWorkflow";
 import { VaultIsolationDiagram } from "@/components/marketing/VaultIsolationDiagram";
 
@@ -54,24 +55,19 @@ export default function BrandMarketingPage() {
 
   return (
     <LedgerFrame className="space-y-16 py-8 pb-4">
-    <article className="space-y-16">
+    <article className="space-y-12 sm:space-y-14">
       <PreLaunchPersonaBanner />
-      <header className="max-w-2xl space-y-4">
+      <header className="max-w-3xl space-y-2 border-b border-tf-border pb-8 sm:pb-10">
         <p className="tf-section-label">{copy.kicker}</p>
-        <h1 className="text-4xl font-medium leading-[1.1] tracking-tight text-tf-text sm:text-5xl">
+        <h1 className="text-pretty text-4xl font-medium leading-[1.08] tracking-tight text-tf-text sm:text-[2.75rem]">
           {copy.headline}
         </h1>
-        <p className="text-pretty text-lg text-tf-muted">
+        <p className="max-w-xl text-pretty text-base text-tf-muted sm:text-lg">
           {waitlist ? copy.waitlistSubhead : outcomes.subhead}
         </p>
       </header>
 
-      <section aria-labelledby="pain-heading" className="max-w-2xl space-y-3">
-        <p className="tf-section-label">{outcomes.painHeading}</p>
-        <h2 id="pain-heading" className="text-2xl font-medium tracking-tight text-tf-text">
-          {outcomes.painBody}
-        </h2>
-      </section>
+      <TeamMetricsRecordingsBand eyebrow={outcomes.painHeading} headline={outcomes.painBody} />
 
       <TeamResearchWorkflow
         heading={outcomes.workflowHeading}
