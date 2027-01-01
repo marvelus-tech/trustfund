@@ -2,9 +2,9 @@
 const WORDMARK_ASPECT = 923.16 / 257.59;
 
 const WORDMARK_SRC = {
-  primary: "/brand/ntrust-wordmark-primary.svg",
-  reversed: "/brand/ntrust-wordmark-reversed-on-ink.svg",
-  mono: "/brand/ntrust-wordmark-mono-black.svg",
+  primary: "/marketing/brand/ntrust-wordmark-primary.svg",
+  reversed: "/marketing/brand/ntrust-wordmark-reversed-on-ink.svg",
+  mono: "/marketing/brand/ntrust-wordmark-mono-black.svg",
 } as const;
 
 type WordmarkVariant = keyof typeof WORDMARK_SRC;

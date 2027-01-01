@@ -81,7 +81,7 @@ let wordmarkDataUrl: string | null = null;
 async function loadWordmarkDataUrl(): Promise<string> {
   if (wordmarkDataUrl) return wordmarkDataUrl;
   const file = await readFile(
-    path.join(process.cwd(), "public/brand/ntrust-wordmark-og.png"),
+    path.join(process.cwd(), "public/marketing/brand/ntrust-wordmark-og.png"),
   );
   wordmarkDataUrl = `data:image/png;base64,${file.toString("base64")}`;
   return wordmarkDataUrl;
