@@ -18,7 +18,7 @@ export function SiteHeader() {
             className="inline-flex items-center rounded focus-tf"
             aria-label="nTrust home"
           >
-            <NTrustWordmark height={32} />
+            <NTrustWordmark height={23} />
           </Link>
           <nav className="flex items-center gap-5 text-sm text-tf-ink-2" aria-label="Main">
             <Link href="/brand" className="rounded hover:text-tf-ink focus-tf">
@@ -43,7 +43,7 @@ export function SiteHeader() {
           className="inline-flex shrink-0 items-center rounded focus-tf"
           aria-label="nTrust home"
         >
-          <NTrustWordmark height={28} />
+          <NTrustWordmark height={20} />
         </Link>
         <nav
           aria-label="Main"
