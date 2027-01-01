@@ -4,12 +4,12 @@ import Image from "next/image";
 import { useCallback, useRef } from "react";
 
 import {
-  CheckBadgeIcon,
+  CheckBadgeIconSolid,
   ChevronLeftIcon,
   ChevronRightIcon,
-  ClipboardDocumentListIcon,
+  ClipboardDocumentListIconSolid,
   PlusIcon,
-  VideoCameraIcon,
+  VideoCameraIconSolid,
 } from "@/components/ui/heroicons";
 import { teamWorkflowPhotoCards } from "@/lib/marketing/team-outcomes-copy";
 
@@ -21,9 +21,9 @@ type TeamResearchWorkflowProps = {
 };
 
 const ICONS = {
-  clipboard: ClipboardDocumentListIcon,
-  video: VideoCameraIcon,
-  check: CheckBadgeIcon,
+  clipboard: ClipboardDocumentListIconSolid,
+  video: VideoCameraIconSolid,
+  check: CheckBadgeIconSolid,
 } as const;
 
 export function TeamResearchWorkflow({
@@ -127,8 +127,10 @@ function WorkflowPhotoCard({ card }: { card: (typeof teamWorkflowPhotoCards)[num
       <div className="absolute inset-0 flex flex-col justify-between p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/95 text-tf-accent shadow-sm">
-              <Icon size={20} />
+            <span className="brand-gradient-icon-tile h-10 w-10">
+              <span className="brand-gradient-icon-tile__bg" aria-hidden />
+              <span className="brand-gradient-icon-tile__grain" aria-hidden />
+              <Icon size={20} className="relative z-[1] text-white" />
             </span>
             <div>
               <p className="text-[0.72rem] font-medium uppercase tracking-[0.08em] text-white/80">
