@@ -8,7 +8,7 @@ import type { KeyFinding } from "@/lib/forms/analytics/findings";
 
 import { IconChevronRight, IconFunnel, IconXMark } from "./icons";
 import { ReportSectionHeader } from "./ReportSectionHeader";
-import { REPORT_CARD, REPORT_CHIP, REPORT_INSET } from "./report-styles";
+import { REPORT_CARD, REPORT_INSET } from "./report-styles";
 
 const DRAWER_TOP = "top-20 md:top-[4.75rem]";
 
