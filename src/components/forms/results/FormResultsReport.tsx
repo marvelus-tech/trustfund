@@ -4,10 +4,15 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { FormReportPayload } from "@/lib/forms/analytics/report";
-import type { KeyFinding } from "@/lib/forms/analytics/findings";
-
-import { IconArrowDownTray, IconCog, IconXMark } from "./icons";
+import { IconArrowDownTray, IconCog } from "./icons";
 import { QuestionChartCard } from "./QuestionChartCard";
+import {
+  ReportFilterSection,
+  ReportFindingList,
+  ReportMetricsCard,
+  ReportResponseDrawer,
+  ResponsePreviewText,
+} from "./report-ui";
 
 type TabId = "summary" | "responses" | "funnel" | "themes";
 
@@ -76,30 +81,6 @@ function formatLocal(iso: string) {
   }
 }
 
-function FindingCard({
-  finding,
-  onJump,
-}: {
-  finding: KeyFinding;
-  onJump: (blockKey: string) => void;
-}) {
-  const inner = (
-    <p className="text-sm leading-relaxed text-tf-ink">{finding.text}</p>
-  );
-  if (!finding.blockKey) return <li className="rounded-lg border border-tf-line bg-tf-paper px-4 py-3">{inner}</li>;
-  return (
-    <li>
-      <button
-        type="button"
-        className="w-full rounded-lg border border-tf-line bg-tf-paper px-4 py-3 text-left transition hover:border-tf-accent/40 hover:bg-tf-accent-soft focus-tf"
-        onClick={() => onJump(finding.blockKey)}
-      >
-        {inner}
-      </button>
-    </li>
-  );
-}
-
 export function FormResultsReport({
   formId,
   slug,
@@ -131,11 +112,12 @@ export function FormResultsReport({
   const [responsesLoading, setResponsesLoading] = useState(false);
 
   const [drawer, setDrawer] = useState<
-    | { mode: "drill"; blockKey: string; optionId: string; label: string }
+    | { mode: "drill"; blockKey: string; optionId: string; label: string; questionTitle: string }
     | { mode: "submission"; submissionId: string }
     | null
   >(null);
   const [drawerRows, setDrawerRows] = useState<SubmissionRow[]>([]);
+  const [drillTotal, setDrillTotal] = useState(0);
 
   const showCountsFirst = (report?.metrics.filteredComplete ?? report?.metrics.complete ?? 0) < 10;
 
@@ -217,10 +199,18 @@ export function FormResultsReport({
       if (res.ok) {
         const data = await res.json();
         setDrawerRows(data.submissions.slice(0, 50));
+        if (next.mode === "drill") setDrillTotal(data.total);
       }
     },
     [formId, filterBlock, filterOption],
   );
+
+  useEffect(() => {
+    if (report?.filter) {
+      setFilterBlock(report.filter.blockKey);
+      setFilterOption(report.filter.optionId);
+    }
+  }, [report?.filter]);
 
   useEffect(() => {
     void loadReport();
@@ -265,6 +255,13 @@ export function FormResultsReport({
     if (!report) return [];
     return report.filterOptions.find((q) => q.blockKey === filterBlock)?.options ?? [];
   }, [report, filterBlock]);
+
+  const activeFilterLabel = useMemo(() => {
+    if (!report?.filter) return null;
+    const q = report.filterOptions.find((x) => x.blockKey === report.filter!.blockKey);
+    const opt = q?.options.find((o) => o.id === report.filter!.optionId);
+    return opt?.label ?? null;
+  }, [report]);
 
   const runThemes = async () => {
     setThemesLoading(true);
@@ -404,95 +401,41 @@ export function FormResultsReport({
         </div>
       </div>
 
-      {report?.filter ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-tf-accent/30 bg-tf-accent-soft px-3 py-2 text-sm">
-          <span>
-            Filter active · {report.metrics.filteredComplete} complete responses match
-          </span>
-          <button type="button" className="tf-btn-secondary text-xs focus-tf" onClick={clearFilter}>
-            Clear filter
-          </button>
-        </div>
-      ) : null}
-
       {tab === "summary" ? (
         <div className="space-y-6">
           {loading || !report ? (
             <p className="text-sm text-tf-muted">Loading summary…</p>
           ) : (
             <>
-              <div className="flex flex-wrap gap-4 text-sm text-tf-muted">
-                <span>{report.metrics.filteredComplete} complete{report.filter ? " (filtered)" : ""}</span>
-                <span>{Math.round(report.metrics.completionRate * 100)}% completion</span>
-                {report.metrics.medianDurationMs != null ? (
-                  <span>Median time {formatMs(report.metrics.medianDurationMs)}</span>
-                ) : null}
-                {report.metrics.dateRange.earliest ? (
-                  <span>
-                    {formatLocal(report.metrics.dateRange.earliest)}
-                    {report.metrics.dateRange.latest && report.metrics.dateRange.latest !== report.metrics.dateRange.earliest
-                      ? ` – ${formatLocal(report.metrics.dateRange.latest)}`
-                      : ""}
-                  </span>
-                ) : null}
-              </div>
+              <ReportMetricsCard
+                complete={report.metrics.filteredComplete}
+                completionRate={report.metrics.completionRate}
+                medianDurationMs={report.metrics.medianDurationMs}
+                filtered={Boolean(report.filter)}
+              />
 
               {showCountsFirst && report.metrics.complete > 0 ? (
                 <p className="text-sm text-tf-muted">Early results: showing counts because you have fewer than 10 complete responses.</p>
               ) : null}
 
-              <div className="rounded-xl border border-tf-line bg-tf-surface p-4">
-                <h2 className="text-base font-medium text-tf-ink">Filter by answer</h2>
-                <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
-                  <label className="flex min-w-[12rem] flex-1 flex-col text-sm">
-                    <span className="mb-1 text-tf-muted">Question</span>
-                    <select
-                      className="rounded-[10px] border border-tf-line bg-tf-paper px-3 py-2 focus-tf"
-                      value={filterBlock}
-                      onChange={(e) => {
-                        setFilterBlock(e.target.value);
-                        setFilterOption("");
-                      }}
-                    >
-                      <option value="">All responses</option>
-                      {report.filterOptions.map((q) => (
-                        <option key={q.blockKey} value={q.blockKey}>
-                          {q.title}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="flex min-w-[12rem] flex-1 flex-col text-sm">
-                    <span className="mb-1 text-tf-muted">Answer</span>
-                    <select
-                      className="rounded-[10px] border border-tf-line bg-tf-paper px-3 py-2 focus-tf"
-                      value={filterOption}
-                      disabled={!filterBlock}
-                      onChange={(e) => setFilterOption(e.target.value)}
-                    >
-                      <option value="">Choose…</option>
-                      {filterOptionsForBlock.map((o) => (
-                        <option key={o.id} value={o.id}>
-                          {o.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <button type="button" className="tf-btn-primary text-sm focus-tf" disabled={!filterBlock || !filterOption} onClick={applyFilter}>
-                    Apply filter
-                  </button>
-                </div>
-              </div>
+              <ReportFilterSection
+                filterBlock={filterBlock}
+                filterOption={filterOption}
+                filterOptions={report.filterOptions}
+                optionsForBlock={filterOptionsForBlock}
+                onBlockChange={(blockKey) => {
+                  setFilterBlock(blockKey);
+                  setFilterOption("");
+                }}
+                onOptionChange={setFilterOption}
+                onApply={applyFilter}
+                onClear={clearFilter}
+                activeFilterLabel={activeFilterLabel}
+                activeCount={report.filter ? report.metrics.filteredComplete : null}
+              />
 
               {report.findings.length > 0 ? (
-                <section>
-                  <h2 className="mb-3 text-base font-medium text-tf-ink">Key findings</h2>
-                  <ul className="space-y-2">
-                    {report.findings.map((f) => (
-                      <FindingCard key={f.id} finding={f} onJump={jumpToChart} />
-                    ))}
-                  </ul>
-                </section>
+                <ReportFindingList findings={report.findings} onJump={jumpToChart} />
               ) : report.metrics.complete > 0 ? (
                 <p className="text-sm text-tf-muted">Not enough pattern in the responses yet for automatic findings.</p>
               ) : (
@@ -506,8 +449,8 @@ export function FormResultsReport({
                     id={`chart-${q.blockKey}`}
                     question={q}
                     showCountsFirst={showCountsFirst}
-                    onBarClick={(blockKey, optionId, label) =>
-                      setDrawer({ mode: "drill", blockKey, optionId, label })
+                    onBarClick={(blockKey, optionId, label, questionTitle) =>
+                      setDrawer({ mode: "drill", blockKey, optionId, label, questionTitle })
                     }
                   />
                 ))}
@@ -532,11 +475,7 @@ export function FormResultsReport({
               </thead>
               <tbody>
                 {responses.map((sub) => {
-                  const preview = sub.answers
-                    .slice(0, 2)
-                    .map((a) => a.display)
-                    .filter(Boolean)
-                    .join(" · ");
+                  const previewParts = sub.answers.map((a) => a.display).filter(Boolean);
                   return (
                     <tr key={sub.id} className="border-b border-tf-line last:border-0">
                       <td className="px-3 py-2">{formatLocal(sub.startedAt)}</td>
@@ -548,7 +487,7 @@ export function FormResultsReport({
                           className="max-w-[20rem] truncate text-left text-tf-accent underline-offset-2 hover:underline focus-tf"
                           onClick={() => setDrawer({ mode: "submission", submissionId: sub.id })}
                         >
-                          {preview || "View answers"}
+                          <ResponsePreviewText parts={previewParts} />
                         </button>
                       </td>
                     </tr>
@@ -665,67 +604,20 @@ export function FormResultsReport({
         </section>
       ) : null}
 
-      {drawer ? (
-        <div className="fixed inset-0 z-40 flex justify-end bg-black/30 p-0 sm:p-4">
-          <button type="button" className="absolute inset-0" aria-label="Close panel" onClick={() => setDrawer(null)} />
-          <aside className="relative flex h-full w-full max-w-md flex-col border-l border-tf-line bg-tf-surface shadow-xl sm:max-h-[100dvh] sm:rounded-l-xl">
-            <header className="flex items-start justify-between gap-2 border-b border-tf-line px-4 py-3">
-              <div>
-                <h2 className="text-base font-medium text-tf-ink">
-                  {drawer.mode === "drill" ? drawer.label : "Response detail"}
-                </h2>
-                {drawer.mode === "drill" ? (
-                  <p className="text-xs text-tf-muted">{drawerRows.length} responses</p>
-                ) : null}
-              </div>
-              <button type="button" className="rounded-lg p-2 hover:bg-tf-subtle focus-tf" onClick={() => setDrawer(null)}>
-                <IconXMark />
-              </button>
-            </header>
-            <div className="flex-1 overflow-y-auto p-4">
-              {drawer.mode === "drill" ? (
-                <ul className="space-y-2">
-                  {drawerRows.map((sub) => (
-                    <li key={sub.id}>
-                      <button
-                        type="button"
-                        className="w-full rounded-lg border border-tf-line px-3 py-2 text-left text-sm hover:border-tf-accent/40 focus-tf"
-                        onClick={() => setDrawer({ mode: "submission", submissionId: sub.id })}
-                      >
-                        <span className="block text-tf-ink">{formatLocal(sub.startedAt)}</span>
-                        <span className="text-xs text-tf-muted capitalize">{sub.status.toLowerCase()}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : activeSubmission ? (
-                <div className="space-y-4">
-                  <p className="text-xs text-tf-muted">
-                    {formatLocal(activeSubmission.startedAt)} · {activeSubmission.status.toLowerCase()}
-                    {activeSubmission.durationMs ? ` · ${formatMs(activeSubmission.durationMs)}` : ""}
-                  </p>
-                  <dl className="space-y-3">
-                    {activeSubmission.answers.map((a) => (
-                      <div key={a.blockKey}>
-                        <dt className="text-sm font-medium text-tf-ink">{a.title}</dt>
-                        <dd className="mt-1 text-sm text-tf-ink-2">{a.display || "—"}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <Link
-                    href={`/forms/${formId}/results?submission=${encodeURIComponent(activeSubmission.id)}`}
-                    className="text-sm text-tf-accent hover:underline"
-                  >
-                    Permalink
-                  </Link>
-                </div>
-              ) : (
-                <p className="text-sm text-tf-muted">Loading…</p>
-              )}
-            </div>
-          </aside>
-        </div>
-      ) : null}
+      <ReportResponseDrawer
+        open={drawer != null}
+        onClose={() => setDrawer(null)}
+        mode={drawer?.mode ?? "submission"}
+        drillQuestionTitle={drawer?.mode === "drill" ? drawer.questionTitle : undefined}
+        drillOptionLabel={drawer?.mode === "drill" ? drawer.label : undefined}
+        drillCount={drawer?.mode === "drill" ? drillTotal : undefined}
+        rows={drawerRows}
+        activeSubmission={activeSubmission}
+        formatLocal={formatLocal}
+        formatMs={formatMs}
+        formId={formId}
+        onOpenSubmission={(id) => setDrawer({ mode: "submission", submissionId: id })}
+      />
     </div>
   );
 }

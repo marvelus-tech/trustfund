@@ -66,6 +66,9 @@ describe("form report aggregation", () => {
     assert.equal(bull?.count, 2);
     assert.equal(bull?.percent, 67);
 
+    const eth = outlook.bars.find((b) => b.optionId === "bear");
+    assert.equal(eth?.percent, 33);
+
     const chain = summaries.find((s) => s.blockKey === "chain");
     assert.ok(chain && chain.kind === "choice");
     assert.ok(chain.multiSelectNote);
@@ -106,7 +109,7 @@ describe("form report aggregation", () => {
       { blockKey: "outlook", title: "2027 outlook", dropOffRate: 0.4, views: 10 },
     ]);
     assert.ok(findings.length >= 2);
-    assert.ok(findings.some((f) => f.text.includes("Bullish")));
+    assert.ok(findings.some((f) => f.headline.includes("Bullish")));
     assert.ok(findings.some((f) => f.kind === "drop_off"));
   });
 });
