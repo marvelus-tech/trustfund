@@ -61,7 +61,7 @@ export function TeamMetricsRecordingsBand({ eyebrow, headline }: TeamMetricsReco
             fill
             sizes="(max-width: 1024px) 100vw, 52vw"
             className="object-cover object-right"
-            priority={false}
+            priority
           />
           <div
             className="pointer-events-none absolute inset-0 bg-gradient-to-r from-tf-subtle via-tf-subtle/40 to-transparent lg:via-transparent"
