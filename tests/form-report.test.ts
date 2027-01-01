@@ -6,6 +6,7 @@ import {
   submissionIdsPassingFilter,
   type AnswerRow,
 } from "../src/lib/forms/analytics/aggregate.ts";
+import { barFillClassName, barFillWidthPercent } from "../src/lib/forms/analytics/bar-chart-ui.ts";
 import { buildKeyFindings } from "../src/lib/forms/analytics/findings.ts";
 import { answerMatchesFilter, formatAnswerForDisplay } from "../src/lib/forms/analytics/answer-labels.ts";
 import { formDraftSchema } from "../src/lib/forms/schema.ts";
@@ -125,5 +126,35 @@ describe("form report aggregation", () => {
     });
     assert.ok(!findings.some((f) => f.blockKey === "chain"));
     assert.ok(findings.some((f) => f.blockKey === "outlook"));
+  });
+
+  it("sizes every bar fill from percent (minimum visible width)", () => {
+    assert.equal(barFillWidthPercent(0), 0);
+    assert.equal(barFillWidthPercent(56), 56);
+    assert.equal(barFillWidthPercent(1), 2);
+    assert.equal(barFillWidthPercent(100), 100);
+  });
+
+  it("uses solid muted bar class for non-leading options", () => {
+    assert.match(barFillClassName(false, true), /accent-bar-muted/);
+    assert.match(barFillClassName(true, true), /accent$/);
+    assert.equal(barFillClassName(false, false), "bg-transparent");
+  });
+
+  it("formats drop-off findings with percent emphasis and drop off headline", () => {
+    const complete = new Set(["s1", "s2", "s3"]);
+    const summaries = aggregateQuestionSummaries(schema, rows(), complete, null);
+    const findings = buildKeyFindings(summaries, 3, 1, [
+      {
+        blockKey: "paid",
+        title: "Would you join paid user testing?",
+        dropOffRate: 0.41,
+        views: 12,
+      },
+    ]);
+    const drop = findings.find((f) => f.kind === "drop_off");
+    assert.ok(drop);
+    assert.equal(drop.emphasis, "41%");
+    assert.match(drop.headline, /Drop off at the paid testing question/);
   });
 });

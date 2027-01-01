@@ -38,6 +38,8 @@ const config: Config = {
           accent: "var(--tf-accent)",
           "accent-dim": "var(--tf-accent-dim)",
           "accent-soft": "var(--tf-accent-soft)",
+          "accent-bar-muted": "var(--tf-accent-bar-muted)",
+          "accent-bar-hover": "var(--tf-accent-bar-hover)",
           success: "var(--tf-success)",
           escrow: "var(--tf-escrow)",
           "escrow-soft": "var(--tf-escrow-soft)",

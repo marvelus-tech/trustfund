@@ -22,7 +22,7 @@ export const demoFindings: KeyFinding[] = [
     blockKey: "paid",
     kind: "drop_off",
     emphasis: "41%",
-    headline: "Stopped at the paid user testing question.",
+    headline: "Drop off at the paid testing question.",
     questionRef: "Would you join paid user testing?",
     detail: "12 people viewed this step.",
   },

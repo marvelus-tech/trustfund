@@ -150,7 +150,7 @@ export function buildKeyFindings(
       blockKey: drop.blockKey,
       kind: "drop_off",
       emphasis: `${pct}%`,
-      headline: `Stopped at ${dropStepLabel(drop.title)}.`,
+      headline: `Drop off at ${dropOffHeadlineLabel(drop.title)}.`,
       questionRef: drop.title.trim(),
       detail: `${drop.views} people viewed this step.`,
     });
@@ -234,16 +234,20 @@ function pickNoun(title: string): string {
   return "option";
 }
 
-function dropStepLabel(title: string): string {
+function dropOffHeadlineLabel(title: string): string {
+  const lower = title.trim().toLowerCase();
+  if (lower.includes("paid user testing") || lower.includes("paid user test")) {
+    return "the paid testing question";
+  }
   const t = title.trim().replace(/\?$/u, "");
-  const lower = t.toLowerCase();
-  if (lower.startsWith("would you join ")) {
-    return `the ${t.slice("would you join ".length).toLowerCase()} question`;
+  const l = t.toLowerCase();
+  if (l.startsWith("would you join ")) {
+    return `the ${t.slice("would you join ".length).toLowerCase()} step`;
   }
-  if (lower.startsWith("would you ")) {
-    return `the ${t.slice("would you ".length).toLowerCase()} question`;
+  if (l.startsWith("would you ")) {
+    return `the ${t.slice("would you ".length).toLowerCase()} step`;
   }
-  return `this step (${t.toLowerCase()})`;
+  return t.length > 48 ? `${t.slice(0, 45).toLowerCase()}…` : t.toLowerCase();
 }
 
 function countDetail(
