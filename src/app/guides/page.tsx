@@ -41,7 +41,7 @@ export default function GuidesHubPage() {
 
         <ul className="grid list-none gap-4 sm:grid-cols-2">
           {GUIDE_HUB_CARDS.map((card) => (
-            <li key={card.href} className={card.kind === "guide" ? "sm:col-span-2" : undefined}>
+            <li key={card.href}>
               <GuideHubCard card={card} />
             </li>
           ))}

@@ -21,6 +21,12 @@ function CardIcon({ icon }: { icon: GuideHubCardType["icon"] }): ReactNode {
       return <BoltIconSolid className={shell} />;
     case "perps":
       return <ChartBarIconSolid className={shell} />;
+    case "recruit":
+      return <UsersIconSolid className={shell} />;
+    case "compare":
+      return <ScaleIconSolid className={shell} />;
+    case "sample":
+      return <HashtagIconSolid className={shell} />;
     default:
       return <ClipboardDocumentListIconSolid className={shell} />;
   }
@@ -83,6 +89,38 @@ function ChartBarIconSolid(props: { className?: string }) {
       aria-hidden
     >
       <path d="M18.375 2.25c-1.035 0-1.875.84-1.875 1.875v15.75c0 1.035.84 1.875 1.875 1.875h.75c1.035 0 1.875-.84 1.875-1.875V4.125c0-1.036-.84-1.875-1.875-1.875h-.75zM9.75 8.625c0-1.036-.84-1.875-1.875-1.875h-.75c-1.036 0-1.875.84-1.875 1.875v11.25c0 1.035.84 1.875 1.875 1.875h.75c1.035 0 1.875-.84 1.875-1.875V8.625zM3 13.125c0-1.036.84-1.875 1.875-1.875h.75c1.035 0 1.875.84 1.875 1.875v6.75c0 1.035-.84 1.875-1.875 1.875h-.75A1.875 1.875 0 013 19.875v-6.75z" />
+    </svg>
+  );
+}
+
+function UsersIconSolid(props: { className?: string }) {
+  return (
+    <svg className={props.className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M4.5 6.375a4.125 4.125 0 118.25 0 4.125 4.125 0 01-8.25 0zM14.25 8.625a3.375 3.375 0 116.75 0 3.375 3.375 0 01-6.75 0zM1.5 19.125a7.125 7.125 0 0114.25 0v.003a.75.75 0 01-.363.63 7.071 7.071 0 01-1.02.57 18.992 18.992 0 01-3.128.823 20.841 20.841 0 01-1.624.382 8.533 8.533 0 00-2.462-.33 7.953 7.953 0 00-1.772.175 19.8 19.8 0 01-3.052-.607 8.257 8.257 0 01-1.07-.629.75.75 0 01-.363-.63v-.004zM17.25 19.128l-.001.144a2.25 2.25 0 01-.233.96 10.088 10.088 0 005.06-1.01.75.75 0 00.42-.643 4.875 4.875 0 00-6.957-4.611 8.586 8.586 0 011.71 5.157v.003z" />
+    </svg>
+  );
+}
+
+function ScaleIconSolid(props: { className?: string }) {
+  return (
+    <svg className={props.className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path
+        fillRule="evenodd"
+        d="M12 2.25c-2.429 0-4.817.178-7.152.521C2.87 3.061 1.5 4.62 1.5 6.375V17.25c0 1.756 1.37 3.314 3.348 3.604 2.335.343 4.723.521 7.152.521s4.817-.178 7.152-.521c1.978-.29 3.348-1.848 3.348-3.604V6.375c0-1.755-1.37-3.314-3.348-3.603A49.007 49.007 0 0012 2.25zM5.458 9.525a.75.75 0 01.958.22l2.54 3.839a.75.75 0 01-.79 1.173L5.25 11.25V18a.75.75 0 01-1.5 0v-6.75l1.458.225zm11.5 0a.75.75 0 00-.958.22l-2.54 3.839a.75.75 0 00.79 1.173L18.75 11.25V18a.75.75 0 001.5 0v-6.75l-1.458.225z"
+        clipRule="evenodd"
+      />
+    </svg>
+  );
+}
+
+function HashtagIconSolid(props: { className?: string }) {
+  return (
+    <svg className={props.className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path
+        fillRule="evenodd"
+        d="M4.848 2.771A49.996 49.996 0 019.5 2.25c2.43 0 4.813.178 7.146.523 1.978.29 3.348 1.848 3.348 3.603v8.67a3.375 3.375 0 11-6 0v-.045a33.456 33.456 0 00-4.035.021H8.25a3.375 3.375 0 11-5.865-2.325v-1.605a49.996 49.996 0 01-3.402-1.356 3.375 3.375 0 016.348-3.103 3.375 3.375 0 011.3-1.558c.168-.096.342-.188.524-.274zm8.403 5.09l3 3a.75.75 0 01-1.06 1.06l-1.72-1.72V15a.75.75 0 01-1.5 0v-2.819l-1.72 1.72a.75.75 0 11-1.06-1.06l3-3a.75.75 0 011.06 0z"
+        clipRule="evenodd"
+      />
     </svg>
   );
 }
