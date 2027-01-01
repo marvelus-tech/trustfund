@@ -87,6 +87,10 @@ export default function HowManyUsabilityTestersGuidePage() {
           Solana onboarding when everyone attempts the same connect, fund, and first sign sequence.
           Document which flow you scoped so stakeholders do not ask for twenty testers out of habit.
         </p>
+        <p className="text-tf-ink-2">
+          Treat that article as the default for discovery work; the exceptions below are when your study
+          goal or audience pushes you to ten.
+        </p>
       </section>
 
       <section className="space-y-3">
