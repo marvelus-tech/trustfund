@@ -62,8 +62,7 @@ export const prelaunchHome = {
     submitTester: "Join the tester waitlist",
     submitBrand: "Join the brand waitlist",
     backLabel: "BACK",
-    footnote: "Email only for launch updates.",
-    trustMicro: "Early access at launch · Unsubscribe anytime",
+    footnote: "Email only for launch updates. Leave anytime.",
   },
   waitlistConfirmed: {
     eyebrow: "WAITLIST · CONFIRMED",
@@ -262,8 +261,7 @@ export const brandPageCopy = {
   kicker: "For teams",
   headline: brandPageOutcomes.headline,
   subhead: brandPageOutcomes.subhead,
-  waitlistSubhead:
-    "Join the brand waitlist on the home page for launch access. Public demos use Solana devnet and test USDC until mainnet go-live.",
+  waitlistSubhead: "Join the brand waitlist on the home page. Devnet demos use test USDC until mainnet.",
   outcomes: brandPageOutcomes,
   paymentProtection: teamPaymentProtection,
   vault: {

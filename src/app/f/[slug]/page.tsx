@@ -7,6 +7,8 @@ import { isAgentDiscoverable, parseFormSettings, showViralCtaForForm } from "@/l
 import { parseFormDraft } from "@/lib/forms/schema";
 import { previewFromQuery } from "@/lib/forms/preview";
 import { SITE_URL } from "@/lib/site";
+import { SurveyResponseCapClosed } from "@/components/forms/FormSurveyCapBanner";
+import { isSurveyPricingEnforced, RESPONDENT_CAP_MESSAGE } from "@/lib/forms/survey-pricing";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -26,6 +28,14 @@ export default async function PublicFormPage({ params, searchParams }: PageProps
 
   if (!form?.publishedVersion || !isFormPubliclyRunnable(form.status)) {
     notFound();
+  }
+
+  if (form.responseCapReachedAt && isSurveyPricingEnforced()) {
+    return (
+      <div className={`min-h-screen bg-tf-paper ${embed ? "px-2 py-4" : "px-4 py-10"}`}>
+        <SurveyResponseCapClosed message={RESPONDENT_CAP_MESSAGE} />
+      </div>
+    );
   }
 
   const schema = parseFormDraft(form.publishedVersion.snapshot);

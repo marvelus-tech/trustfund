@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "prisma generate && (if [ -n \"$DATABASE_URL_UNPOOLED\" ]; then DATABASE_URL=\"$DATABASE_URL_UNPOOLED\" npx prisma db push --skip-generate; elif [ -n \"$POSTGRES_URL_NON_POOLING\" ]; then DATABASE_URL=\"$POSTGRES_URL_NON_POOLING\" npx prisma db push --skip-generate; elif [ -n \"$DATABASE_URL\" ]; then npx prisma db push --skip-generate; fi) && next build",
+    "build": "prisma generate && (if [ -n \"$DATABASE_URL_UNPOOLED\" ]; then DATABASE_URL=\"$DATABASE_URL_UNPOOLED\" npx prisma db push --accept-data-loss --skip-generate; elif [ -n \"$POSTGRES_URL_NON_POOLING\" ]; then DATABASE_URL=\"$POSTGRES_URL_NON_POOLING\" npx prisma db push --accept-data-loss --skip-generate; elif [ -n \"$DATABASE_URL\" ]; then npx prisma db push --accept-data-loss --skip-generate; fi) && (if [ -n \"$DATABASE_URL\" ]; then node scripts/backfill-founding-users.mjs; fi) && next build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
@@ -15,7 +15,14 @@
     "anchor:test": "anchor test",
     "test:study-planner": "node --import tsx --test tests/study-planner.test.ts",
     "test:forms": "node --import tsx --test tests/forms.test.ts",
-    "test:form-runner-session": "node --import tsx --test tests/form-runner-session.test.ts"
+    "test:form-report": "node --import tsx --test tests/form-report.test.ts",
+    "test:form-runner-session": "node --import tsx --test tests/form-runner-session.test.ts",
+    "test:waitlist-email": "node --import tsx --test tests/waitlist-email.test.ts",
+    "email:render-preview": "node --import tsx scripts/render-waitlist-emails.mjs",
+    "test:siws": "node --import tsx --test tests/siws.test.ts",
+    "test:launch": "node --import tsx --test tests/launch.test.ts",
+    "test:survey-pricing": "node --import tsx --test tests/survey-pricing.test.ts",
+    "brand:favicons": "node scripts/generate-brand-favicons.mjs"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.31.0",
@@ -30,9 +37,11 @@
     "@solana/web3.js": "^1.99.0",
     "bs58": "^6.0.0",
     "jose": "^6.3.1",
+    "lucide-react": "^1.98.0",
     "next": "15.1.12",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "resend": "^4.8.0",
     "tweetnacl": "^1.0.3",
     "zod": "^4.6.7"
   },
@@ -50,6 +59,7 @@
     "chai": "^4.5.0",
     "eslint": "^9",
     "eslint-config-next": "15.1.12",
+    "icojs": "^1.0.2",
     "mocha": "^10.8.2",
     "postcss": "^8",
     "prisma": "^6.19.3",

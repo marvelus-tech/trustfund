@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { LedgerFrame } from "@/components/marketing/ledger/LedgerFrame";
 import { PreLaunchPersonaBanner } from "@/components/marketing/PreLaunchPersonaBanner";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { PersonaConnectCta } from "@/components/marketing/PersonaConnectCta";
 import { TeamBuyerPricing } from "@/components/marketing/TeamBuyerPricing";
+import { TeamMetricsRecordingsBand } from "@/components/marketing/TeamMetricsRecordingsBand";
 import { TeamResearchWorkflow } from "@/components/marketing/TeamResearchWorkflow";
 import { VaultIsolationDiagram } from "@/components/marketing/VaultIsolationDiagram";
 
@@ -52,34 +54,20 @@ export default function BrandMarketingPage() {
   const outcomes = copy.outcomes;
 
   return (
-    <article className="space-y-16 pb-4">
+    <LedgerFrame className="space-y-16 py-8 pb-4">
+    <article className="space-y-12 sm:space-y-14">
       <PreLaunchPersonaBanner />
-      <header className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-14">
-        <div className="space-y-4">
-          <p className="tf-section-label">{copy.kicker}</p>
-          <h1 className="text-4xl font-medium leading-[1.1] tracking-tight text-tf-text sm:text-5xl">
-            {copy.headline}
-          </h1>
-          <p className="text-pretty text-lg text-tf-muted lg:hidden">{copy.subhead}</p>
-        </div>
-        <p className="text-pretty text-lg text-tf-muted lg:pt-8">
-          {waitlist ? copy.waitlistSubhead : copy.subhead}
+      <header className="max-w-3xl space-y-2 border-b border-tf-border pb-8 sm:pb-10">
+        <p className="tf-section-label">{copy.kicker}</p>
+        <h1 className="text-pretty text-4xl font-medium leading-[1.08] tracking-tight text-tf-text sm:text-[2.75rem]">
+          {copy.headline}
+        </h1>
+        <p className="max-w-xl text-pretty text-base text-tf-muted sm:text-lg">
+          {waitlist ? copy.waitlistSubhead : outcomes.subhead}
         </p>
       </header>
 
-      <section aria-labelledby="pain-heading" className="grid gap-10 lg:grid-cols-2 lg:gap-14">
-        <div className="space-y-3">
-          <p className="tf-section-label">{outcomes.painHeading}</p>
-          <h2 id="pain-heading" className="text-2xl font-medium tracking-tight text-tf-text">
-            {outcomes.painBody}
-          </h2>
-          <p className="text-pretty text-tf-muted">{outcomes.nativeNote}</p>
-        </div>
-        <div className="space-y-3">
-          <p className="tf-section-label">{outcomes.contrastHeading}</p>
-          <p className="text-pretty text-lg text-tf-muted">{outcomes.contrastBody}</p>
-        </div>
-      </section>
+      <TeamMetricsRecordingsBand eyebrow={outcomes.painHeading} headline={outcomes.painBody} />
 
       <TeamResearchWorkflow
         heading={outcomes.workflowHeading}
@@ -187,5 +175,6 @@ export default function BrandMarketingPage() {
       </section>
 
     </article>
+    </LedgerFrame>
   );
 }

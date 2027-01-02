@@ -147,7 +147,19 @@ export function WalletConnectPanel({ variant = "full", className = "" }: WalletC
           <Link href="https://phantom.app/download" className="text-tf-link hover:text-tf-accent-dim">
             Install Phantom
           </Link>{" "}
-          or Solflare for Solana {clusterLabel()} today.
+          or{" "}
+          <Link
+            href="https://solflare.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-tf-link hover:text-tf-accent-dim"
+          >
+            Solflare
+          </Link>
+          {(process.env.NEXT_PUBLIC_SOLANA_CLUSTER ?? "mainnet-beta") !== "mainnet-beta"
+            ? ` on Solana ${clusterLabel()}`
+            : null}
+          .
         </p>
       )}
     </div>

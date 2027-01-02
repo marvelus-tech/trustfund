@@ -5,15 +5,22 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import bs58 from "bs58";
 
+import { WalletSignExplainer } from "@/components/wallet/WalletSignReassurance";
 import { validateNextPath } from "@/lib/sign-in";
 
 type WalletSignInProps = {
   onSignedIn?: () => void;
   /** Post-verify redirect path (same-origin). Defaults to /dashboard. */
   nextPath?: string;
+  /** Sign-in page uses SignInPanel for connect; marketing blocks keep the multi button. */
+  connectUi?: "multi-button" | "none";
 };
 
-export function WalletSignIn({ onSignedIn, nextPath: nextPathProp }: WalletSignInProps) {
+export function WalletSignIn({
+  onSignedIn,
+  nextPath: nextPathProp,
+  connectUi = "multi-button",
+}: WalletSignInProps) {
   const redirectPath = validateNextPath(nextPathProp);
   const { publicKey, signMessage, connected } = useWallet();
   const [pending, setPending] = useState(false);
@@ -71,19 +78,28 @@ export function WalletSignIn({ onSignedIn, nextPath: nextPathProp }: WalletSignI
     );
   }
 
+  const showConnect = connectUi === "multi-button";
+
   return (
     <div className="flex flex-col gap-3">
-      <WalletMultiButton className="wallet-adapter-button-trigger !h-11 !w-full" />
-      {connected && (
+      {showConnect ? (
+        <WalletMultiButton className="wallet-adapter-button-trigger !h-11 !w-full" />
+      ) : null}
+      {showConnect && connected ? <WalletSignExplainer /> : null}
+      {connected ? (
         <button
           type="button"
           onClick={signIn}
-          disabled={pending}
-          className="tf-btn-primary disabled:opacity-50"
+          disabled={pending || !publicKey}
+          className={
+            connectUi === "none"
+              ? "ledger-btn-ink focus-tf w-full disabled:opacity-50"
+              : "tf-btn-primary disabled:opacity-50"
+          }
         >
           {pending ? "Signing…" : "Sign in with wallet"}
         </button>
-      )}
+      ) : null}
       {error && <p className="text-sm text-tf-danger">{error}</p>}
     </div>
   );

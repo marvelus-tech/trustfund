@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Instrument_Sans, Source_Serif_4 } from "next/font/google";
+import { Geist_Mono, Instrument_Sans, Instrument_Serif, Source_Serif_4 } from "next/font/google";
 
 import { AppProviders } from "@/components/providers/AppProviders";
 import { RoutePageShell } from "@/components/layout/RoutePageShell";
@@ -31,6 +31,14 @@ const sourceSerif = Source_Serif_4({
   display: "swap",
 });
 
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["italic"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -56,6 +64,22 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     images: ["/opengraph-image"],
   },
+  icons: {
+    icon: [
+      { url: "/marketing/brand/favicon.ico", sizes: "48x48" },
+      { url: "/marketing/brand/favicon.svg", type: "image/svg+xml" },
+      { url: "/marketing/brand/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/marketing/brand/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/marketing/brand/favicon-48.png", sizes: "48x48", type: "image/png" },
+    ],
+    apple: [
+      {
+        url: "/marketing/brand/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({
@@ -75,7 +99,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${instrumentSans.variable} ${geistMono.variable} ${sourceSerif.variable} flex min-h-screen flex-col font-sans antialiased ${waitlist ? "ledger-waitlist" : ""}`}
+        className={`${instrumentSans.variable} ${geistMono.variable} ${sourceSerif.variable} ${instrumentSerif.variable} flex min-h-screen flex-col font-sans antialiased ${waitlist ? "ledger-waitlist" : ""}`}
       >
         <AppProviders>
           <div className="sticky top-0 z-40">

@@ -3,6 +3,7 @@ import { createHash } from "crypto";
 import { WaitlistSegment } from "@prisma/client";
 
 import { prisma } from "@/lib/db";
+import { generateEmailUnsubscribeToken } from "@/lib/email/unsubscribe-token";
 import {
   buildReferralUrl,
   countReferralsForCode,
@@ -44,6 +45,7 @@ export type UpsertWaitlistResult = {
   created: boolean;
   segment: WaitlistSubmitInput["segment"];
   referral?: TesterReferralPayload;
+  unsubscribeToken?: string;
 };
 
 export async function upsertWaitlistLead(
@@ -70,11 +72,14 @@ export async function upsertWaitlistLead(
       existing?.referralCode ??
       (input.segment === "tester" ? await generateUniqueReferralCode() : null);
 
+    const emailUnsubscribeToken = existing?.emailUnsubscribeToken ?? generateEmailUnsubscribeToken();
+
     const row = await prisma.waitlistLead.upsert({
       where: { email_segment: { email: input.email, segment } },
       create: {
         email: input.email,
         segment,
+        emailUnsubscribeToken,
         name: input.name ?? null,
         company: input.company ?? null,
         whatToTest: input.whatToTest ?? null,
@@ -130,6 +135,7 @@ export async function upsertWaitlistLead(
       created: !existing,
       segment: input.segment,
       referral,
+      unsubscribeToken: row.emailUnsubscribeToken ?? undefined,
     };
   }
 

@@ -7,6 +7,7 @@ import { answerToText, validateAnswersForSubmit } from "@/lib/forms/validate";
 import { agentSubmissionAllowed } from "@/lib/forms/human-gate";
 import { processSubmissionWebhooks } from "@/lib/forms/webhooks";
 import { createResumeToken } from "@/lib/forms/tokens";
+import { assertNewResponseAllowed, maybeMarkResponseCapReached } from "@/lib/forms/response-cap";
 
 type RouteCtx = { params: Promise<{ slug: string }> };
 
@@ -15,7 +16,10 @@ export async function POST(request: Request, ctx: RouteCtx) {
 
   const form = await prisma.form.findFirst({
     where: { slug, deletedAt: null },
-    include: { publishedVersion: true },
+    include: {
+      publishedVersion: true,
+      owner: { select: { isFounding: true } },
+    },
   });
 
   if (!form?.publishedVersion || !isFormPubliclyRunnable(form.status)) {
@@ -24,6 +28,14 @@ export async function POST(request: Request, ctx: RouteCtx) {
 
   if (!agentSubmissionAllowed(form)) {
     return NextResponse.json({ error: "Agent submissions are not allowed for this form" }, { status: 403 });
+  }
+
+  const capGate = await assertNewResponseAllowed(form);
+  if (!capGate.ok) {
+    return NextResponse.json(
+      { error: capGate.message, code: capGate.code },
+      { status: capGate.status },
+    );
   }
 
   let body: { answers?: Record<string, unknown> };
@@ -78,6 +90,8 @@ export async function POST(request: Request, ctx: RouteCtx) {
         { formId: form.id, submissionId: created.id, versionId: form.publishedVersion!.id, type: "completed" },
       ],
     });
+
+    await maybeMarkResponseCapReached(tx, form);
 
     return created;
   });

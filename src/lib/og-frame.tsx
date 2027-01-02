@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
 import { ImageResponse } from "next/og";
 
 export const ogSize = { width: 1200, height: 630 };
@@ -7,9 +10,10 @@ type OgFrameProps = {
   kicker: string;
   headline: string;
   sub: string;
+  wordmarkSrc: string;
 };
 
-function OgFrame({ kicker, headline, sub }: OgFrameProps) {
+function OgFrame({ kicker, headline, sub, wordmarkSrc }: OgFrameProps) {
   return (
     <div
       style={{
@@ -26,7 +30,8 @@ function OgFrame({ kicker, headline, sub }: OgFrameProps) {
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ fontSize: 28, fontWeight: 500, letterSpacing: "-0.02em" }}>nTrust</div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- Satori OG renderer */}
+        <img src={wordmarkSrc} alt="nTrust" height={44} style={{ height: 44, width: "auto" }} />
         <div
           style={{
             display: "flex",
@@ -71,6 +76,20 @@ function OgFrame({ kicker, headline, sub }: OgFrameProps) {
   );
 }
 
-export function renderOgImage(props: OgFrameProps) {
-  return new ImageResponse(<OgFrame {...props} />, { ...ogSize });
+let wordmarkDataUrl: string | null = null;
+
+async function loadWordmarkDataUrl(): Promise<string> {
+  if (wordmarkDataUrl) return wordmarkDataUrl;
+  const file = await readFile(
+    path.join(process.cwd(), "public/marketing/brand/ntrust-wordmark-og.png"),
+  );
+  wordmarkDataUrl = `data:image/png;base64,${file.toString("base64")}`;
+  return wordmarkDataUrl;
+}
+
+type OgContentProps = Omit<OgFrameProps, "wordmarkSrc">;
+
+export async function renderOgImage(props: OgContentProps) {
+  const wordmarkSrc = await loadWordmarkDataUrl();
+  return new ImageResponse(<OgFrame {...props} wordmarkSrc={wordmarkSrc} />, { ...ogSize });
 }

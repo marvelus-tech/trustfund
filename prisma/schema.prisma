@@ -64,6 +64,8 @@ model User {
   walletAddress String   @unique @map("wallet_address")
   role          UserRole @default(TESTER)
   displayName   String?  @map("display_name")
+  isFounding    Boolean  @default(false) @map("is_founding")
+  foundingAt    DateTime? @map("founding_at")
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
   lastSignInAt  DateTime? @map("last_sign_in_at")
@@ -162,6 +164,11 @@ enum FormLayout {
   STUDY_SHEET
 }
 
+enum FormSurveyTier {
+  OWN_AUDIENCE
+  PANEL
+}
+
 enum FormSubmissionStatus {
   PARTIAL
   COMPLETE
@@ -186,6 +193,11 @@ model Form {
   settings           Json       @default("{}")
   agentSubmitEnabled Boolean    @default(false) @map("agent_submit_enabled")
   humanOnly          Boolean    @default(false) @map("human_only")
+  surveyTier         FormSurveyTier @default(OWN_AUDIENCE) @map("survey_tier")
+  responseCapReachedAt DateTime? @map("response_cap_reached_at")
+  panelTargetResponses Int?     @map("panel_target_responses")
+  panelRewardUsdcPerResponse Decimal? @map("panel_reward_usdc_per_response") @db.Decimal(20, 6)
+  panelStudyId       String?    @map("panel_study_id")
   createdAt          DateTime   @default(now()) @map("created_at")
   updatedAt          DateTime   @updatedAt @map("updated_at")
   deletedAt          DateTime?  @map("deleted_at")
@@ -381,6 +393,8 @@ model WaitlistLead {
   referredByCode String?         @map("referred_by_code")
   ipHash         String?         @map("ip_hash")
   userAgent      String?         @map("user_agent")
+  emailUnsubscribedAt DateTime?  @map("email_unsubscribed_at")
+  emailUnsubscribeToken String?  @unique @map("email_unsubscribe_token")
   createdAt      DateTime        @default(now()) @map("created_at")
   updatedAt      DateTime        @updatedAt @map("updated_at")
 

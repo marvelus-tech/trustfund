@@ -1,5 +1,7 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 
+import { runWaitlistConfirmationAfterSend } from "@/lib/email/waitlist-confirmation-after";
+import { buildWaitlistConfirmationPayload } from "@/lib/email/waitlist-confirmation";
 import {
   canPersistWaitlist,
   persistWaitlistLead,
@@ -44,6 +46,12 @@ export async function POST(request: Request) {
       ip,
       userAgent: request.headers.get("user-agent"),
     });
+
+    const emailPayload = buildWaitlistConfirmationPayload(parsed.data, result);
+    if (emailPayload) {
+      after(() => runWaitlistConfirmationAfterSend(emailPayload));
+    }
+
     return NextResponse.json({
       ok: true,
       created: result.created,

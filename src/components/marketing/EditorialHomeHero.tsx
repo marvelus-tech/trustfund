@@ -35,7 +35,6 @@ export function EditorialHomeHero() {
               {prelaunchHero.headline}
             </h1>
             <p className="max-w-xl text-pretty text-lg text-white/88">{teamAnalyticsPain}</p>
-            <p className="max-w-xl text-pretty text-base text-white/75">{prelaunchHero.subhead}</p>
             <div className="flex flex-wrap items-center gap-3">
               <Link href="/brand" className="tf-btn-primary focus-tf">
                 Run a study

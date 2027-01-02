@@ -9,11 +9,13 @@ export const AUTH_ROBOTS = { index: false, follow: false } as const;
 export const descriptions = {
   layout:
     "nTrust is a Solana marketplace for unmoderated usability tests. Brands lock USDC in per-study vaults; testers record sessions and get paid on approval.",
-  home: "See where Real Solana users get stuck during onboarding, swaps and deposits. Join the nTrust waitlist for USDC usability studies with per-study vaults. Devnet demos use test USDC.",
+  home: "See where Solana users get stuck on your product. Join the nTrust waitlist for USDC usability studies with per-study vaults on Solana. Devnet demos use test USDC.",
   brand:
-    "Run Solana usability studies with Real Solana users. Set tasks, watch recordings, and approve sessions before USDC moves. Plain USDC pricing per approved session and study packs.",
+    "Run Solana usability studies with wallet-native testers. Set tasks, watch recordings, and approve sessions before USDC moves. Plain USDC pricing per approved session and study packs.",
   tester:
     "Earn USDC for Solana usability studies. Record desktop Chrome sessions with screen and microphone, keep self-custody, and get paid when brands approve.",
+  testersLanding:
+    "Get paid to test apps on Solana. Join nTrust for paid user testing and web3 beta tester work: crypto testing jobs that pay USDC when brands approve your session.",
   howItWorks:
     "How nTrust holds plain USDC per study on Solana: testers receive the full listed payout on approval and brands pay a buyer-side platform fee on top, not from tester earnings.",
   press:

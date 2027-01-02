@@ -48,3 +48,4 @@ next-env.d.ts
 /target
 .anchor/
 **/*.rs.bk
+tmp/
