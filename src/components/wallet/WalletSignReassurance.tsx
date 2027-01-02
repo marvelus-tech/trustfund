@@ -64,7 +64,7 @@ function WhatSigningNeverDoes() {
       <p id="wallet-never-heading" className={EYEBROW_CLASS}>
         What signing never does
       </p>
-      <ul className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-tf-ink-2 sm:gap-x-4 sm:text-sm">
+      <ul className="flex flex-nowrap items-center justify-center gap-2 overflow-x-auto pb-0.5 text-[0.6875rem] font-medium text-tf-ink-2 sm:gap-3 sm:text-xs">
         <NeverChip Icon={Ban} label="No transaction" />
         <NeverChip Icon={CircleDollarSign} label="No fees" />
         <NeverChip Icon={Lock} label="No access to funds" />
