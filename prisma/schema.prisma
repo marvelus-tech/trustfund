@@ -393,6 +393,8 @@ model WaitlistLead {
   referredByCode String?         @map("referred_by_code")
   ipHash         String?         @map("ip_hash")
   userAgent      String?         @map("user_agent")
+  emailUnsubscribedAt DateTime?  @map("email_unsubscribed_at")
+  emailUnsubscribeToken String?  @unique @map("email_unsubscribe_token")
   createdAt      DateTime        @default(now()) @map("created_at")
   updatedAt      DateTime        @updatedAt @map("updated_at")
 

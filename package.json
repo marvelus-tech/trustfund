@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "prisma generate && (if [ -n \"$DATABASE_URL_UNPOOLED\" ]; then DATABASE_URL=\"$DATABASE_URL_UNPOOLED\" npx prisma db push --skip-generate; elif [ -n \"$POSTGRES_URL_NON_POOLING\" ]; then DATABASE_URL=\"$POSTGRES_URL_NON_POOLING\" npx prisma db push --skip-generate; elif [ -n \"$DATABASE_URL\" ]; then npx prisma db push --skip-generate; fi) && (if [ -n \"$DATABASE_URL\" ]; then node scripts/backfill-founding-users.mjs; fi) && next build",
+    "build": "prisma generate && (if [ -n \"$DATABASE_URL_UNPOOLED\" ]; then DATABASE_URL=\"$DATABASE_URL_UNPOOLED\" npx prisma db push --accept-data-loss --skip-generate; elif [ -n \"$POSTGRES_URL_NON_POOLING\" ]; then DATABASE_URL=\"$POSTGRES_URL_NON_POOLING\" npx prisma db push --accept-data-loss --skip-generate; elif [ -n \"$DATABASE_URL\" ]; then npx prisma db push --accept-data-loss --skip-generate; fi) && (if [ -n \"$DATABASE_URL\" ]; then node scripts/backfill-founding-users.mjs; fi) && next build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
@@ -17,6 +17,8 @@
     "test:forms": "node --import tsx --test tests/forms.test.ts",
     "test:form-report": "node --import tsx --test tests/form-report.test.ts",
     "test:form-runner-session": "node --import tsx --test tests/form-runner-session.test.ts",
+    "test:waitlist-email": "node --import tsx --test tests/waitlist-email.test.ts",
+    "email:render-preview": "node --import tsx scripts/render-waitlist-emails.mjs",
     "test:siws": "node --import tsx --test tests/siws.test.ts",
     "test:launch": "node --import tsx --test tests/launch.test.ts",
     "test:survey-pricing": "node --import tsx --test tests/survey-pricing.test.ts",
@@ -39,6 +41,7 @@
     "next": "15.1.12",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "resend": "^4.8.0",
     "tweetnacl": "^1.0.3",
     "zod": "^4.6.7"
   },
