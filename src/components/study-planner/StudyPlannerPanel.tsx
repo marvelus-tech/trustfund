@@ -149,8 +149,8 @@ export function StudyPlannerPanel() {
     <div className="space-y-6">
       <StudyPlannerWebMcp />
       <div ref={resultRef} className="tf-panel-outer flex flex-col gap-2.5 p-2.5">
-        <div className="grid gap-2.5 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:items-start">
-          <div className="flex flex-col px-2 py-3 md:px-3">
+        <div className="grid gap-2.5 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:items-stretch">
+          <div className="flex h-full min-h-0 flex-col px-2 py-3 md:px-3">
             <h2 className="text-lg font-medium tracking-[-0.02em] text-tf-ink">Scope</h2>
             <div className="mt-4 space-y-4">
               <ProductSelect value={productType} onChange={setProductType} />
@@ -187,29 +187,31 @@ export function StudyPlannerPanel() {
               </Field>
             </div>
             <IncludedList className="mt-5 border-t border-tf-line pt-4" />
-            <p className="mt-4">
-              <Link href="/guides/solana-user-testing" className="tf-btn-ghost-link text-sm">
-                Read the Solana user testing guide
-              </Link>
-            </p>
+          <p className="mt-auto pt-4">
+            <Link href="/guides/solana-user-testing" className="tf-btn-ghost-link text-sm">
+              Read the Solana user testing guide
+            </Link>
+          </p>
           </div>
 
-          <div className="tf-panel-raised flex min-w-0 flex-col p-4 md:p-5">
+          <div className="tf-panel-raised flex min-h-0 min-w-0 flex-1 flex-col p-4 md:p-5">
             <StudyHead scope={scope} />
             <BriefTabs tab={briefTab} onTab={setBriefTab} scope={scope} />
-            <BudgetSummary
-              testerCount={testerCount}
-              sessionMinutes={scope.session_minutes}
-              lines={lines}
-              total={total}
-              packChoice={packChoice}
-              onPackChoice={setPackChoice}
-            />
-            <PlannerActionRow
-              copied={copied}
-              onCopy={() => void copyPlan()}
-              handoffUrl={handoff.url}
-            />
+            <div className="mt-auto flex flex-col">
+              <BudgetSummary
+                testerCount={testerCount}
+                sessionMinutes={scope.session_minutes}
+                lines={lines}
+                total={total}
+                packChoice={packChoice}
+                onPackChoice={setPackChoice}
+              />
+              <PlannerActionRow
+                copied={copied}
+                onCopy={() => void copyPlan()}
+                handoffUrl={handoff.url}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -234,9 +236,9 @@ function PlannerActionRow({
         <Copy size={16} aria-hidden />
         {copied ? "Copied" : "Copy study plan"}
       </button>
-      <a href={handoffUrl} className="tf-btn-primary inline-flex gap-2 px-5 sm:w-auto">
+      <a href={handoffUrl} className="tf-btn-primary inline-flex gap-2 px-5 text-white sm:w-auto [&_img]:brightness-0 [&_img]:invert">
         <span>
-          Continue on <span className="ml-1 inline-flex align-middle"><NTrustWordmark height={16} /></span>
+          Continue on <span className="ml-1 inline-flex align-middle"><NTrustWordmark height={16} variant="mono" /></span>
         </span>
         <ArrowRight size={16} aria-hidden />
       </a>
@@ -263,7 +265,6 @@ function ProductSelect({
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const listId = useId();
-  const Icon = PRODUCT_ICONS[value];
 
   useEffect(() => {
     if (!open) return;

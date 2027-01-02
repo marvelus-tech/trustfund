@@ -294,6 +294,63 @@ body {
     background: var(--tf-paper);
   }
 
+  .template-flow-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+  }
+
+  .template-flow-step {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .template-flow-node {
+    border: 1px solid var(--tf-line-strong);
+    border-radius: var(--tf-radius-card);
+    background: #fff;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .template-flow-node--hot {
+    border-color: #8a5a00;
+    background: var(--tf-pending-soft);
+  }
+
+  .template-flow-connector {
+    align-self: flex-start;
+    padding-left: 0.25rem;
+    line-height: 1;
+  }
+
+  @media (min-width: 768px) {
+    .template-flow-steps {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 0.5rem 0.35rem;
+    }
+
+    .template-flow-step {
+      flex-direction: row;
+      align-items: flex-start;
+      flex: 1 1 8.5rem;
+      max-width: 10.5rem;
+    }
+
+    .template-flow-connector {
+      align-self: center;
+      padding: 0 0.15rem;
+    }
+  }
+
   .tf-hub-card {
     display: block;
     border-radius: var(--tf-radius-card);
@@ -661,7 +718,7 @@ body.ledger-waitlist {
   display: grid;
   grid-template-columns: minmax(180px, 1fr) 2fr;
   overflow: hidden;
-  border-radius: 0.875rem;
+  border-radius: var(--tf-radius-card);
   border: 1px solid var(--tf-line);
   background: #fff;
   box-shadow: var(--tf-shadow-2);
@@ -815,8 +872,8 @@ body.ledger-waitlist {
   gap: 0.875rem;
   padding: 1rem 1.125rem;
   text-align: left;
-  border: 1px solid rgba(17, 20, 24, 0.07);
-  border-radius: 0.875rem;
+  border: 1px solid var(--tf-line-on-white);
+  border-radius: var(--tf-radius-control);
   background: #fff;
   box-shadow:
     0 1px 1px rgba(17, 20, 24, 0.04),
@@ -871,8 +928,8 @@ body.ledger-waitlist {
   width: 1.375rem;
   height: 1.375rem;
   border-radius: 999px;
-  background: #e8e4dc;
-  box-shadow: inset 0 0 0 1px rgba(17, 20, 24, 0.08);
+  border: 2px solid var(--tf-line-strong);
+  background: #fff;
 }
 
 .waitlist-role-title {
@@ -906,6 +963,13 @@ body.ledger-waitlist {
   line-height: 1.2;
   letter-spacing: -0.02em;
   color: var(--tf-ink);
+}
+
+.waitlist-role-value-primary--hero {
+  font-size: 2.25rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 
 .waitlist-role-value-secondary {
@@ -948,7 +1012,7 @@ body.ledger-waitlist {
 }
 
 .waitlist-form-input {
-  border-radius: 0.75rem;
+  border-radius: var(--tf-radius-control);
   border-color: var(--tf-line-strong);
   box-shadow: 0 1px 2px rgba(17, 20, 24, 0.04);
 }

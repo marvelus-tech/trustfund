@@ -25,7 +25,7 @@ function dexBlock(): SeoBlock {
     metaDescription:
       "Run a DEX UX audit with real Solana traders: remote DeFi user testing tasks for swap flows, fees, and price impact, plus a study planner handoff.",
     primaryKeyword: "DEX UX audit",
-    headline: "How do you run DeFi user testing on a Solana DEX swap?",
+    headline: "How do you user-test a Solana DEX swap?",
     hubTeaser: "Remote swap flow script with tasks for price impact, wallet sign, and post-trade verification.",
     directAnswer:
       "Run five unmoderated remote sessions with Solana users who already swap on a DEX. Give one capped swap goal, ask them to read fees and price impact aloud before signing, and record desktop browser, screen, and voice. Tag drop-offs at token pick, review panel, and wallet approval.",
@@ -148,7 +148,7 @@ function walletBlock(): SeoBlock {
     metaDescription:
       "Crypto wallet user testing script for web3 onboarding on Solana: connect, fund, first sign, and settings tasks with recruitment and study planner scope.",
     primaryKeyword: "crypto wallet user testing",
-    headline: "How do you run web3 usability testing on wallet onboarding?",
+    headline: "How do you test crypto wallet onboarding?",
     hubTeaser: "Connect, fund, and first-sign tasks for Solana wallet journeys without seed phrases on camera.",
     directAnswer:
       "Run five remote sessions segmented by newcomer versus returning Solana users. Tasks cover connect, fund or receive test funds, first approval, and finding settings, with think-aloud on every wallet popup. Never record seed phrases; use devnet or capped amounts and screen plus voice capture on desktop.",
@@ -270,7 +270,7 @@ function blinkBlock(): SeoBlock {
     metaDescription:
       "Solana Actions user testing for Blink links: preview comprehension, wallet confirm, and outcome checks. Built for crypto user testing before you share URLs, not API QA.",
     primaryKeyword: "Solana Actions user testing",
-    headline: "How do you user-test a Solana Action or Blink link before launch?",
+    headline: "How do you test a Solana Action link before launch?",
     hubTeaser: "User test for action link previews, amounts, and wallet confirmations before you share URLs.",
     directAnswer:
       "Give testers the exact Blink URL you will ship. Before connect, ask what they think will happen on chain. Record desktop browser, screen, and voice while they read the preview, sign, and verify wallet activity. This is user comprehension testing, not a substitute for endpoint or CORS QA.",
@@ -393,7 +393,7 @@ function perpsBlock(): SeoBlock {
     metaDescription:
       "DeFi trading UX testing script for Solana perpetuals: order entry, margin and liquidation copy, and exit tasks with experienced traders.",
     primaryKeyword: "DeFi trading UX testing",
-    headline: "How do you run DeFi trading UX testing on a perps order flow?",
+    headline: "How do you user-test a perps trading flow?",
     hubTeaser: "Order entry, risk labels, and position exit tasks for perpetuals on Solana.",
     directAnswer:
       "Run five to ten remote sessions with traders who used perps or leveraged spot before. Tasks cover sizing, reading margin and liquidation warnings aloud, submit, locating the position, and closing with in-product controls. Use small test size and record desktop browser, screen, and voice.",

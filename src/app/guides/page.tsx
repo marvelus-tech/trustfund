@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
+import { FeaturedGuideStudyFlow } from "@/components/guides/FeaturedGuideVisual";
 import { GuideHubCard } from "@/components/guides/GuideHubCard";
 import { TemplateHubCard } from "@/components/guides/TemplateHubCard";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -53,19 +53,7 @@ export default function GuidesHubPage() {
         {featured ? (
           <section aria-labelledby="featured-guide" className="tf-panel-outer p-2.5">
             <div className="grid gap-2.5 lg:grid-cols-2">
-              <div
-                className="relative min-h-[14rem] overflow-hidden lg:min-h-[18rem]"
-                style={{ borderRadius: "var(--tf-radius-card)" }}
-              >
-                <Image
-                  src="/marketing/brand/stage-watch-sessions.jpg"
-                  alt="Product lead reviewing Solana user testing session recordings on a desktop monitor"
-                  fill
-                  priority
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 560px"
-                />
-              </div>
+              <FeaturedGuideStudyFlow />
               <div className="tf-panel-raised flex flex-col justify-center gap-4 p-6 md:p-8">
                 <BrandIconTile icon={BookOpen} size="md" />
                 <div className="space-y-2">

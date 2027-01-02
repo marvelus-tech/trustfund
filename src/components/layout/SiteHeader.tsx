@@ -12,7 +12,7 @@ export function SiteHeader() {
   if (waitlist) {
     return (
       <header className="ledger-header">
-        <LedgerFrame className="flex h-14 items-center justify-between gap-3 md:h-16">
+        <LedgerFrame className="flex h-14 items-center justify-between gap-2 md:h-16 md:gap-3">
           <Link
             href="/"
             className="inline-flex items-center rounded focus-tf"

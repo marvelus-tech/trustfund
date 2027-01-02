@@ -57,7 +57,10 @@ export default function TestersLandingPage() {
             </Suspense>
           </div>
           <div className="relative flex min-w-0 flex-col max-lg:min-h-0 lg:h-full">
-            <div className="relative aspect-[16/10] w-full min-h-[13rem] overflow-hidden rounded-[1.125rem] border border-tf-line bg-tf-band sm:min-h-[16rem] lg:min-h-0 lg:flex-1 lg:aspect-auto">
+            <div
+              className="relative aspect-[16/10] w-full min-h-[13rem] overflow-hidden border border-tf-line bg-tf-band sm:min-h-[16rem] lg:min-h-0 lg:flex-1 lg:aspect-auto"
+              style={{ borderRadius: "var(--tf-radius-card)" }}
+            >
               <Image
                 src="/images/tester-recording.png"
                 alt="A tester wearing headphones while testing a Solana web app on a laptop"
@@ -123,7 +126,10 @@ export default function TestersLandingPage() {
 
       <section className="ledger-section py-14 md:py-16" aria-labelledby="testers-who-heading">
         <LedgerFrame className="grid gap-8 lg:grid-cols-2 lg:items-center">
-          <div className="relative aspect-[3/4] min-h-[18rem] overflow-hidden rounded-[1.125rem] border border-tf-line bg-tf-band sm:aspect-[4/3] sm:min-h-0">
+          <div
+            className="relative aspect-[3/4] min-h-[18rem] overflow-hidden border border-tf-line bg-tf-band sm:aspect-[4/3] sm:min-h-0"
+            style={{ borderRadius: "var(--tf-radius-card)" }}
+          >
             <Image
               src="/marketing/brand/stage-watch-sessions.jpg"
               alt="Tester recording a desktop session with microphone and screen capture at a wooden desk"
