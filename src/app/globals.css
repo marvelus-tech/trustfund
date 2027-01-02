@@ -966,10 +966,10 @@ body.ledger-waitlist {
 }
 
 .waitlist-role-value-primary--hero {
-  font-size: 2.25rem;
+  font-size: 2.75rem;
   font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
 }
 
 .waitlist-role-value-secondary {
