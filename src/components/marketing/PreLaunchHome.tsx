@@ -29,19 +29,10 @@ export function PreLaunchHome() {
     name: SITE_NAME,
     url: SITE_URL,
   };
-  const launchEventJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Event",
-    name: `${SITE_NAME} marketplace launch`,
-    startDate: launchAtIso,
-    eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
-    eventStatus: "https://schema.org/EventScheduled",
-    location: { "@type": "VirtualLocation", url: SITE_URL },
-  };
 
   return (
     <div className="prelaunch-ledger -mx-0 pb-0">
-      <JsonLd data={[orgJsonLd, siteJsonLd, launchEventJsonLd]} />
+      <JsonLd data={[orgJsonLd, siteJsonLd]} />
       <WaitlistWebMcp launchAtIso={launchAtIso} />
 
       <section className="border-t-0 py-8 md:py-10 lg:pt-6" aria-labelledby="prelaunch-hero-heading">

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { NTrustWordmark } from "@/components/layout/NTrustWordmark";
 import { LedgerFrame } from "@/components/marketing/ledger/LedgerFrame";
-import { formatLaunchFooterPill, getLaunchStatus, isWaitlistMode } from "@/lib/launch";
+import { getLaunchAt, getLaunchStatus, isWaitlistMode } from "@/lib/launch";
 import { clusterLabel, isMainnet } from "@/lib/site";
 
 type FooterLink = { href: string; label: string };
@@ -25,7 +25,11 @@ const GROUP_LABEL_CLASS =
 function launchStatusPillLabel(): string {
   const { launched } = getLaunchStatus();
   if (launched) return "Live now";
-  return formatLaunchFooterPill();
+  const at = getLaunchAt();
+  if (!at) return "Launching soon";
+  const day = at.getUTCDate();
+  const month = at.toLocaleString("en-GB", { month: "short", timeZone: "UTC" });
+  return `Launching ${day} ${month}`;
 }
 
 function networkStatusPillLabel(): string {
