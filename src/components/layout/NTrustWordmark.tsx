@@ -18,6 +18,24 @@ type NTrustWordmarkProps = {
   variant?: WordmarkVariant;
 };
 
+/** Inline wordmark for buttons and tight lockups (no SVG background rect). */
+export function NTrustWordmarkText({
+  className,
+  /** White type on ink / primary buttons. */
+  onInk = false,
+}: {
+  className?: string;
+  onInk?: boolean;
+}) {
+  const tone = onInk ? "text-white" : "text-tf-ink";
+  return (
+    <span className={["inline-flex items-baseline gap-0 font-semibold tracking-[-0.02em]", tone, className].filter(Boolean).join(" ")}>
+      <span className="font-serif text-[1.05em] font-medium italic leading-none">n</span>
+      <span className="font-sans leading-none">Trust</span>
+    </span>
+  );
+}
+
 /** nTrust wordmark from brand kit SVG (serif italic n + sans Trust). */
 export function NTrustWordmark({
   className,

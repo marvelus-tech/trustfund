@@ -3,6 +3,9 @@ import { describe, it } from "node:test";
 
 import { PRODUCT_TYPES, STUDY_GOALS } from "../src/lib/study-planner/enums.ts";
 import { assertNoBannedTerms, findBannedTerms } from "../src/lib/study-planner/banned-terms.ts";
+import { createStudyHandoffLink } from "../src/lib/study-planner/handoff.ts";
+import { screenerIncludesNewUsers } from "../src/lib/study-planner/screener.ts";
+import { scopeSolanaStudy } from "../src/lib/study-planner/scope.ts";
 import {
   STUDY_PLANNER_TOOL_NAMES,
   runStudyPlannerTool,
@@ -53,6 +56,35 @@ describe("study planner tools", () => {
     const big = "1. Connect wallet\n".repeat(800);
     const huge = runStudyPlannerTool("audit_test_script", { script: big });
     scanOutput(huge.text);
+  });
+
+  it("method copy uses desktop browser wording", () => {
+    const scope = scopeSolanaStudy({ product_type: "dex", goal: "swap" });
+    assert.ok(scope.method.toLowerCase().includes("desktop browser"));
+    assert.equal(/chrome/i.test(scope.method), false);
+  });
+
+  it("new_to_solana screener does not exclude newcomers", () => {
+    const scope = scopeSolanaStudy({
+      product_type: "wallet",
+      goal: "onboarding",
+      user_segment: "new_to_solana",
+    });
+    assert.equal(screenerIncludesNewUsers(scope.screener_criteria), true);
+    const joined = scope.screener_criteria.join(" ").toLowerCase();
+    assert.equal(joined.includes("not brand new"), false);
+  });
+
+  it("web planner handoff uses site attribution", () => {
+    const result = createStudyHandoffLink({
+      product_type: "dex",
+      goal: "swap",
+      tester_count: 12,
+      attribution: "study_planner_web",
+    });
+    assert.ok(result.url.includes("src=study-planner"));
+    assert.ok(result.url.includes("utm_source=ntrust_site"));
+    assert.equal(result.url.includes("src=chatgpt"), false);
   });
 
   it("handoff link uses brand waitlist params", () => {

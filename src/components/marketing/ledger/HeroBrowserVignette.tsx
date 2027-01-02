@@ -165,7 +165,8 @@ export function HeroBrowserVignette() {
   return (
     <figure className="m-0 flex flex-col">
       <div
-        className="rounded-[1.375rem] border border-[#DCD6C9] bg-[#E9E5DC] p-3 shadow-[inset_0_1px_2px_rgba(17,20,24,0.04)] md:p-5"
+        className="border border-[#DCD6C9] bg-[#E9E5DC] p-3 shadow-[inset_0_1px_2px_rgba(17,20,24,0.04)] md:p-5"
+        style={{ borderRadius: "var(--tf-radius-card)" }}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onFocusCapture={() => setPaused(true)}

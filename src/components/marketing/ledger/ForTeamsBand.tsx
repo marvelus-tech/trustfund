@@ -12,7 +12,10 @@ export function ForTeamsBand() {
     <section className="ledger-section ledger-band-cool" aria-labelledby="for-teams-heading">
       <LedgerFrame className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-14">
         <div className="lg:order-2">
-          <div className="relative aspect-[16/10] overflow-hidden rounded-[1.125rem] border border-tf-line bg-tf-band">
+          <div
+            className="relative aspect-[16/10] overflow-hidden border border-tf-line bg-tf-band"
+            style={{ borderRadius: "var(--tf-radius-card)" }}
+          >
             <Image
               src={forTeams.image}
               alt={forTeams.imageAlt}

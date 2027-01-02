@@ -41,6 +41,9 @@
   --tf-danger: #c41e3a;
   --tf-badge: #0d9b6a;
   --tf-shadow-elevated: 0 1px 3px rgba(15, 20, 25, 0.08);
+  --tf-radius-card: 4px;
+  --tf-radius-panel: 8px;
+  --tf-radius-control: 6px;
   --font-geist-mono: var(--font-mono);
   --font-geist-sans: var(--font-sans);
   --font-display-serif: var(--font-serif);
@@ -250,20 +253,186 @@ body {
   }
 
   .tf-card-elevated {
-    @apply rounded-xl border border-tf-border bg-tf-surface p-4;
+    border-radius: var(--tf-radius-card);
+    @apply border border-tf-border bg-tf-surface p-4;
     box-shadow: var(--tf-shadow-elevated);
   }
 
   .tf-card-inset {
-    @apply rounded-xl border border-tf-border bg-tf-grouped p-4;
+    border-radius: var(--tf-radius-card);
+    @apply border border-tf-border bg-tf-grouped p-4;
+  }
+
+  .tf-panel-outer {
+    border-radius: var(--tf-radius-panel);
+    background: var(--tf-band);
+    padding: 10px;
+  }
+
+  .tf-panel-raised {
+    border-radius: var(--tf-radius-card);
+    background: #ffffff;
+    box-shadow:
+      0 1px 2px rgba(17, 20, 24, 0.05),
+      0 6px 18px -6px rgba(17, 20, 24, 0.1);
+  }
+
+  .tf-panel-inset {
+    border-radius: var(--tf-radius-card);
+    background: var(--tf-band);
+    border: 1px solid var(--tf-line-on-white);
+  }
+
+  .tf-guide-row {
+    display: flex;
+    gap: 1rem;
+    padding: 1.125rem 1.25rem;
+    transition: background-color 150ms ease;
+  }
+
+  .tf-guide-row:hover {
+    background: var(--tf-paper);
+  }
+
+  .template-flow-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+  }
+
+  .template-flow-step {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .template-flow-node {
+    border: 1px solid var(--tf-line-strong);
+    border-radius: var(--tf-radius-card);
+    background: #fff;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .template-flow-node--hot {
+    border-color: #8a5a00;
+    background: var(--tf-pending-soft);
+  }
+
+  .template-flow-connector {
+    align-self: flex-start;
+    padding-left: 0.25rem;
+    line-height: 1;
+  }
+
+  @media (min-width: 768px) {
+    .template-flow-steps {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 0.5rem 0.35rem;
+    }
+
+    .template-flow-step {
+      flex-direction: row;
+      align-items: flex-start;
+      flex: 1 1 8.5rem;
+      max-width: 10.5rem;
+    }
+
+    .template-flow-connector {
+      align-self: center;
+      padding: 0 0.15rem;
+    }
+  }
+
+  .tf-hub-card {
+    display: block;
+    border-radius: var(--tf-radius-card);
+    border: 1px solid var(--tf-line-on-white);
+    background: var(--tf-bg);
+    padding: 1.125rem 1.25rem;
+    box-shadow: var(--tf-shadow-1);
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .tf-hub-card:hover {
+    border-color: var(--tf-line);
+    background: var(--tf-paper);
+    box-shadow: var(--tf-shadow-2);
   }
 
   .tf-btn-primary {
-    @apply inline-flex items-center justify-center rounded-lg bg-tf-accent px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-tf-accent-dim;
+    border-radius: var(--tf-radius-control);
+    @apply inline-flex min-h-11 items-center justify-center bg-tf-accent px-4 py-2.5 text-[0.9375rem] font-medium text-white transition-colors hover:bg-tf-accent-dim;
   }
 
   .tf-btn-secondary {
-    @apply inline-flex items-center justify-center rounded-lg border border-tf-border-strong bg-transparent px-4 py-2.5 text-sm font-medium text-tf-text transition-colors hover:border-tf-muted hover:bg-tf-subtle;
+    border-radius: var(--tf-radius-control);
+    @apply inline-flex min-h-11 items-center justify-center border border-tf-line-strong bg-white px-4 py-2.5 text-[0.9375rem] font-medium text-tf-ink transition-colors hover:border-tf-muted hover:bg-tf-surface-2;
+  }
+
+  .tf-btn-ghost-link {
+    @apply text-[0.9375rem] font-medium text-tf-ink underline decoration-1 underline-offset-4 transition-colors hover:text-tf-accent-dim;
+  }
+
+  .tf-segment-track {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--tf-radius-control);
+    background: var(--tf-band);
+  }
+
+  .tf-segment-item {
+    border: 0;
+    border-radius: max(3px, calc(var(--tf-radius-control) - 2px));
+    padding: 0 0.75rem;
+    height: 2.125rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--tf-ink-2);
+    background: transparent;
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .tf-segment-item[aria-checked="true"],
+  .tf-segment-item[data-selected="true"] {
+    background: var(--tf-bg);
+    color: var(--tf-ink);
+    box-shadow: 0 1px 3px rgba(17, 20, 24, 0.12);
+  }
+
+  .tf-progress-track {
+    height: 5px;
+    border-radius: 0;
+    background: var(--tf-line);
+    overflow: hidden;
+  }
+
+  .tf-progress-fill {
+    height: 100%;
+    background: var(--tf-accent);
+    transition: width 200ms ease-out;
+  }
+
+  .tf-icon-tile-quiet {
+    border-radius: 2px;
+    background: var(--tf-accent-soft);
+    color: var(--tf-accent-dim);
   }
 
   .focus-tf {
@@ -448,7 +617,6 @@ section[aria-labelledby="home-hero-heading"] .focus-tf:focus-visible {
 
 /* Study Ledger · waitlist marketing */
 body.ledger-waitlist {
-  --tf-bg: var(--tf-paper);
   --tf-text: var(--tf-ink);
   --tf-muted: var(--tf-ink-2);
   --tf-tertiary: var(--tf-ink-3);
@@ -476,25 +644,6 @@ body.ledger-waitlist {
     padding-left: 2.5rem;
     padding-right: 2.5rem;
   }
-
-  .ledger-frame::before,
-  .ledger-frame::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: var(--tf-line);
-    pointer-events: none;
-  }
-
-  .ledger-frame::before {
-    left: 0;
-  }
-
-  .ledger-frame::after {
-    right: 0;
-  }
 }
 
 .ledger-header {
@@ -508,7 +657,7 @@ body.ledger-waitlist {
   align-items: center;
   height: 1.875rem;
   padding: 0 0.75rem;
-  border-radius: 999px;
+  border-radius: var(--tf-radius-card);
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--tf-escrow);
@@ -540,17 +689,18 @@ body.ledger-waitlist {
 }
 
 .ledger-card {
-  border-radius: 1rem;
+  border-radius: var(--tf-radius-card);
   background: var(--tf-surface);
-  box-shadow: var(--tf-shadow-2), 0 0 0 1px rgba(17, 20, 24, 0.06);
+  box-shadow: var(--tf-shadow-1);
+  border: 1px solid var(--tf-line-on-white);
 }
 
 .ledger-waitlist-card {
-  border-radius: 1rem;
-  background: var(--tf-surface);
+  border-radius: var(--tf-radius-card);
+  background: #ffffff;
   padding: 1.25rem 1.5rem 1.25rem;
-  border: 1px solid var(--tf-line-strong);
-  box-shadow: var(--tf-shadow-2), 0 0 0 1px rgba(17, 20, 24, 0.04);
+  border: 0;
+  box-shadow: none;
 }
 
 .ledger-waitlist-fieldset {
@@ -568,7 +718,7 @@ body.ledger-waitlist {
   display: grid;
   grid-template-columns: minmax(180px, 1fr) 2fr;
   overflow: hidden;
-  border-radius: 0.875rem;
+  border-radius: var(--tf-radius-card);
   border: 1px solid var(--tf-line);
   background: #fff;
   box-shadow: var(--tf-shadow-2);
@@ -600,9 +750,9 @@ body.ledger-waitlist {
 }
 
 .ledger-lbar--compact .ledger-lbar-eyebrow {
-  font-size: 0.5625rem;
+  font-size: 0.75rem;
   line-height: 1.35;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
 }
 
 .ledger-lbar--compact .ledger-lbar-cells {
@@ -620,8 +770,8 @@ body.ledger-waitlist {
 }
 
 .ledger-lbar--compact .ledger-lbar-cell span {
-  font-size: 0.5625rem;
-  letter-spacing: 0.07em;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
 }
 
 @media (min-width: 640px) {
@@ -673,7 +823,7 @@ body.ledger-waitlist {
 }
 
 .ledger-btn-primary {
-  @apply inline-flex h-12 w-full items-center justify-center rounded-[10px] bg-tf-accent px-3 text-[0.9375rem] font-semibold text-white shadow-[0_1px_2px_rgba(17,20,24,0.08)] transition-[background-color,box-shadow] duration-150 focus-tf hover:bg-tf-accent-dim hover:shadow-[0_2px_8px_rgba(39,117,202,0.35)] disabled:cursor-not-allowed disabled:opacity-60;
+  @apply tf-btn-primary h-12 w-full shadow-[0_1px_2px_rgba(17,20,24,0.08)] focus-tf hover:shadow-[0_2px_8px_rgba(39,117,202,0.2)] disabled:cursor-not-allowed disabled:bg-[#e7e2d8] disabled:text-tf-ink-3 disabled:opacity-100;
 }
 
 .ledger-btn-primary-flex {
@@ -685,7 +835,7 @@ body.ledger-waitlist {
 }
 
 .ledger-btn-ink {
-  @apply inline-flex h-12 items-center justify-center rounded-[10px] bg-tf-ink px-5 text-[0.9375rem] font-medium text-white transition-opacity hover:opacity-90;
+  @apply tf-btn-primary h-12 px-5;
 }
 
 .ledger-btn-outline {
@@ -693,7 +843,8 @@ body.ledger-waitlist {
 }
 
 .ledger-form-input {
-  @apply h-12 w-full rounded-[10px] border-2 border-tf-line-strong bg-white px-3 text-sm text-tf-ink shadow-none transition-[border-color,box-shadow] duration-150 focus-tf focus-visible:border-tf-accent focus-visible:shadow-[0_0_0_3px_var(--tf-accent-soft)];
+  border-radius: var(--tf-radius-control);
+  @apply h-12 w-full border border-[#858078] bg-white px-3 text-[0.9375rem] text-tf-ink shadow-none transition-[border-color,box-shadow] duration-150 focus-tf focus-visible:border-tf-accent focus-visible:shadow-[0_0_0_3px_var(--tf-accent-soft)];
 }
 
 /* Hero waitlist role picker */
@@ -704,27 +855,10 @@ body.ledger-waitlist {
 .waitlist-role-tray {
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
-  padding: 0.875rem;
-  border-radius: 1rem;
-  background-color: #e6e1d8;
-  background-image:
-    repeating-linear-gradient(
-      90deg,
-      rgba(17, 20, 24, 0.045) 0,
-      rgba(17, 20, 24, 0.045) 1px,
-      transparent 1px,
-      transparent 5px
-    ),
-  repeating-linear-gradient(
-    0deg,
-    rgba(255, 255, 255, 0.14) 0,
-    transparent 2px,
-    transparent 6px
-  );
-  box-shadow:
-    inset 0 1px 2px rgba(17, 20, 24, 0.06),
-    inset 0 0 0 1px rgba(17, 20, 24, 0.05);
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: var(--tf-radius-card);
+  background: var(--tf-band);
 }
 
 .waitlist-role-card-wrap {
@@ -738,8 +872,8 @@ body.ledger-waitlist {
   gap: 0.875rem;
   padding: 1rem 1.125rem;
   text-align: left;
-  border: 1px solid rgba(17, 20, 24, 0.07);
-  border-radius: 0.875rem;
+  border: 1px solid var(--tf-line-on-white);
+  border-radius: var(--tf-radius-control);
   background: #fff;
   box-shadow:
     0 1px 1px rgba(17, 20, 24, 0.04),
@@ -794,18 +928,16 @@ body.ledger-waitlist {
   width: 1.375rem;
   height: 1.375rem;
   border-radius: 999px;
-  background: #e8e4dc;
-  box-shadow: inset 0 0 0 1px rgba(17, 20, 24, 0.08);
+  border: 2px solid var(--tf-line-strong);
+  background: #fff;
 }
 
 .waitlist-role-title {
   display: block;
-  font-family: var(--font-instrument-serif), var(--font-serif), ui-serif, Georgia, serif;
-  font-style: italic;
-  font-size: 1.35rem;
-  font-weight: 400;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
   color: var(--tf-ink);
 }
 
@@ -873,7 +1005,7 @@ body.ledger-waitlist {
 }
 
 .waitlist-form-input {
-  border-radius: 0.75rem;
+  border-radius: var(--tf-radius-control);
   border-color: var(--tf-line-strong);
   box-shadow: 0 1px 2px rgba(17, 20, 24, 0.04);
 }

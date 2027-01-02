@@ -12,7 +12,7 @@ import {
   referralUrlForCode,
 } from "@/lib/waitlist-referral-shared";
 import type { WaitlistSegmentInput } from "@/lib/waitlist-schema";
-import { CheckIcon, ChevronTripleLeftIcon, ChevronTripleRightIcon } from "@/components/ui/heroicons";
+import { CheckIcon } from "@/components/ui/heroicons";
 
 const { sectionB } = prelaunchHome;
 
@@ -101,7 +101,8 @@ export function WaitlistForm({
     const { whatToTest: prefill, handoff } = buildWaitlistPrefillFromSearchParams(searchParams);
     if (prefill) {
       setWhatToTest((prev) => (prev.trim() ? prev : prefill));
-      if (fromQuery === "brand" || searchParams.get("src") === "chatgpt") {
+      const srcParam = searchParams.get("src");
+      if (fromQuery === "brand" || srcParam === "chatgpt" || srcParam === "study-planner") {
         setSegment("brand");
         setFormRevealed(true);
       }
@@ -175,6 +176,7 @@ export function WaitlistForm({
             if (variant === "testers") return "testers-landing";
             const src = searchParams.get("src")?.trim() ?? "";
             if (src === "chatgpt") return "chatgpt-study-planner";
+            if (src === "study-planner") return "study-planner-web";
             if (src) return src.slice(0, 80);
             if (handoffMeta.scopeId) return "study-planner-handoff";
             return "prelaunch-home";
@@ -240,7 +242,8 @@ export function WaitlistForm({
           : "Join the waitlist";
 
   return (
-    <div id="waitlist" className="ledger-waitlist-card waitlist-form-shell max-w-[36rem]" data-waitlist-form>
+    <div className="tf-panel-outer max-w-[36rem] p-2.5" data-waitlist-form>
+    <div id="waitlist" className="ledger-waitlist-card waitlist-form-shell">
       <h2 className="mb-4 text-xl font-semibold tracking-tight text-tf-ink">
         {waitlistTitle ?? sectionB.title}
       </h2>
@@ -381,13 +384,12 @@ export function WaitlistForm({
         <button
           type="submit"
           disabled={state === "loading" || !formRevealed || !segment}
-          className="waitlist-cta-pill focus-tf"
+          className="tf-btn-primary w-full focus-tf"
         >
-          <ChevronTripleRightIcon size={16} className="waitlist-cta-chevron shrink-0 opacity-70" aria-hidden />
           <span className="min-w-0 truncate">{submitLabel}</span>
-          <ChevronTripleLeftIcon size={16} className="waitlist-cta-chevron shrink-0 opacity-70" aria-hidden />
         </button>
       </form>
+    </div>
     </div>
   );
 }
@@ -435,8 +437,8 @@ const RoleCard = forwardRef<
         <span className="waitlist-role-hint">{hint}</span>
       </span>
       <span className="waitlist-role-values shrink-0 text-right">
-        <span className="waitlist-role-value-primary">{primaryValue}</span>
-        <span className="waitlist-role-value-secondary">{secondaryValue}</span>
+        <span className="waitlist-role-value-primary font-mono tabular-nums">{primaryValue}</span>
+        {secondaryValue ? <span className="waitlist-role-value-secondary">{secondaryValue}</span> : null}
       </span>
     </button>
   );

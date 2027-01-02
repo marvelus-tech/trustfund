@@ -116,7 +116,7 @@ export function SignInPanel({ nextPath }: { nextPath?: string }) {
           <button
             type="button"
             onClick={() => setVisible(true)}
-            className="ledger-btn-ink focus-tf w-full"
+            className="tf-btn-primary focus-tf w-full"
           >
             Connect wallet
           </button>
@@ -138,7 +138,7 @@ function SignInCard({
 } & React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className="w-full max-w-[26rem] rounded-2xl border border-tf-border bg-tf-surface px-6 py-8 shadow-[var(--tf-shadow-2)] sm:px-8"
+      className="tf-panel-raised mx-auto w-full max-w-[26rem] px-6 py-8 sm:px-8"
       {...rest}
     >
       {children}

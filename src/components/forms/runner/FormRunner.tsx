@@ -247,25 +247,23 @@ export function FormRunner({
   }
 
   const progress = currentKey ? progressRatio(currentKey, schema, answers) : 0;
+  const showProgress = currentBlock != null && currentBlock.type !== "welcome" && !done;
 
   return (
     <div className={`mx-auto max-w-2xl ${embed ? "py-2" : ""}`}>
-      {preview ? (
-        <p className="mb-4 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-tf-ink-3">
-          Preview only
-        </p>
-      ) : null}
       {agentJsonUrl ? (
         <FormWebMcp slug={slug} title={formTitle} schema={schema} agentJsonUrl={agentJsonUrl} />
       ) : null}
-      <div className="mb-8 h-0.5 w-full overflow-hidden rounded-full bg-tf-line">
-        <div
-          className="h-full bg-tf-accent transition-[width] duration-200 ease-out"
-          style={{ width: `${Math.round(progress * 100)}%` }}
-        />
-      </div>
+      {showProgress ? (
+        <div className="tf-progress-track mb-8 w-full">
+          <div className="tf-progress-fill" style={{ width: `${Math.round(progress * 100)}%` }} />
+        </div>
+      ) : null}
       {currentBlock ? (
-        <div className="min-h-[320px] rounded-2xl border border-tf-line bg-tf-surface p-6 md:p-10">
+        <div
+          className="min-h-[280px] border border-tf-line-on-white bg-white p-6 md:p-10"
+          style={{ borderRadius: "var(--tf-radius-card)" }}
+        >
           <BlockRenderer
             block={currentBlock}
             value={answers[currentBlock.key]}
@@ -326,11 +324,6 @@ function StudySheetRunner({
 
   return (
     <div className="mx-auto max-w-3xl rounded-2xl border border-tf-line bg-tf-surface p-6 md:p-8">
-      {preview ? (
-        <p className="mb-4 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-tf-ink-3">
-          Preview only
-        </p>
-      ) : null}
       <div className="divide-y divide-tf-line">
         {blocks.map((block) => (
           <div key={block.key} className="py-6 first:pt-0">

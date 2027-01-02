@@ -18,18 +18,16 @@ export default function CryptoUsers2027DemoPage() {
 
   return (
     <div className="min-h-screen bg-tf-paper px-4 py-10">
-      <div className="mx-auto mb-8 max-w-2xl">
-        <p className="font-mono text-xs uppercase tracking-[0.14em] text-tf-ink-3">nTrust Forms</p>
-        <h1 className="mt-1 text-xl font-medium text-tf-ink">{CRYPTO_USERS_2027_TITLE}</h1>
+      <div className="tf-panel-outer mx-auto max-w-2xl p-2">
+        <FormRunner
+          slug="crypto-users-2027-preview"
+          formTitle={CRYPTO_USERS_2027_TITLE}
+          schema={schema}
+          layout={schema.layout}
+          showViralCta={showViralCtaForForm("STANDALONE", settings)}
+          preview
+        />
       </div>
-      <FormRunner
-        slug="crypto-users-2027-preview"
-        formTitle={CRYPTO_USERS_2027_TITLE}
-        schema={schema}
-        layout={schema.layout}
-        showViralCta={showViralCtaForForm("STANDALONE", settings)}
-        preview
-      />
     </div>
   );
 }

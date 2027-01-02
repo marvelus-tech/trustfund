@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { JsonLd } from "@/components/seo/JsonLd";
 import { StudyPlannerPanel } from "@/components/study-planner/StudyPlannerPanel";
@@ -33,14 +34,12 @@ export default function StudyPlannerPage() {
     <div className="prelaunch-ledger -mx-0 pb-10">
       <JsonLd data={jsonLd} />
       <LedgerFrame className="space-y-6 py-8">
-        <header className="max-w-2xl space-y-3">
+        <header className="mb-2 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <h1 className="ledger-display-h1 text-pretty">Study planner</h1>
-          <p className="text-lg text-tf-ink-2">
-            Scope a remote usability study with vetted Solana users and see all-in USDC options before you join the
-            brand waitlist.
-          </p>
         </header>
-        <StudyPlannerPanel />
+        <Suspense fallback={<div className="tf-panel-outer min-h-[320px] animate-pulse" />}>
+          <StudyPlannerPanel />
+        </Suspense>
       </LedgerFrame>
     </div>
   );

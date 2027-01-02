@@ -2,9 +2,9 @@ import Link from "next/link";
 
 import { HeaderWalletConnect } from "@/components/layout/HeaderWalletConnect";
 import { NTrustWordmark } from "@/components/layout/NTrustWordmark";
+import { WaitlistSiteNav } from "@/components/layout/WaitlistSiteNav";
 import { LedgerFrame } from "@/components/marketing/ledger/LedgerFrame";
 import { isWaitlistMode } from "@/lib/launch";
-import { isMainnet } from "@/lib/site";
 
 export function SiteHeader() {
   const waitlist = isWaitlistMode();
@@ -12,7 +12,7 @@ export function SiteHeader() {
   if (waitlist) {
     return (
       <header className="ledger-header">
-        <LedgerFrame className="flex h-14 items-center justify-between gap-3 md:h-16">
+        <LedgerFrame className="flex h-14 items-center justify-between gap-2 md:h-16 md:gap-3">
           <Link
             href="/"
             className="inline-flex items-center rounded focus-tf"
@@ -20,16 +20,7 @@ export function SiteHeader() {
           >
             <NTrustWordmark height={23} />
           </Link>
-          <nav className="flex items-center gap-5 text-sm text-tf-ink-2" aria-label="Main">
-            <Link href="/brand" className="rounded hover:text-tf-ink focus-tf">
-              Run studies
-            </Link>
-            {!isMainnet() ? (
-              <span className="ledger-devnet-pill" role="status">
-                Devnet live
-              </span>
-            ) : null}
-          </nav>
+          <WaitlistSiteNav />
         </LedgerFrame>
       </header>
     );

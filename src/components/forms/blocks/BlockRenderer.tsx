@@ -92,7 +92,7 @@ export function BlockRenderer({
                 <button
                   key={opt.id}
                   type="button"
-                  className={`rounded-2xl border px-4 py-3 text-left transition-colors focus-tf ${
+                  className={`rounded-[var(--tf-radius-card)] border px-4 py-3 text-left transition-colors focus-tf ${
                     selected
                       ? "border-tf-accent bg-tf-accent-soft"
                       : "border-tf-line bg-tf-surface hover:border-tf-line-strong"

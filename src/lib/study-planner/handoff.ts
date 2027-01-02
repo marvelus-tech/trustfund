@@ -14,6 +14,8 @@ import {
 } from "./enums";
 import { scopeSolanaStudy } from "./scope";
 
+export type HandoffAttribution = "chatgpt" | "study_planner_web";
+
 export type HandoffInput = {
   scope_id?: unknown;
   product_type?: unknown;
@@ -21,6 +23,8 @@ export type HandoffInput = {
   user_segment?: unknown;
   tester_count?: unknown;
   pack?: unknown;
+  /** Web UI should pass study_planner_web; agents default to chatgpt. */
+  attribution?: HandoffAttribution;
 };
 
 export type HandoffResult = {
@@ -65,11 +69,16 @@ export function createStudyHandoffLink(raw: HandoffInput = {}): HandoffResult {
     notes.push("Generated a scope ID from your product and goal inputs.");
   }
 
+  const attribution: HandoffAttribution =
+    raw.attribution === "study_planner_web" ? "study_planner_web" : "chatgpt";
+
+  const isWeb = attribution === "study_planner_web";
+
   const params = new URLSearchParams({
     segment: "brand",
-    src: "chatgpt",
-    utm_source: "chatgpt",
-    utm_medium: "plugin",
+    src: isWeb ? "study-planner" : "chatgpt",
+    utm_source: isWeb ? "ntrust_site" : "chatgpt",
+    utm_medium: isWeb ? "web" : "plugin",
     utm_campaign: "study_planner",
     product: product.value,
     goal: goal.value,
