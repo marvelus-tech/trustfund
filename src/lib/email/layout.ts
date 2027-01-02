@@ -28,7 +28,7 @@ export function wrapEmailFrame(input: EmailFrameInput): { html: string; text: st
 <tr><td style="padding:28px 24px 8px 24px;">
 <p style="margin:0 0 20px 0;font-size:22px;font-weight:700;letter-spacing:-0.02em;color:${BRAND_BLUE};">nTrust</p>
 ${input.bodyHtml}
-<p style="margin:28px 0 0 0;font-size:15px;line-height:1.5;color:${TEXT};">O,<br />founder of nTrust</p>
+<p style="margin:28px 0 0 0;font-size:15px;line-height:1.5;color:${TEXT};">The nTrust team.</p>
 </td></tr>
 <tr><td style="padding:16px 24px 28px 24px;border-top:1px solid #eef2f8;">
 <p style="margin:0;font-size:12px;line-height:1.5;color:${MUTED};">${escapeHtml(input.footerReason)} <a href="${escapeAttr(input.unsubscribeUrl)}" style="color:${BRAND_BLUE};">${escapeHtml(unsubLabel)}</a></p>
@@ -40,7 +40,7 @@ ${input.bodyHtml}
 </html>`;
 
   const text = stripTagsForText(input.bodyHtml)
-    .concat("\n\nO,\nfounder of nTrust\n\n")
+    .concat("\n\nThe nTrust team.\n\n")
     .concat(`${input.footerReason} Unsubscribe: ${unsubLabel}\n`);
 
   return { html, text };

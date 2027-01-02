@@ -37,6 +37,9 @@ describe("waitlist confirmation email", () => {
     assert.match(brand.html, /ntrust\.ing\/guides/);
     assert.doesNotMatch(brand.text, /trench/i);
     assert.doesNotMatch(tester.text, /—/);
+    assert.match(tester.text, /The nTrust team\./);
+    assert.match(brand.html, />The nTrust team\.<\/p>/);
+    assert.doesNotMatch(tester.text, /founder of nTrust/);
   });
 
   it("builds payload only for newly created leads with a token", () => {
