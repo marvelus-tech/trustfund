@@ -286,7 +286,6 @@ function ProductSelect({
         aria-controls={listId}
         onClick={() => setOpen((o) => !o)}
       >
-        <Icon size={16} strokeWidth={1.75} className="shrink-0 text-tf-accent-dim" aria-hidden />
         <span className="min-w-0 flex-1">{PRODUCT_LABELS[value]}</span>
         <ChevronDown size={18} className="shrink-0 text-tf-ink-2" aria-hidden />
       </button>
