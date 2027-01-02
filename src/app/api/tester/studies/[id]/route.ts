@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
 
+import { resolveStudyCover } from "@/lib/study-card-cover";
+import { mapTesterStudyCard } from "@/lib/study-card-mappers";
 import { prisma } from "@/lib/db";
+import {
+  isStudyJoinableForTesters,
+  studyHasOpenSlots,
+} from "@/lib/study-open-for-testers";
 import { requireTesterUser } from "@/lib/tester-auth";
-import { serializableStudy } from "@/lib/submission-reserve";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -13,21 +18,20 @@ export async function GET(_request: Request, context: RouteContext) {
   }
 
   const { id } = await context.params;
-  const study = await prisma.study.findUnique({ where: { id } });
-
-  if (!study || study.status !== "ACTIVE") {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
-  }
-
-  const brand = await prisma.user.findUnique({
-    where: { id: study.brandId },
-    select: { walletAddress: true, displayName: true },
+  const study = await prisma.study.findUnique({
+    where: { id },
+    include: {
+      brand: { select: { displayName: true, profileImageKey: true } },
+    },
   });
 
-  const wallet = brand?.walletAddress ?? "";
-  const pseudonym =
-    brand?.displayName ??
-    `Brand${wallet.slice(0, 4)}…${wallet.slice(-4)}`;
+  if (
+    !study ||
+    !isStudyJoinableForTesters(study.status) ||
+    !studyHasOpenSlots(study.slotsFilled, study.totalSlots)
+  ) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
 
   const existingSubmission = await prisma.submission.findUnique({
     where: {
@@ -36,9 +40,20 @@ export async function GET(_request: Request, context: RouteContext) {
     select: { id: true, status: true },
   });
 
+  const card = mapTesterStudyCard(
+    { ...study, brand: study.brand },
+    "available",
+  );
+
   return NextResponse.json({
-    study: serializableStudy(study),
-    brandPseudonym: pseudonym,
+    study: card,
+    cover: resolveStudyCover({
+      studyId: study.id,
+      coverImageKey: study.coverImageKey,
+      brandProfileImageKey: study.brand.profileImageKey,
+      displayName: study.brand.displayName,
+      prototypeUrl: study.prototypeUrl,
+    }),
     slotsRemaining: study.totalSlots - study.slotsFilled,
     existingSubmission,
   });

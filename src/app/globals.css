@@ -288,7 +288,16 @@ body {
   }
 
   .tf-study-grid {
-    @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3;
+    @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  /* Study list cards: tight corners (brand identity), not marketing card radius */
+  .tf-study-card {
+    @apply flex min-w-0 flex-col overflow-hidden rounded-sm border border-[#e1dcd2] bg-white transition-colors hover:border-[#a9a397];
+  }
+
+  .tf-study-cover {
+    @apply relative block aspect-video w-full shrink-0 overflow-hidden rounded-none bg-[#eeeae2];
   }
 }
 

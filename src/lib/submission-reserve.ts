@@ -2,6 +2,7 @@ import { Decimal } from "@prisma/client/runtime/library";
 import { PaymentKind, PaymentStatus, Prisma, SubmissionStatus } from "@prisma/client";
 
 import { prisma } from "@/lib/db";
+import { isStudyJoinableForTesters } from "@/lib/study-open-for-testers";
 
 const BLOCKING_STATUSES: SubmissionStatus[] = [
   SubmissionStatus.PENDING,
@@ -21,11 +22,19 @@ export async function reserveSubmissionSlot(
 ): Promise<ReserveSubmissionResult> {
   return prisma.$transaction(async (tx) => {
     const study = await tx.study.findUnique({ where: { id: studyId } });
-    if (!study || study.status !== "ACTIVE") {
+    if (!study || !isStudyJoinableForTesters(study.status)) {
       return {
         ok: false,
         code: "not_active",
         message: "Study is not open for testers.",
+      };
+    }
+
+    if (study.brandId === testerId) {
+      return {
+        ok: false,
+        code: "not_active",
+        message: "You cannot test your own study.",
       };
     }
 
@@ -43,7 +52,7 @@ export async function reserveSubmissionSlot(
     const updated = await tx.study.updateMany({
       where: {
         id: studyId,
-        status: "ACTIVE",
+        status: { in: ["ACTIVE", "REVIEWING"] },
         slotsFilled: { lt: study.totalSlots },
       },
       data: { slotsFilled: { increment: 1 } },

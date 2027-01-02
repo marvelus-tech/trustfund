@@ -1,8 +1,15 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
-import { BrowserGate } from "@/components/tester/BrowserGate";
+import { StudyCardCover } from "@/components/studies/StudyCardCover";
+import { CopyStudyLinkButton } from "@/components/tester/CopyStudyLinkButton";
+import { DesktopRecordingGate } from "@/components/tester/DesktopRecordingGate";
 import { StartTestButton } from "@/components/tester/StartTestButton";
+import { resolveStudyCover } from "@/lib/study-card-cover";
+import {
+  isStudyJoinableForTesters,
+  studyHasOpenSlots,
+} from "@/lib/study-open-for-testers";
 import { getSession, roleCanAccessTester } from "@/lib/auth-server";
 import { signInRedirectPath } from "@/lib/sign-in";
 import { prisma } from "@/lib/db";
@@ -16,7 +23,7 @@ import { descriptions, pageMeta } from "@/lib/seo";
 type PageProps = { params: Promise<{ studyId: string }> };
 
 const requirements = [
-  "Desktop Google Chrome with screen share and microphone permissions.",
+  "Desktop browser with screen share and microphone permissions.",
   "Think aloud during tasks; silent sessions may be rejected.",
   "Keep the prototype tab visible while recording.",
   "Upload must finish before you close this tab.",
@@ -44,13 +51,17 @@ export default async function TesterFeedStudyPage({ params }: PageProps) {
   }
 
   const study = await prisma.study.findUnique({ where: { id: studyId } });
-  if (!study || study.status !== "ACTIVE") {
+  if (
+    !study ||
+    !isStudyJoinableForTesters(study.status) ||
+    !studyHasOpenSlots(study.slotsFilled, study.totalSlots)
+  ) {
     notFound();
   }
 
   const brand = await prisma.user.findUnique({
     where: { id: study.brandId },
-    select: { walletAddress: true, displayName: true },
+    select: { walletAddress: true, displayName: true, profileImageKey: true },
   });
   const wallet = brand?.walletAddress ?? "";
   const pseudonym =
@@ -76,22 +87,39 @@ export default async function TesterFeedStudyPage({ params }: PageProps) {
     /* keep raw */
   }
 
+  const cover = resolveStudyCover({
+    studyId: study.id,
+    coverImageKey: study.coverImageKey,
+    brandProfileImageKey: brand?.profileImageKey,
+    displayName: brand?.displayName,
+    prototypeUrl: study.prototypeUrl,
+  });
+
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <Link href="/tester/feed" className="text-sm text-tf-muted hover:text-tf-accent">
         ← Back to feed
       </Link>
 
-      <header className="tf-card-elevated space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
+      <header className="tf-card-elevated space-y-4 overflow-hidden rounded-sm">
+        <StudyCardCover
+          href={`/tester/feed/${studyId}`}
+          title={study.title}
+          kind={cover.kind}
+          imageUrl={cover.imageUrl}
+          projectName={pseudonym}
+        />
+        <div className="flex flex-wrap items-center gap-2 px-4 pt-2">
           <span className="tf-chip">{studyCategoryLabel(study.category)}</span>
           <span className="text-xs text-tf-muted">Brand: {pseudonym}</span>
         </div>
-        <h1 className="text-2xl font-medium tracking-tight text-tf-text">{study.title}</h1>
-        {study.description ? (
-          <p className="text-sm text-tf-muted">{study.description}</p>
-        ) : null}
-        <dl className="grid gap-3 sm:grid-cols-3">
+        <div className="px-4">
+          <h1 className="text-2xl font-medium tracking-tight text-tf-text">{study.title}</h1>
+          {study.description ? (
+            <p className="text-sm text-tf-muted">{study.description}</p>
+          ) : null}
+        </div>
+        <dl className="grid gap-3 px-4 sm:grid-cols-3">
           <div className="tf-card-inset">
             <dt className="text-xs text-tf-muted">Payout on approval</dt>
             <dd className="mt-1 text-lg font-medium tabular-nums">
@@ -109,7 +137,7 @@ export default async function TesterFeedStudyPage({ params }: PageProps) {
             </dd>
           </div>
         </dl>
-        <div className="rounded-lg border border-tf-border bg-tf-subtle px-3 py-2 text-sm">
+        <div className="mx-4 rounded-sm border border-tf-border bg-tf-subtle px-3 py-2 text-sm">
           <span className="text-tf-muted">Prototype: </span>
           <a
             href={study.prototypeUrl}
@@ -121,7 +149,7 @@ export default async function TesterFeedStudyPage({ params }: PageProps) {
           </a>
         </div>
         {vaultBalance ? (
-          <p className="text-sm text-tf-muted">
+          <p className="px-4 text-sm text-tf-muted">
             Vault balance:{" "}
             <strong className="text-tf-text">{vaultBalance} USDC</strong>
             {study.vaultAta ? (
@@ -142,10 +170,13 @@ export default async function TesterFeedStudyPage({ params }: PageProps) {
             )}
           </p>
         ) : (
-          <p className="text-sm text-tf-muted">
+          <p className="px-4 text-sm text-tf-muted">
             Vault balance appears here after the brand funds this study on devnet.
           </p>
         )}
+        <div className="px-4 pb-4">
+          <CopyStudyLinkButton />
+        </div>
       </header>
 
       <section className="tf-card space-y-3">
@@ -169,22 +200,22 @@ export default async function TesterFeedStudyPage({ params }: PageProps) {
         </ul>
       </section>
 
-      <BrowserGate>
-        {slotsLeft <= 0 ? (
-          <p className="text-sm text-tf-muted">This study is full.</p>
-        ) : existing?.status === "SUBMITTED" ||
-          existing?.status === "APPROVED" ||
-          existing?.status === "PAID" ? (
-          <p className="text-sm text-tf-muted">You already completed this study.</p>
-        ) : (
+      {slotsLeft <= 0 ? (
+        <p className="text-sm text-tf-muted">This study is full.</p>
+      ) : existing?.status === "SUBMITTED" ||
+        existing?.status === "APPROVED" ||
+        existing?.status === "PAID" ? (
+        <p className="text-sm text-tf-muted">You already completed this study.</p>
+      ) : (
+        <DesktopRecordingGate>
           <StartTestButton
             studyId={studyId}
             existingSubmissionId={
               existing?.status === "PENDING" ? existing.id : null
             }
           />
-        )}
-      </BrowserGate>
+        </DesktopRecordingGate>
+      )}
     </div>
   );
 }
