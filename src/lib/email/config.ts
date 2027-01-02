@@ -1,13 +1,13 @@
-const DEFAULT_INBOX_ID = "marvelus@agentmail.to";
+const DEFAULT_FROM = "nTrust <hello@ntrust.ing>";
 const DEFAULT_REPLY_TO = "hello@ntrust.ing";
 
-export function getAgentMailApiKey(): string | null {
-  const key = process.env.AGENTMAIL_API_KEY?.trim();
+export function getResendApiKey(): string | null {
+  const key = process.env.RESEND_API_KEY?.trim();
   return key || null;
 }
 
-export function getAgentMailInboxId(): string {
-  return process.env.AGENTMAIL_INBOX_ID?.trim() || DEFAULT_INBOX_ID;
+export function getEmailFrom(): string {
+  return process.env.EMAIL_FROM?.trim() || DEFAULT_FROM;
 }
 
 export function getEmailReplyTo(): string {
@@ -15,5 +15,5 @@ export function getEmailReplyTo(): string {
 }
 
 export function isEmailDeliveryConfigured(): boolean {
-  return Boolean(getAgentMailApiKey());
+  return Boolean(getResendApiKey());
 }

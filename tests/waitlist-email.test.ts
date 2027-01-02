@@ -18,7 +18,7 @@ const UNSUB = "https://ntrust.ing/api/waitlist/unsubscribe?token=abc";
 describe("waitlist confirmation email", () => {
   afterEach(() => {
     __testResetDeliverOverride();
-    delete process.env.AGENTMAIL_API_KEY;
+    delete process.env.RESEND_API_KEY;
   });
 
   it("renders tester and brand subjects and visible link labels", () => {
@@ -87,7 +87,7 @@ describe("waitlist confirmation email", () => {
     assert.deepEqual(sent, ["new@example.com"]);
   });
 
-  it("no-ops deliverEmail when AGENTMAIL_API_KEY is missing and override is unset", async () => {
+  it("no-ops deliverEmail when RESEND_API_KEY is missing and override is unset", async () => {
     const result = await deliverEmail({
       to: "x@example.com",
       subject: "hi",
