@@ -15,8 +15,42 @@ export function isLiveMode(): boolean {
   return getLaunchMode() === "live";
 }
 
-/** Official launch instant when `NEXT_PUBLIC_LAUNCH_AT` is unset (15 Jan 2027, 20:30 AEDT). */
-export const DEFAULT_LAUNCH_AT_ISO = "2027-01-15T09:30:00.000Z";
+/** IANA zone for waitlist email launch copy (US Eastern). */
+export const LAUNCH_PUBLIC_TIME_ZONE = "America/New_York";
+
+/** Official launch instant when `NEXT_PUBLIC_LAUNCH_AT` is unset (18 Jan 2027, 8:00 AM US Eastern). */
+export const DEFAULT_LAUNCH_AT_ISO = "2027-01-18T13:00:00.000Z";
+
+function formatInLaunchTz(at: Date, options: Intl.DateTimeFormatOptions): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: LAUNCH_PUBLIC_TIME_ZONE,
+    ...options,
+  }).format(at);
+}
+
+/** Short public date for email preheaders, e.g. `18 Jan 2027` (US Eastern). */
+export function formatLaunchDayMonthYearShort(at: Date = getLaunchAt()): string {
+  const day = formatInLaunchTz(at, { day: "numeric" });
+  const month = formatInLaunchTz(at, { month: "short" });
+  const year = formatInLaunchTz(at, { year: "numeric" });
+  return `${day} ${month} ${year}`;
+}
+
+/** Long public date for email body, e.g. `January 18, 2027` (US Eastern). */
+export function formatLaunchDateLong(at: Date = getLaunchAt()): string {
+  return formatInLaunchTz(at, { day: "numeric", month: "long", year: "numeric" });
+}
+
+/** Public launch clock for email body, e.g. `8:00 AM ET` (US Eastern). */
+export function formatLaunchTimeEt(at: Date = getLaunchAt()): string {
+  const time = formatInLaunchTz(at, { hour: "numeric", minute: "2-digit", hour12: true });
+  return `${time} ET`;
+}
+
+/** Waitlist email sentence with date and time. */
+export function formatLaunchEmailLine(at: Date = getLaunchAt()): string {
+  return `We launch on ${formatLaunchDateLong(at)} at ${formatLaunchTimeEt(at)}.`;
+}
 
 /** Parsed launch instant (UTC ISO in env). Invalid/missing → {@link DEFAULT_LAUNCH_AT_ISO}. */
 export function getLaunchAt(): Date {

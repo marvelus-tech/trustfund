@@ -1,6 +1,6 @@
 # nTrust survey pricing model
 
-Owner-approved plan for Forms (surveys). **Launch:** 15 January 2027, 20:30 AEDT (`2027-01-15T09:30:00.000Z` UTC), driven by `NEXT_PUBLIC_LAUNCH_AT` and the same countdown as the marketing site (`src/lib/launch.ts`, `PreLaunchCountdown`).
+Owner-approved plan for Forms (surveys). **Launch:** Monday 18 January 2027, 8:00 AM US Eastern (`2027-01-18T13:00:00.000Z` UTC), driven by `NEXT_PUBLIC_LAUNCH_AT` and the same countdown as the marketing site (`src/lib/launch.ts`, `PreLaunchCountdown`). Public dates are formatted in `America/New_York`.
 
 ## Product rules
 
@@ -37,7 +37,7 @@ Owner-approved plan for Forms (surveys). **Launch:** 15 January 2027, 20:30 AEDT
 
 | Signal | Source | Effect |
 |--------|--------|--------|
-| Countdown target | `NEXT_PUBLIC_LAUNCH_AT` or build + 14d | `getLaunchStatus().launched` |
+| Countdown target | `NEXT_PUBLIC_LAUNCH_AT` or `DEFAULT_LAUNCH_AT_ISO` | `getLaunchStatus().launched` |
 | Marketplace mode | `NEXT_PUBLIC_LAUNCH_MODE=live` | Immediate survey pricing enforcement |
 | Helper | `isSurveyPricingEnforced()` in `src/lib/forms/survey-pricing.ts` | Caps + panel publish rules |
 
@@ -149,7 +149,7 @@ Planned tools: `survey_create_own_audience`, `survey_create_panel_quote`, `surve
 | Free panel responses | 10 on first panel survey |
 | Own-audience caps | 100 / 250 |
 | Panel fee | 20% buyer-side, hidden from testers |
-| Launch time | Reuse `NEXT_PUBLIC_LAUNCH_AT` (AEDT documented in `.env.example`) |
+| Launch time | Reuse `NEXT_PUBLIC_LAUNCH_AT` (US Eastern documented in `.env.example`) |
 | STUDY-linked forms | Exempt from own-audience cap (study slots govern) |
 
 ## Related code

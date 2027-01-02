@@ -30,9 +30,9 @@ describe("survey pricing launch switch", () => {
 
   it("turns on when launch time passes", () => {
     process.env.NEXT_PUBLIC_LAUNCH_MODE = "waitlist";
-    process.env.NEXT_PUBLIC_LAUNCH_AT = "2027-01-15T09:30:00.000Z";
-    assert.equal(isSurveyPricingEnforced(Date.parse("2027-01-15T10:00:00.000Z")), true);
-    const status = getLaunchStatus(Date.parse("2027-01-15T09:29:00.000Z"));
+    process.env.NEXT_PUBLIC_LAUNCH_AT = "2027-01-18T13:00:00.000Z";
+    assert.equal(isSurveyPricingEnforced(Date.parse("2027-01-18T13:00:01.000Z")), true);
+    const status = getLaunchStatus(Date.parse("2027-01-18T12:59:00.000Z"));
     assert.equal(status.launched, false);
   });
 

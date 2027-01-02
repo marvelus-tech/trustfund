@@ -1,11 +1,10 @@
 import { absolutePath, linkLabel } from "@/lib/email/links";
 import { linkBlock, paragraph, wrapEmailFrame } from "@/lib/email/layout";
+import { formatLaunchDayMonthYearShort, formatLaunchEmailLine } from "@/lib/launch";
 
 export type WaitlistBrandEmailInput = {
   unsubscribeUrl: string;
 };
-
-const LAUNCH_LINE = "We launch on 15 January 2027.";
 
 export function renderWaitlistBrandEmail(input: WaitlistBrandEmailInput): {
   subject: string;
@@ -17,15 +16,16 @@ export function renderWaitlistBrandEmail(input: WaitlistBrandEmailInput): {
   const plannerLabel = linkLabel(plannerUrl);
   const guidesLabel = linkLabel(guidesUrl);
 
+  const launchLine = formatLaunchEmailLine();
   const bodyHtml =
-    paragraph("You are on the nTrust brand list. " + LAUNCH_LINE) +
+    paragraph("You are on the nTrust brand list. " + launchLine) +
     paragraph("Founding brands get priority onboarding when studies go live.") +
     paragraph("While you wait, sketch your first study and read how teams run Solana user tests:") +
     linkBlock(plannerUrl, plannerLabel) +
     linkBlock(guidesUrl, guidesLabel);
 
   const { html, text } = wrapEmailFrame({
-    preheader: "You are on the brand list. Launch is 15 Jan 2027.",
+    preheader: `You are on the brand list. Launch is ${formatLaunchDayMonthYearShort()}.`,
     bodyHtml,
     footerReason: "You received this because you joined the nTrust brand waitlist.",
     unsubscribeUrl: input.unsubscribeUrl,
