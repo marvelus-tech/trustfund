@@ -113,7 +113,7 @@ export function TemplateScriptView({ content }: { content: TemplatePageContent }
             aria-labelledby="script-block-heading"
           >
             <h2 id="script-block-heading" className="text-base font-medium text-tf-ink">
-              Copy-ready moderator script
+              Copy-ready session script
             </h2>
             <pre
               className="max-h-[24rem] overflow-auto whitespace-pre-wrap border border-tf-line-on-white bg-white p-4 font-mono text-sm leading-relaxed text-tf-ink"
@@ -170,7 +170,7 @@ function TasksSection({ content }: { content: TemplatePageContent }) {
   return (
     <section id="tasks" aria-labelledby="tasks-heading" className="scroll-mt-24 space-y-4">
       <h2 id="tasks-heading" className="text-xl font-medium tracking-[-0.02em] text-tf-ink">
-        What tasks and watch points should moderators use?
+        What tasks and watch points belong in the brief?
       </h2>
       <ol className="list-none divide-y divide-tf-line-on-white border border-tf-line-on-white bg-white">
         {content.tasks.map((row, i) => (

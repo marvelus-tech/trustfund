@@ -413,7 +413,7 @@ const RoleCard = forwardRef<
     selected: boolean;
     onSelect: () => void;
   }
->(function RoleCard({ segment, label, hint, primaryValue, secondaryValue, selected, onSelect }, ref) {
+>(function RoleCard({ label, hint, primaryValue, secondaryValue, selected, onSelect }, ref) {
   return (
     <button
       ref={ref}
@@ -437,14 +437,8 @@ const RoleCard = forwardRef<
         <span className="waitlist-role-hint">{hint}</span>
       </span>
       <span className="waitlist-role-values shrink-0 text-right">
-        <span
-          className={`waitlist-role-value-primary font-mono tabular-nums ${segment === "tester" ? "waitlist-role-value-primary--hero" : ""}`}
-        >
-          {primaryValue}
-        </span>
-        {secondaryValue && segment === "brand" ? (
-          <span className="waitlist-role-value-secondary">{secondaryValue}</span>
-        ) : null}
+        <span className="waitlist-role-value-primary font-mono tabular-nums">{primaryValue}</span>
+        {secondaryValue ? <span className="waitlist-role-value-secondary">{secondaryValue}</span> : null}
       </span>
     </button>
   );
