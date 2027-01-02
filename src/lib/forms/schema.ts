@@ -169,13 +169,35 @@ export const statementBlockSchema = z.object({
   body: z.string().max(4000).optional(),
 });
 
+const thankYouHrefSchema = z
+  .string()
+  .min(1)
+  .max(500)
+  .refine((v) => v.startsWith("/") || v.startsWith("http://") || v.startsWith("https://"), {
+    message: "Href must be a path or absolute URL",
+  });
+
+export const thankYouChoiceSchema = z.object({
+  label: z.string().min(1).max(120),
+  helper: z.string().max(200).optional(),
+  /** Fixed destination when set (skips waitlist/live pair). */
+  href: thankYouHrefSchema.optional(),
+  waitlistHref: thankYouHrefSchema.optional(),
+  liveHref: thankYouHrefSchema.optional(),
+});
+
+export type ThankYouChoice = z.infer<typeof thankYouChoiceSchema>;
+
 export const thankYouBlockSchema = z.object({
   ...baseBlock,
   type: z.literal("thank_you"),
   title: z.string().min(1).max(300),
   body: z.string().max(2000).optional(),
+  /** Legacy single secondary-style button; used when dual choices are not set. */
   linkHref: z.string().url().optional(),
   linkLabel: z.string().max(120).optional(),
+  primaryChoice: thankYouChoiceSchema.optional(),
+  secondaryChoice: thankYouChoiceSchema.optional(),
 });
 
 const prototypeTargetSchema = z.object({

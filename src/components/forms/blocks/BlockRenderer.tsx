@@ -1,8 +1,13 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import type { FormBlock } from "@/lib/forms/schema";
+import type { LaunchStatus } from "@/lib/launch";
+import {
+  resolveThankYouChoiceHref,
+  thankYouBlockUsesDualChoices,
+} from "@/lib/forms/thank-you-choices";
 
 import {
   MediaReactionView,
@@ -105,12 +110,18 @@ export function BlockRenderer({
                     }
                   }}
                 >
-                  <span className="font-medium text-tf-ink">{opt.label}</span>
-                  {opt.description ? (
-                    <span className="mt-1 block text-sm text-tf-ink-2">{opt.description}</span>
-                  ) : null}
-                  <span className="mt-1 block font-mono text-xs text-tf-ink-3">
-                    {idx < 9 ? `${idx + 1}` : ""}
+                  <span className="flex w-full items-center justify-between gap-3">
+                    <span className="min-w-0 flex-1 text-left">
+                      <span className="font-medium text-tf-ink">{opt.label}</span>
+                      {opt.description ? (
+                        <span className="mt-1 block text-sm text-tf-ink-2">{opt.description}</span>
+                      ) : null}
+                    </span>
+                    {idx < 9 ? (
+                      <span className="hidden shrink-0 font-mono text-xs text-tf-ink-3 md:inline">
+                        {idx + 1}
+                      </span>
+                    ) : null}
                   </span>
                 </button>
               );
@@ -339,6 +350,50 @@ function MotionWelcome({
   );
 }
 
+function useLaunchStatus(): Pick<LaunchStatus, "launched"> | null {
+  const [launch, setLaunch] = useState<Pick<LaunchStatus, "launched"> | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void fetch("/api/launch/status")
+      .then((r) => r.json())
+      .then((data: LaunchStatus) => {
+        if (!cancelled) setLaunch({ launched: data.launched });
+      })
+      .catch(() => {
+        if (!cancelled) setLaunch({ launched: false });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return launch;
+}
+
+function ThankYouChoiceButton({
+  choice,
+  variant,
+  launch,
+}: {
+  choice: NonNullable<Extract<FormBlock, { type: "thank_you" }>["primaryChoice"]>;
+  variant: "primary" | "secondary";
+  launch: Pick<LaunchStatus, "launched"> | null;
+}) {
+  const href = resolveThankYouChoiceHref(choice, launch);
+  if (!href) return null;
+  const className =
+    variant === "primary"
+      ? "tf-btn-primary w-full justify-center px-5 py-3 text-base focus-tf sm:w-auto"
+      : "tf-btn-secondary w-full justify-center px-5 py-3 text-base focus-tf sm:w-auto";
+  return (
+    <div className="flex flex-col gap-1.5 sm:items-start">
+      <a href={href} className={`inline-flex ${className}`}>
+        {choice.label}
+      </a>
+      {choice.helper ? <p className="max-w-md text-sm text-tf-ink-3">{choice.helper}</p> : null}
+    </div>
+  );
+}
+
 function ThankYouView({
   block,
   showViralCta,
@@ -346,22 +401,36 @@ function ThankYouView({
   block: Extract<FormBlock, { type: "thank_you" }>;
   showViralCta?: boolean;
 }) {
+  const launch = useLaunchStatus();
+  const dual = thankYouBlockUsesDualChoices(block);
+
   return (
-    <div className="space-y-3">
-      <h2 className="text-3xl font-medium text-tf-ink">{block.title}</h2>
-      {block.body ? <p className="text-lg text-tf-ink-2">{block.body}</p> : null}
-      {block.linkHref && block.linkLabel ? (
-        <a href={block.linkHref} className="tf-btn-secondary inline-flex focus-tf">
-          {block.linkLabel}
-        </a>
-      ) : null}
-      {showViralCta ? (
-        <p className="pt-4 text-sm text-tf-ink-3">
-          <a href="/forms/new" className="text-tf-accent underline-offset-2 hover:underline">
-            Create your own survey on nTrust
-          </a>
-        </p>
-      ) : null}
+    <div className="space-y-6">
+      <div className="space-y-3">
+        <h2 className="text-3xl font-medium text-tf-ink">{block.title}</h2>
+        {block.body ? <p className="text-lg text-tf-ink-2">{block.body}</p> : null}
+      </div>
+      {dual ? (
+        <div className="flex flex-col gap-4 border-t border-tf-line pt-6">
+          <ThankYouChoiceButton choice={block.primaryChoice!} variant="primary" launch={launch} />
+          <ThankYouChoiceButton choice={block.secondaryChoice!} variant="secondary" launch={launch} />
+        </div>
+      ) : (
+        <>
+          {block.linkHref && block.linkLabel ? (
+            <a href={block.linkHref} className="tf-btn-secondary inline-flex focus-tf">
+              {block.linkLabel}
+            </a>
+          ) : null}
+          {showViralCta ? (
+            <p className="pt-4 text-sm text-tf-ink-3">
+              <a href="/forms/new" className="text-tf-accent underline-offset-2 hover:underline">
+                Create your own survey on nTrust
+              </a>
+            </p>
+          ) : null}
+        </>
+      )}
     </div>
   );
 }
