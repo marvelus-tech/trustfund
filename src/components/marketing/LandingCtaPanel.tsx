@@ -2,7 +2,7 @@
 
 import { WalletSignIn } from "@/components/auth/WalletSignIn";
 import { WalletConnectPanel } from "@/components/wallet/WalletConnectPanel";
-import { WalletConnectReassurance } from "@/components/wallet/WalletSignReassurance";
+import { WalletSignEducation } from "@/components/wallet/WalletSignReassurance";
 
 export function LandingCtaPanel() {
   return (
@@ -27,7 +27,7 @@ export function LandingCtaPanel() {
           Vault balances are explorer-verifiable
         </li>
       </ul>
-      <WalletConnectReassurance />
+      <WalletSignEducation context="sign-in" />
       <WalletConnectPanel variant="full" />
       <WalletSignIn />
     </div>
