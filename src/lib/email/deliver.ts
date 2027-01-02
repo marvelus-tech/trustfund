@@ -1,4 +1,8 @@
-import { getEmailFrom, getEmailReplyTo, getResendApiKey } from "@/lib/email/config";
+import {
+  getAgentMailApiKey,
+  getAgentMailInboxId,
+  getEmailReplyTo,
+} from "@/lib/email/config";
 
 export type OutboundEmail = {
   to: string;
@@ -8,6 +12,8 @@ export type OutboundEmail = {
 };
 
 export type DeliverResult = { sent: true } | { sent: false; reason: "missing_api_key" | "error" };
+
+const AGENTMAIL_SEND_URL = "https://api.agentmail.to/v0/inboxes";
 
 /** Test hook: replace delivery implementation in unit tests. */
 let deliverOverride: ((email: OutboundEmail) => Promise<void>) | null = null;
@@ -28,28 +34,40 @@ export async function deliverEmail(email: OutboundEmail): Promise<DeliverResult>
     return { sent: true };
   }
 
-  const apiKey = getResendApiKey();
+  const apiKey = getAgentMailApiKey();
   if (!apiKey) {
-    console.warn("[email] RESEND_API_KEY is not set; skipping outbound email");
+    console.warn("[email] AGENTMAIL_API_KEY is not set; skipping outbound email");
     return { sent: false, reason: "missing_api_key" };
   }
 
+  const inboxId = getAgentMailInboxId();
+  const url = `${AGENTMAIL_SEND_URL}/${encodeURIComponent(inboxId)}/messages/send`;
+
   try {
-    const { Resend } = await import("resend");
-    const resend = new Resend(apiKey);
-    const replyTo = getEmailReplyTo();
-    const result = await resend.emails.send({
-      from: getEmailFrom(),
-      to: email.to,
-      subject: email.subject,
-      html: email.html,
-      text: email.text,
-      ...(replyTo ? { replyTo } : {}),
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        to: [email.to],
+        subject: email.subject,
+        text: email.text,
+        html: email.html,
+        reply_to: getEmailReplyTo(),
+      }),
     });
-    if (result.error) {
-      console.error("[email] Resend error:", result.error.message);
+
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      console.error(
+        `[email] AgentMail send failed (${res.status}):`,
+        body.slice(0, 300),
+      );
       return { sent: false, reason: "error" };
     }
+
     return { sent: true };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);

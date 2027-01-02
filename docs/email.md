@@ -1,42 +1,35 @@
-# Waitlist email (Resend)
+# Waitlist email (AgentMail)
 
-nTrust sends a one-time confirmation email when someone joins the waitlist for the first time (`POST /api/waitlist`, new row only). Delivery uses [Resend](https://resend.com) via the `resend` npm package.
+nTrust sends a one-time confirmation email when someone joins the waitlist for the first time (`POST /api/waitlist`, new row only). Delivery uses the [AgentMail](https://agentmail.to) REST API from `src/lib/email/deliver.ts`.
 
 ## Environment variables
 
 | Variable | Required | Description |
 | -------- | -------- | ----------- |
-| `RESEND_API_KEY` | Yes (production) | Resend API key. When missing, sign-up still succeeds and the server logs a warning. |
-| `EMAIL_FROM` | No | Default: `nTrust <hello@ntrust.ing>`. Must match a verified sender domain in Resend. |
-| `EMAIL_REPLY_TO` | No | Optional reply-to address (for example a founder inbox). |
+| `AGENTMAIL_API_KEY` | Yes (production) | AgentMail API key (`Authorization: Bearer …`). When missing, sign-up still succeeds and the server logs a warning. |
+| `AGENTMAIL_INBOX_ID` | No | Sending inbox (AgentMail inbox id, usually the inbox email). Default: `marvelus@agentmail.to`. |
+| `EMAIL_REPLY_TO` | No | Reply-to address on outbound mail. Default: `hello@ntrust.ing`. |
 
-Add these in Vercel for Production and Preview when you want emails enabled.
+Add these in Vercel for Production and Preview when you want emails enabled. Never commit the API key.
 
-## Resend domain setup for ntrust.ing
+## Setup
 
-1. In Resend, add and verify the domain `ntrust.ing`.
-2. Add the DNS records Resend shows for the domain:
+1. Create or reuse an AgentMail inbox (for example `marvelus@agentmail.to`) in the AgentMail dashboard.
+2. Create an API key with permission to send from that inbox.
+3. Set `AGENTMAIL_API_KEY`, and optionally `AGENTMAIL_INBOX_ID` / `EMAIL_REPLY_TO`, in Vercel.
+4. Deploy. New waitlist sign-ups receive the tester or brand template.
 
-### SPF (TXT on the root or mail subdomain)
+### Custom domain later (ntrust.ing)
 
-Resend provides a TXT record so receiving servers can authorize Resend to send for your domain. Publish exactly what the Resend dashboard lists (commonly includes `include:amazonses.com` or Resend's current include host).
+You can verify `ntrust.ing` in AgentMail and send from addresses on that domain later. That is mostly an AgentMail domain setup plus updating `AGENTMAIL_INBOX_ID` or the inbox address in AgentMail. No Resend or separate transactional DNS setup is required for the default AgentMail inbox.
 
-### DKIM (CNAME records)
+## API shape
 
-Resend issues one or more CNAME records for DKIM signing. Create each CNAME as shown in the dashboard and wait until Resend marks the domain verified.
+The app calls:
 
-### DMARC (recommended)
+`POST https://api.agentmail.to/v0/inboxes/{inbox_id}/messages/send`
 
-Add a TXT record at `_dmarc.ntrust.ing`, for example:
-
-```text
-v=DMARC1; p=none; rua=mailto:dmarc@ntrust.ing; adkim=s; aspf=s
-```
-
-Start with `p=none` while monitoring aggregate reports, then move to `quarantine` or `reject` when SPF and DKIM pass consistently.
-
-3. Set `EMAIL_FROM` to an address on the verified domain (default `hello@ntrust.ing`).
-4. Store `RESEND_API_KEY` in Vercel environment variables (never commit it).
+with JSON `{ to, subject, text, html, reply_to }`. See [AgentMail send message docs](https://docs.agentmail.to/api-reference/inboxes/messages/send).
 
 ## Unsubscribe
 
@@ -59,4 +52,4 @@ Outputs under `tmp/email-preview/`.
 
 ## Not Formspree
 
-The waitlist is stored in Postgres (Neon) through `src/lib/waitlist-persist.ts`. It is not connected to Formspree. An optional `WAITLIST_WEBHOOK_URL` can mirror sign-ups to another system, but email is sent only from this app via Resend.
+The waitlist is stored in Postgres (Neon) through `src/lib/waitlist-persist.ts`. It is not connected to Formspree. An optional `WAITLIST_WEBHOOK_URL` can mirror sign-ups to another system, but email is sent only from this app via AgentMail.
