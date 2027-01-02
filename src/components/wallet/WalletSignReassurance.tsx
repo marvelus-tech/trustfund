@@ -32,18 +32,27 @@ const SIGN_POINTS = [
   { Icon: Lock, label: "No access to your funds" },
 ] as const;
 
-/** Shown immediately before the user taps sign / verify in the wallet extension. */
-export function WalletSignExplainer({ className = "" }: WalletSignReassuranceProps) {
+type WalletSignExplainerProps = WalletSignReassuranceProps & {
+  /** Stacked rows (sign-in card) vs responsive grid (marketing forms). */
+  layout?: "rows" | "grid";
+};
+
+/** What wallet message signing does (not a chain transaction). */
+export function WalletSignExplainer({ className = "", layout = "grid" }: WalletSignExplainerProps) {
+  const listClass =
+    layout === "rows"
+      ? `flex flex-col gap-2 ${className}`.trim()
+      : `grid grid-cols-1 gap-2 sm:grid-cols-3 ${className}`.trim();
+
+  const itemClass =
+    layout === "rows"
+      ? "flex items-center gap-3 rounded-[2px] border border-tf-border/80 bg-tf-band/60 px-3 py-2.5 text-left text-sm font-medium text-tf-ink-2"
+      : "flex items-center gap-2 rounded-[2px] border border-tf-border/80 bg-tf-band/80 px-3 py-2.5 text-sm font-medium text-tf-ink-2";
+
   return (
-    <ul
-      className={`grid grid-cols-1 gap-2 sm:grid-cols-3 ${className}`.trim()}
-      aria-label="What wallet signing does"
-    >
+    <ul className={listClass} aria-label="What wallet signing does">
       {SIGN_POINTS.map(({ Icon, label }) => (
-        <li
-          key={label}
-          className="flex items-center gap-2 rounded-[2px] border border-tf-border/80 bg-tf-band/80 px-3 py-2.5 text-sm font-medium text-tf-ink-2"
-        >
+        <li key={label} className={itemClass}>
           <span
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] bg-tf-surface text-tf-accent"
             aria-hidden
