@@ -37,7 +37,7 @@ export type QuoteResult = {
   notes?: string[];
 };
 
-const INCLUDES = [
+export const QUOTE_INCLUDES = [
   "Vetted Solana users matched to your screener",
   "Screen and voice recordings per session",
   "Pinned friction moments for review",
@@ -102,7 +102,7 @@ export function quoteStudyBudget(raw: QuoteInput = {}): QuoteResult {
     session_minutes: depthSessionMinutes(depth.value),
     lines,
     total_usdc: perLine,
-    includes: INCLUDES,
+    includes: QUOTE_INCLUDES,
     refund_note: "Unused or rejected slots are refunded in USDC per study rules.",
     founding_note: founding ? FOUNDING_NOTE : undefined,
     notes: notes.length ? notes : undefined,

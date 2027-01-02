@@ -27,12 +27,12 @@ const body = `# nTrust
 - MCP endpoint: ${SITE_URL}/api/mcp
 - MCP discovery: ${SITE_URL}/.well-known/mcp.json
 
-## Test script templates
+## Test script templates (remote usability scripts with planner handoff)
 
-- DEX swap: ${SITE_URL}/templates/dex-swap-test-script
-- Wallet onboarding: ${SITE_URL}/templates/wallet-onboarding-test-script
-- Blink: ${SITE_URL}/templates/blink-test-script
-- Perps: ${SITE_URL}/templates/perps-test-script
+- DEX swap usability test script: ${SITE_URL}/templates/dex-swap-test-script
+- Crypto wallet onboarding usability testing script: ${SITE_URL}/templates/wallet-onboarding-test-script
+- Solana Blink usability test script: ${SITE_URL}/templates/blink-test-script
+- Perps UX usability testing script: ${SITE_URL}/templates/perps-test-script
 
 ## Waitlist
 

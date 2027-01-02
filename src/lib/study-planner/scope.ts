@@ -11,7 +11,11 @@ import {
   type UserSegment,
 } from "./enums";
 import { buildScopeId } from "./scope-id";
+import { screenerForUserSegment } from "./screener";
 import { recommendedSampleSize, resolveTemplate } from "./templates";
+
+export const STUDY_SESSION_METHOD =
+  "Unmoderated remote session in a desktop browser with screen and voice recording.";
 
 export type ScopeInput = {
   product_type?: unknown;
@@ -70,10 +74,9 @@ export function scopeSolanaStudy(raw: ScopeInput = {}): ScopeResult {
   return {
     study_title: template.title,
     objective: template.objective,
-    method:
-      "Unmoderated remote session in desktop Chrome with screen and voice recording.",
+    method: STUDY_SESSION_METHOD,
     tasks,
-    screener_criteria: template.screener,
+    screener_criteria: screenerForUserSegment(template.screener, segment.value),
     recommended_sample_size: sample,
     session_minutes: 15,
     turnaround: "Results within 48 hours of study launch.",

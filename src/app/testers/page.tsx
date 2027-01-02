@@ -108,14 +108,16 @@ export default function TestersLandingPage() {
             </h2>
             <p className="text-lg text-tf-ink-2">{copy.whatYouTest.body}</p>
           </div>
-          <ul className="space-y-4">
-            {copy.whatYouTest.categories.map((cat) => (
-              <li key={cat.title} className="ledger-card p-5 sm:p-6">
-                <h3 className="text-base font-semibold text-tf-ink">{cat.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-tf-ink-2">{cat.body}</p>
-              </li>
-            ))}
-          </ul>
+          <div className="tf-panel-raised divide-y divide-tf-line-on-white">
+            <ul className="list-none">
+              {copy.whatYouTest.categories.map((cat) => (
+                <li key={cat.title} className="p-5 sm:p-6">
+                  <h3 className="text-base font-medium text-tf-ink">{cat.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-tf-ink-2">{cat.body}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </LedgerFrame>
       </section>
 

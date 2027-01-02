@@ -101,7 +101,8 @@ export function WaitlistForm({
     const { whatToTest: prefill, handoff } = buildWaitlistPrefillFromSearchParams(searchParams);
     if (prefill) {
       setWhatToTest((prev) => (prev.trim() ? prev : prefill));
-      if (fromQuery === "brand" || searchParams.get("src") === "chatgpt") {
+      const srcParam = searchParams.get("src");
+      if (fromQuery === "brand" || srcParam === "chatgpt" || srcParam === "study-planner") {
         setSegment("brand");
         setFormRevealed(true);
       }
@@ -175,6 +176,7 @@ export function WaitlistForm({
             if (variant === "testers") return "testers-landing";
             const src = searchParams.get("src")?.trim() ?? "";
             if (src === "chatgpt") return "chatgpt-study-planner";
+            if (src === "study-planner") return "study-planner-web";
             if (src) return src.slice(0, 80);
             if (handoffMeta.scopeId) return "study-planner-handoff";
             return "prelaunch-home";
