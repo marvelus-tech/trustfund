@@ -15,37 +15,32 @@ export function isLiveMode(): boolean {
   return getLaunchMode() === "live";
 }
 
-const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
+/** Official launch instant when `NEXT_PUBLIC_LAUNCH_AT` is unset (15 Jan 2027, 20:30 AEDT). */
+export const DEFAULT_LAUNCH_AT_ISO = "2027-01-15T09:30:00.000Z";
 
-function buildTimestampMs(): number | null {
-  const raw = process.env.NEXT_PUBLIC_BUILD_TIMESTAMP?.trim();
-  if (!raw) return null;
-  const ms = Date.parse(raw);
-  return Number.isNaN(ms) ? null : ms;
-}
-
-/** Parsed launch instant (UTC ISO in env). Invalid/missing → 14 days after build time. */
-export function getLaunchAt(): Date | null {
+/** Parsed launch instant (UTC ISO in env). Invalid/missing → {@link DEFAULT_LAUNCH_AT_ISO}. */
+export function getLaunchAt(): Date {
   const raw = process.env.NEXT_PUBLIC_LAUNCH_AT?.trim();
   if (raw) {
     const ms = Date.parse(raw);
     if (!Number.isNaN(ms)) return new Date(ms);
   }
-  const buildMs = buildTimestampMs();
-  if (buildMs === null) return null;
-  return new Date(buildMs + FOURTEEN_DAYS_MS);
+  return new Date(DEFAULT_LAUNCH_AT_ISO);
 }
 
-/** True when launch target is inferred from build time, not explicit env. */
-export function isLaunchAtBuildDefault(): boolean {
+/** True when launch target comes from explicit env, not the built-in default. */
+export function isLaunchAtExplicitEnv(): boolean {
   const raw = process.env.NEXT_PUBLIC_LAUNCH_AT?.trim();
-  if (raw && !Number.isNaN(Date.parse(raw))) return false;
-  return buildTimestampMs() !== null;
+  return Boolean(raw && !Number.isNaN(Date.parse(raw)));
 }
 
-export function getLaunchAtIso(): string | null {
-  const at = getLaunchAt();
-  return at ? at.toISOString() : null;
+/** @deprecated Use {@link isLaunchAtExplicitEnv}; build-time +14d fallback removed. */
+export function isLaunchAtBuildDefault(): boolean {
+  return !isLaunchAtExplicitEnv();
+}
+
+export function getLaunchAtIso(): string {
+  return getLaunchAt().toISOString();
 }
 
 export type LaunchStatus = {
@@ -58,10 +53,7 @@ export type LaunchStatus = {
 export function getLaunchStatus(now = Date.now()): LaunchStatus {
   const mode = getLaunchMode();
   const launchAt = getLaunchAt();
-  const launchAtIso = launchAt?.toISOString() ?? null;
-  if (!launchAt) {
-    return { mode, launchAt: launchAtIso, launched: false, secondsUntilLaunch: null };
-  }
+  const launchAtIso = launchAt.toISOString();
   const deltaMs = launchAt.getTime() - now;
   const launched = deltaMs <= 0;
   return {
