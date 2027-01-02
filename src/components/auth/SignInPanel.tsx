@@ -6,10 +6,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 
 import { WalletSignIn } from "@/components/auth/WalletSignIn";
-import {
-  WalletConnectReassurance,
-  WalletSignExplainer,
-} from "@/components/wallet/WalletSignReassurance";
+import { WalletSignEducation } from "@/components/wallet/WalletSignReassurance";
 import { APP_WALLET_NETWORK, clusterHumanLabel } from "@/lib/wallet-cluster";
 
 function shortAddress(address: string): string {
@@ -66,18 +63,13 @@ export function SignInPanel({ nextPath }: { nextPath?: string }) {
 
   return (
     <SignInCard>
-      <header className="space-y-2 text-center">
+      <header className="text-center">
         <h1 className="text-2xl font-semibold tracking-tight text-tf-ink">Sign in with your wallet</h1>
-        <p className="text-sm text-tf-muted">One message to prove ownership. No on-chain transaction.</p>
       </header>
 
-      <WalletSignExplainer layout="rows" className="mt-8" />
+      <WalletSignEducation className="mt-6" context="sign-in" />
 
-      <div className="mt-6">
-        <WalletConnectReassurance className="text-left" />
-      </div>
-
-      <div className="mt-8 space-y-3">
+      <div className="mt-6 space-y-3">
         {wrongNetwork ? (
           <div
             role="alert"

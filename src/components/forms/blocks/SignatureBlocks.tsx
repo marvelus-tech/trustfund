@@ -5,10 +5,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import bs58 from "bs58";
 
-import {
-  WalletConnectReassurance,
-  WalletSignExplainer,
-} from "@/components/wallet/WalletSignReassurance";
+import { WalletSignEducation } from "@/components/wallet/WalletSignReassurance";
 import type { FormBlock } from "@/lib/forms/schema";
 
 export type RunnerContext = {
@@ -287,14 +284,13 @@ export function WalletProofView({
   return (
     <div className="space-y-3">
       {block.body ? <p className="text-tf-ink-2">{block.body}</p> : null}
-      <WalletConnectReassurance />
+      <WalletSignEducation context="message" />
       {needsWallet && state.passed !== true ? (
         <div className="rounded-xl border border-tf-line bg-tf-band p-3">
           <p className="mb-2 text-sm text-tf-ink-2">Connect a Solana wallet to continue.</p>
           <WalletMultiButton className="wallet-adapter-button-trigger !h-11 !w-full !bg-tf-surface !text-tf-ink focus-tf" />
         </div>
       ) : null}
-      {!needsWallet && state.passed !== true ? <WalletSignExplainer /> : null}
       <button
         type="button"
         className="tf-btn-primary focus-tf"

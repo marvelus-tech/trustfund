@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { WalletSignIn } from "@/components/auth/WalletSignIn";
 import { WalletConnectPanel } from "@/components/wallet/WalletConnectPanel";
-import { WalletConnectReassurance } from "@/components/wallet/WalletSignReassurance";
+import { WalletSignEducation } from "@/components/wallet/WalletSignReassurance";
 import { isWaitlistMode } from "@/lib/launch";
 import { mainnetPayoutDisclosure } from "@/lib/marketing/payout-honesty";
 
@@ -35,7 +35,7 @@ export function PersonaConnectCta({ persona }: PersonaConnectCtaProps) {
         </p>
         {disclosure ? <p className="text-xs text-tf-tertiary">{disclosure}</p> : null}
       </div>
-      <WalletConnectReassurance />
+      <WalletSignEducation context="sign-in" />
       <WalletConnectPanel variant="full" />
       <WalletSignIn />
       <p className="text-center text-xs text-tf-tertiary">

@@ -5,7 +5,6 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import bs58 from "bs58";
 
-import { WalletSignExplainer } from "@/components/wallet/WalletSignReassurance";
 import { validateNextPath } from "@/lib/sign-in";
 
 type WalletSignInProps = {
@@ -85,7 +84,6 @@ export function WalletSignIn({
       {showConnect ? (
         <WalletMultiButton className="wallet-adapter-button-trigger !h-11 !w-full" />
       ) : null}
-      {showConnect && connected ? <WalletSignExplainer /> : null}
       {connected ? (
         <button
           type="button"
