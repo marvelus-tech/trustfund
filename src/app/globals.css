@@ -271,8 +271,27 @@ body {
 
   .tf-panel-raised {
     border-radius: var(--tf-radius-card);
-    background: var(--tf-bg);
-    box-shadow: var(--tf-shadow-1);
+    background: #ffffff;
+    box-shadow:
+      0 1px 2px rgba(17, 20, 24, 0.05),
+      0 6px 18px -6px rgba(17, 20, 24, 0.1);
+  }
+
+  .tf-panel-inset {
+    border-radius: var(--tf-radius-card);
+    background: var(--tf-band);
+    border: 1px solid var(--tf-line-on-white);
+  }
+
+  .tf-guide-row {
+    display: flex;
+    gap: 1rem;
+    padding: 1.125rem 1.25rem;
+    transition: background-color 150ms ease;
+  }
+
+  .tf-guide-row:hover {
+    background: var(--tf-paper);
   }
 
   .tf-hub-card {
@@ -342,6 +361,7 @@ body {
 
   .tf-progress-track {
     height: 5px;
+    border-radius: 0;
     background: var(--tf-line);
     overflow: hidden;
   }
@@ -540,7 +560,6 @@ section[aria-labelledby="home-hero-heading"] .focus-tf:focus-visible {
 
 /* Study Ledger · waitlist marketing */
 body.ledger-waitlist {
-  --tf-bg: var(--tf-paper);
   --tf-text: var(--tf-ink);
   --tf-muted: var(--tf-ink-2);
   --tf-tertiary: var(--tf-ink-3);
@@ -621,10 +640,10 @@ body.ledger-waitlist {
 
 .ledger-waitlist-card {
   border-radius: var(--tf-radius-card);
-  background: var(--tf-surface);
+  background: #ffffff;
   padding: 1.25rem 1.5rem 1.25rem;
-  border: 1px solid var(--tf-line-on-white);
-  box-shadow: var(--tf-shadow-1);
+  border: 0;
+  box-shadow: none;
 }
 
 .ledger-waitlist-fieldset {
@@ -674,9 +693,9 @@ body.ledger-waitlist {
 }
 
 .ledger-lbar--compact .ledger-lbar-eyebrow {
-  font-size: 0.5625rem;
+  font-size: 0.75rem;
   line-height: 1.35;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
 }
 
 .ledger-lbar--compact .ledger-lbar-cells {
@@ -694,8 +713,8 @@ body.ledger-waitlist {
 }
 
 .ledger-lbar--compact .ledger-lbar-cell span {
-  font-size: 0.5625rem;
-  letter-spacing: 0.07em;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
 }
 
 @media (min-width: 640px) {
@@ -779,27 +798,10 @@ body.ledger-waitlist {
 .waitlist-role-tray {
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
-  padding: 0.875rem;
-  border-radius: 1rem;
-  background-color: #e6e1d8;
-  background-image:
-    repeating-linear-gradient(
-      90deg,
-      rgba(17, 20, 24, 0.045) 0,
-      rgba(17, 20, 24, 0.045) 1px,
-      transparent 1px,
-      transparent 5px
-    ),
-  repeating-linear-gradient(
-    0deg,
-    rgba(255, 255, 255, 0.14) 0,
-    transparent 2px,
-    transparent 6px
-  );
-  box-shadow:
-    inset 0 1px 2px rgba(17, 20, 24, 0.06),
-    inset 0 0 0 1px rgba(17, 20, 24, 0.05);
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: var(--tf-radius-card);
+  background: var(--tf-band);
 }
 
 .waitlist-role-card-wrap {
@@ -875,12 +877,10 @@ body.ledger-waitlist {
 
 .waitlist-role-title {
   display: block;
-  font-family: var(--font-instrument-serif), var(--font-serif), ui-serif, Georgia, serif;
-  font-style: italic;
-  font-size: 1.35rem;
-  font-weight: 400;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
   color: var(--tf-ink);
 }
 

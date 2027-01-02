@@ -7,9 +7,10 @@ import { useCallback, useState } from "react";
 type Props = {
   script: string;
   plannerHref: string;
+  compact?: boolean;
 };
 
-export function TemplateScriptActions({ script, plannerHref }: Props) {
+export function TemplateScriptActions({ script, plannerHref, compact = false }: Props) {
   const [copied, setCopied] = useState(false);
 
   const onCopy = useCallback(async () => {
@@ -29,7 +30,7 @@ export function TemplateScriptActions({ script, plannerHref }: Props) {
         {copied ? "Copied" : "Copy script"}
       </button>
       <Link href={plannerHref} className="tf-btn-primary inline-flex justify-center px-5">
-        Open study planner for this flow
+        {compact ? "Scope in study planner" : "Open study planner for this flow"}
       </Link>
     </div>
   );

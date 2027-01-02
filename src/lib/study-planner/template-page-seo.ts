@@ -21,11 +21,11 @@ export const TEMPLATE_SEO: Record<string, SeoBlock> = {
 
 function dexBlock(): SeoBlock {
   return {
-    seoTitle: "DEX Swap Usability Test Script for Solana | nTrust",
+    seoTitle: "DEX UX Audit: DeFi User Testing Script for Solana Swaps | nTrust",
     metaDescription:
-      "Use this DEX swap usability test script to run a remote Solana swap study: recruit active traders, watch fee and price-impact steps, and scope tasks in the study planner.",
-    primaryKeyword: "dex swap usability test script",
-    headline: "How do you run a DEX swap usability test on Solana?",
+      "Run a DEX UX audit with real Solana traders: remote DeFi user testing tasks for swap flows, fees, and price impact, plus a study planner handoff.",
+    primaryKeyword: "DEX UX audit",
+    headline: "How do you run DeFi user testing on a Solana DEX swap?",
     hubTeaser: "Remote swap flow script with tasks for price impact, wallet sign, and post-trade verification.",
     directAnswer:
       "Run five unmoderated remote sessions with Solana users who already swap on a DEX. Give one capped swap goal, ask them to read fees and price impact aloud before signing, and record desktop browser, screen, and voice. Tag drop-offs at token pick, review panel, and wallet approval.",
@@ -144,11 +144,11 @@ function dexFaq(): TemplateFaq[] {
 
 function walletBlock(): SeoBlock {
   return {
-    seoTitle: "Crypto Wallet Onboarding Usability Test Script | nTrust",
+    seoTitle: "Crypto Wallet User Testing: Web3 Onboarding Script | nTrust",
     metaDescription:
-      "Crypto wallet onboarding usability testing script for Solana products: connect, fund, first sign, and settings tasks plus recruitment and study planner scope.",
-    primaryKeyword: "crypto wallet onboarding usability testing",
-    headline: "How do you test crypto wallet onboarding with real users?",
+      "Crypto wallet user testing script for web3 onboarding on Solana: connect, fund, first sign, and settings tasks with recruitment and study planner scope.",
+    primaryKeyword: "crypto wallet user testing",
+    headline: "How do you run web3 usability testing on wallet onboarding?",
     hubTeaser: "Connect, fund, and first-sign tasks for Solana wallet journeys without seed phrases on camera.",
     directAnswer:
       "Run five remote sessions segmented by newcomer versus returning Solana users. Tasks cover connect, fund or receive test funds, first approval, and finding settings, with think-aloud on every wallet popup. Never record seed phrases; use devnet or capped amounts and screen plus voice capture on desktop.",
@@ -266,11 +266,11 @@ function walletFaq(): TemplateFaq[] {
 
 function blinkBlock(): SeoBlock {
   return {
-    seoTitle: "Solana Blink Usability Test Script | nTrust",
+    seoTitle: "Solana Actions User Testing: Blink Preview & Sign Script | nTrust",
     metaDescription:
-      "Solana Blink usability test script for action links: preview comprehension, wallet confirm, and outcome checks. Not an API checklist; built for user testing before you share URLs.",
-    primaryKeyword: "solana blink usability test script",
-    headline: "How do you usability test a Solana Blink or Action link?",
+      "Solana Actions user testing for Blink links: preview comprehension, wallet confirm, and outcome checks. Built for crypto user testing before you share URLs, not API QA.",
+    primaryKeyword: "Solana Actions user testing",
+    headline: "How do you user-test a Solana Action or Blink link before launch?",
     hubTeaser: "User test for action link previews, amounts, and wallet confirmations before you share URLs.",
     directAnswer:
       "Give testers the exact Blink URL you will ship. Before connect, ask what they think will happen on chain. Record desktop browser, screen, and voice while they read the preview, sign, and verify wallet activity. This is user comprehension testing, not a substitute for endpoint or CORS QA.",
@@ -389,11 +389,11 @@ function blinkFaq(): TemplateFaq[] {
 
 function perpsBlock(): SeoBlock {
   return {
-    seoTitle: "Perps UX Usability Test Script for Solana | nTrust",
+    seoTitle: "DeFi Trading UX Testing: Perpetuals Order Entry Script | nTrust",
     metaDescription:
-      "Perps UX usability testing script: order entry, margin and liquidation copy, and position exit tasks for Solana perpetuals with experienced traders.",
-    primaryKeyword: "perps ux usability testing",
-    headline: "How do you usability test perps order entry?",
+      "DeFi trading UX testing script for Solana perpetuals: order entry, margin and liquidation copy, and exit tasks with experienced traders.",
+    primaryKeyword: "DeFi trading UX testing",
+    headline: "How do you run DeFi trading UX testing on a perps order flow?",
     hubTeaser: "Order entry, risk labels, and position exit tasks for perpetuals on Solana.",
     directAnswer:
       "Run five to ten remote sessions with traders who used perps or leveraged spot before. Tasks cover sizing, reading margin and liquidation warnings aloud, submit, locating the position, and closing with in-product controls. Use small test size and record desktop browser, screen, and voice.",

@@ -44,22 +44,26 @@ export default function GuidesHubPage() {
   return (
     <div className="prelaunch-ledger -mx-0 pb-10">
       <JsonLd data={jsonLd} />
-      <LedgerFrame className="space-y-12 py-8 md:py-12">
-        <header className="mx-auto max-w-[68ch] space-y-3">
+      <LedgerFrame className="space-y-10 py-8 md:space-y-12 md:py-12">
+        <header className="max-w-2xl space-y-3">
           <h1 className="guide-title">Guides for Solana teams</h1>
           <p className="guide-hub-intro text-pretty text-lg text-tf-ink-2">{GUIDES_HUB_META.intro}</p>
         </header>
 
         {featured ? (
-          <section aria-labelledby="featured-guide" className="tf-panel-outer">
-            <div className="grid gap-3 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-              <div className="relative min-h-[12rem] overflow-hidden bg-tf-band" style={{ borderRadius: "var(--tf-radius-card)" }}>
+          <section aria-labelledby="featured-guide" className="tf-panel-outer p-2.5">
+            <div className="grid gap-2.5 lg:grid-cols-2">
+              <div
+                className="relative min-h-[14rem] overflow-hidden lg:min-h-[18rem]"
+                style={{ borderRadius: "var(--tf-radius-card)" }}
+              >
                 <Image
                   src="/marketing/brand/stage-watch-sessions.jpg"
-                  alt=""
+                  alt="Product lead reviewing Solana user testing session recordings on a desktop monitor"
                   fill
+                  priority
                   className="object-cover"
-                  sizes="(max-width: 768px) 100vw, 560px"
+                  sizes="(max-width: 1024px) 100vw, 560px"
                 />
               </div>
               <div className="tf-panel-raised flex flex-col justify-center gap-4 p-6 md:p-8">
@@ -94,7 +98,7 @@ function TemplateSection({ cards }: { cards: typeof GUIDE_HUB_CARDS }) {
       <h2 className="text-xl font-medium tracking-[-0.02em] text-tf-ink">Script templates</h2>
       <p className="max-w-[68ch] text-pretty text-[0.9375rem] leading-relaxed text-tf-ink-2">
         Copy-ready remote scripts for high-risk Solana flows. Each page includes recruitment guidance, task watch points,
-        an overview diagram, and a handoff into the study planner.
+        a flow diagram, and a handoff into the study planner.
       </p>
       <ul className="grid list-none gap-3 sm:grid-cols-2">
         {cards.map((card) => (
@@ -118,13 +122,23 @@ function GuideSection({
   return (
     <section className="space-y-4">
       <h2 className="text-xl font-medium tracking-[-0.02em] text-tf-ink">{title}</h2>
-      <ul className="grid list-none gap-3 sm:grid-cols-2">
-        {cards.map((card) => (
-          <li key={card.href}>
-            <GuideHubCard card={card} quietIcon />
-          </li>
-        ))}
-      </ul>
+      <div className="tf-panel-outer p-2">
+        <ul className="tf-panel-raised list-none divide-y divide-tf-line-on-white">
+          {cards.map((card) => (
+            <li key={card.href}>
+              <GuideHubRow card={card} />
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
+  );
+}
+
+function GuideHubRow({ card }: { card: (typeof GUIDE_HUB_CARDS)[number] }) {
+  return (
+    <Link href={card.href} className="tf-guide-row group block focus-tf">
+      <GuideHubCard card={card} quietIcon variant="row" />
+    </Link>
   );
 }

@@ -18,7 +18,7 @@ export default async function SignInPage({ searchParams }: PageProps) {
   const { next } = await searchParams;
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col items-center px-6 py-10 sm:py-14">
+    <div className="mx-auto flex w-full max-w-xl flex-col items-center bg-tf-paper px-6 py-10 sm:py-14">
       <div className="tf-panel-outer w-full p-2.5">
         <SignInPanel nextPath={next} />
       </div>

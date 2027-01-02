@@ -35,7 +35,7 @@ export default async function TemplateScriptPage({ params }: Props) {
   return (
     <div className="prelaunch-ledger -mx-0 pb-10">
       <JsonLd data={templatePageJsonLd(content)} />
-      <LedgerFrame className="max-w-3xl py-8 md:py-10">
+      <LedgerFrame className="max-w-[72rem] py-8 md:py-10">
         <TemplateScriptView content={content} />
       </LedgerFrame>
     </div>

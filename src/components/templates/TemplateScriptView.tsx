@@ -7,8 +7,8 @@ import { TemplateScriptActions } from "./TemplateScriptActions";
 
 export function TemplateScriptView({ content }: { content: TemplatePageContent }) {
   return (
-    <article className="space-y-12">
-      <header className="space-y-5">
+    <article className="space-y-10 md:space-y-12">
+      <header className="space-y-4">
         <p className="text-sm text-tf-ink-3">
           <Link href="/guides" className="text-tf-accent-dim hover:underline focus-tf">
             Guides
@@ -18,35 +18,46 @@ export function TemplateScriptView({ content }: { content: TemplatePageContent }
             Script templates
           </Link>
         </p>
-        <h1 className="ledger-display-h1 text-pretty">{content.headline}</h1>
-        <p className="max-w-[70ch] border-l-2 border-tf-accent-soft pl-4 text-[1.0625rem] leading-relaxed text-tf-ink">
-          {content.directAnswer}
-        </p>
-        <p className="max-w-[68ch] text-lg leading-relaxed text-tf-ink-2">{content.problem}</p>
-        <ul className="grid max-w-3xl gap-2 text-[0.9375rem] leading-relaxed text-tf-ink-2">
-          {content.benefits.map((b) => (
-            <li key={b} className="border-l-2 border-tf-line pl-3">
-              {b}
-            </li>
-          ))}
-        </ul>
+        <h1 className="max-w-[20ch] text-pretty text-3xl font-medium tracking-[-0.03em] text-tf-ink md:text-[2.75rem] md:leading-[1.08]">
+          {content.headline}
+        </h1>
       </header>
 
-      <h2 className="sr-only">Flow map for this script</h2>
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,280px)] lg:items-start">
-        <TemplateFlowDiagram id={content.diagram} />
-        <aside
-          className="border border-tf-line-on-white bg-white p-5"
-          style={{ borderRadius: "var(--tf-radius-card)" }}
-        >
-          <h2 className="text-base font-medium text-tf-ink">Who to recruit</h2>
-          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-tf-ink-2">
-            {content.recruit.map((r) => (
-              <li key={r}>{r}</li>
+      <section className="tf-panel-outer grid gap-2.5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start">
+        <div className="tf-panel-raised space-y-4 p-5 md:p-6">
+          <h2 className="text-lg font-medium text-tf-ink">Why run this study now?</h2>
+          <p className="text-[1.0625rem] leading-relaxed text-tf-ink-2">{content.problem}</p>
+          <ul className="space-y-2 text-[0.9375rem] leading-relaxed text-tf-ink">
+            {content.benefits.map((b) => (
+              <li key={b} className="flex gap-2 border-l-2 border-tf-accent-soft pl-3">
+                {b}
+              </li>
             ))}
           </ul>
-          <h3 className="mt-5 text-sm font-medium text-tf-ink">Sample size</h3>
-          <p className="mt-2 text-sm leading-relaxed text-tf-ink-2">{content.sampleSize}</p>
+        </div>
+        <div className="flex flex-col gap-4">
+          <blockquote className="tf-panel-raised border-l-4 border-tf-accent p-5 text-[1.0625rem] leading-relaxed text-tf-ink">
+            {content.directAnswer}
+          </blockquote>
+          <TemplateScriptActions script={content.script} plannerHref={content.plannerHref} compact />
+        </div>
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] lg:items-start">
+        <TemplateFlowDiagram id={content.diagram} className="h-full" />
+        <aside className="tf-panel-raised space-y-5 p-5">
+          <div>
+            <h2 className="text-base font-medium text-tf-ink">Who to recruit</h2>
+            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-tf-ink-2">
+              {content.recruit.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-sm font-medium text-tf-ink">Sample size</h3>
+            <p className="mt-2 text-sm leading-relaxed text-tf-ink-2">{content.sampleSize}</p>
+          </div>
         </aside>
       </div>
 

@@ -171,7 +171,7 @@ export default function TestersLandingPage() {
           <p className="mx-auto max-w-xl text-lg text-tf-ink-2">{copy.finalCta.body}</p>
           <Link
             href="#waitlist"
-            className="waitlist-cta-pill mx-auto inline-flex w-auto max-w-full px-8 focus-tf"
+            className="tf-btn-primary mx-auto inline-flex w-auto max-w-full px-8 focus-tf"
           >
             {copy.hero.waitlistTitle}
           </Link>

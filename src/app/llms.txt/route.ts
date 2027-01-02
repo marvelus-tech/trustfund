@@ -3,7 +3,7 @@ import { SITE_URL } from "@/lib/site";
 
 const body = `# nTrust
 
-> nTrust runs USDC-backed remote usability studies on Solana. Brands fund isolated vaults; vetted Solana users record desktop Chrome sessions.
+> nTrust runs USDC-backed remote usability studies on Solana. Brands fund isolated vaults; vetted Solana users record desktop browser sessions.
 
 ## Teams (pricing and workflow)
 
@@ -29,10 +29,10 @@ const body = `# nTrust
 
 ## Test script templates (remote usability scripts with planner handoff)
 
-- DEX swap usability test script: ${SITE_URL}/templates/dex-swap-test-script
-- Crypto wallet onboarding usability testing script: ${SITE_URL}/templates/wallet-onboarding-test-script
-- Solana Blink usability test script: ${SITE_URL}/templates/blink-test-script
-- Perps UX usability testing script: ${SITE_URL}/templates/perps-test-script
+- DEX UX audit / DeFi user testing script: ${SITE_URL}/templates/dex-swap-test-script
+- Crypto wallet user testing / web3 onboarding script: ${SITE_URL}/templates/wallet-onboarding-test-script
+- Solana Actions user testing (Blink) script: ${SITE_URL}/templates/blink-test-script
+- DeFi trading UX testing (perps) script: ${SITE_URL}/templates/perps-test-script
 
 ## Waitlist
 

@@ -116,7 +116,7 @@ export function SignInPanel({ nextPath }: { nextPath?: string }) {
           <button
             type="button"
             onClick={() => setVisible(true)}
-            className="ledger-btn-ink focus-tf w-full"
+            className="tf-btn-primary focus-tf w-full"
           >
             Connect wallet
           </button>

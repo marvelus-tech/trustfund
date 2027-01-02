@@ -6,7 +6,6 @@ import {
   ChartCandlestick,
   Check,
   ChevronDown,
-  ClipboardList,
   Copy,
   CreditCard,
   Image,
@@ -147,58 +146,55 @@ export function StudyPlannerPanel() {
   }, [scope]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <StudyPlannerWebMcp />
-      <div className="tf-panel-outer grid gap-2.5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-stretch">
-        <div className="flex flex-col px-3 py-4 md:px-4">
-          <h2 className="text-[1.375rem] font-medium tracking-[-0.02em] text-tf-ink">Scope</h2>
-          <div className="mt-5 space-y-5">
-            <ProductSelect value={productType} onChange={setProductType} />
-            <Field label="Goal">
-              <ChipGroup
-                options={STUDY_GOALS.map((g) => ({ value: g, label: GOAL_LABELS[g] }))}
+      <div ref={resultRef} className="tf-panel-outer flex flex-col gap-2.5 p-2.5">
+        <div className="grid gap-2.5 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:items-start">
+          <div className="flex flex-col px-2 py-3 md:px-3">
+            <h2 className="text-lg font-medium tracking-[-0.02em] text-tf-ink">Scope</h2>
+            <div className="mt-4 space-y-4">
+              <ProductSelect value={productType} onChange={setProductType} />
+              <LabeledSelect
+                label="Goal"
                 value={goal}
+                options={STUDY_GOALS.map((g) => ({ value: g, label: GOAL_LABELS[g] }))}
                 onChange={(v) => setGoal(v as StudyGoal)}
               />
-            </Field>
-            <Field label="Who should test">
-              <Segmented
-                options={USER_SEGMENTS.map((s) => ({ value: s, label: SEGMENT_LABELS[s] }))}
+              <LabeledSelect
+                label="Who should test"
                 value={userSegment}
+                options={USER_SEGMENTS.map((s) => ({ value: s, label: SEGMENT_LABELS[s] }))}
                 onChange={(v) => setUserSegment(v as UserSegment)}
               />
-            </Field>
+              <Field label="Testers">
+                <TesterStepper
+                  value={testerCount}
+                  onChange={setTesterCount}
+                  quickPicks={QUICK_COUNTS}
+                />
+                {showRecommendHint ? (
+                  <p className="mt-2 text-sm text-tf-ink-3">
+                    Recommended: {recommended}.{" "}
+                    <button
+                      type="button"
+                      className="text-tf-accent-dim underline decoration-1 underline-offset-2 focus-tf"
+                      onClick={() => setTesterCount(recommended)}
+                    >
+                      Use {recommended}
+                    </button>
+                  </p>
+                ) : null}
+              </Field>
+            </div>
+            <IncludedList className="mt-5 border-t border-tf-line pt-4" />
+            <p className="mt-4">
+              <Link href="/guides/solana-user-testing" className="tf-btn-ghost-link text-sm">
+                Read the Solana user testing guide
+              </Link>
+            </p>
           </div>
-          <hr className="my-6 border-0 border-t border-tf-line" />
-          <Field label="Testers">
-            <TesterStepper
-              value={testerCount}
-              onChange={setTesterCount}
-              quickPicks={QUICK_COUNTS}
-            />
-            {showRecommendHint ? (
-              <p className="mt-2 text-sm text-tf-ink-3">
-                Recommended for this study: {recommended}.{" "}
-                <button
-                  type="button"
-                  className="text-tf-accent-dim underline decoration-1 underline-offset-2 focus-tf"
-                  onClick={() => setTesterCount(recommended)}
-                >
-                  Use {recommended}
-                </button>
-              </p>
-            ) : null}
-          </Field>
-          <IncludedList className="mt-6 border-t border-tf-line pt-5" />
-          <p className="mt-auto pt-6">
-            <Link href="/guides/solana-user-testing" className="tf-btn-ghost-link">
-              Read the Solana user testing guide
-            </Link>
-          </p>
-        </div>
 
-        <div className="flex min-w-0 flex-col gap-2 lg:sticky lg:top-20 lg:self-start">
-          <div ref={resultRef} className="tf-panel-raised flex flex-col p-5 md:p-7">
+          <div className="tf-panel-raised flex min-w-0 flex-col p-4 md:p-5">
             <StudyHead scope={scope} />
             <BriefTabs tab={briefTab} onTab={setBriefTab} scope={scope} />
             <BudgetSummary
@@ -209,23 +205,41 @@ export function StudyPlannerPanel() {
               packChoice={packChoice}
               onPackChoice={setPackChoice}
             />
-          </div>
-          <div className="flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between">
-            <button type="button" className="tf-btn-secondary gap-2 px-4" onClick={() => void copyPlan()}>
-              <Copy size={16} aria-hidden />
-              {copied ? "Copied" : "Copy study plan"}
-            </button>
-            <a href={handoff.url} className="tf-btn-primary inline-flex gap-2 px-5 sm:w-auto">
-              <span>
-                Continue on <span className="ml-1 inline-flex align-middle"><NTrustWordmark height={16} /></span>
-              </span>
-              <ArrowRight size={16} aria-hidden />
-            </a>
+            <PlannerActionRow
+              copied={copied}
+              onCopy={() => void copyPlan()}
+              handoffUrl={handoff.url}
+            />
           </div>
         </div>
       </div>
 
       <MobilePlannerBar total={total} onViewPlan={() => resultRef.current?.scrollIntoView({ behavior: "smooth" })} handoffUrl={handoff.url} />
+    </div>
+  );
+}
+
+function PlannerActionRow({
+  copied,
+  onCopy,
+  handoffUrl,
+}: {
+  copied: boolean;
+  onCopy: () => void;
+  handoffUrl: string;
+}) {
+  return (
+    <div className="mt-4 flex flex-col gap-3 border-t border-tf-line-on-white pt-4 sm:flex-row sm:items-center sm:justify-between">
+      <button type="button" className="tf-btn-secondary inline-flex gap-2 px-4" onClick={onCopy}>
+        <Copy size={16} aria-hidden />
+        {copied ? "Copied" : "Copy study plan"}
+      </button>
+      <a href={handoffUrl} className="tf-btn-primary inline-flex gap-2 px-5 sm:w-auto">
+        <span>
+          Continue on <span className="ml-1 inline-flex align-middle"><NTrustWordmark height={16} /></span>
+        </span>
+        <ArrowRight size={16} aria-hidden />
+      </a>
     </div>
   );
 }
@@ -265,16 +279,14 @@ function ProductSelect({
       <span className="mb-2 block text-sm font-medium text-tf-ink">Product type</span>
       <button
         type="button"
-        className="flex h-12 w-full items-center gap-3 border border-[#858078] bg-white px-3 text-left text-[0.9375rem] font-medium text-tf-ink shadow-[var(--tf-shadow-1)] focus-tf"
+        className="flex h-11 w-full items-center gap-2 border border-[#858078] bg-white px-3 text-left text-[0.9375rem] font-medium text-tf-ink shadow-[var(--tf-shadow-1)] focus-tf"
         style={{ borderRadius: "var(--tf-radius-control)" }}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((o) => !o)}
       >
-        <span className="brand-icon-tile inline-flex h-9 w-9 items-center justify-center">
-          <Icon size={18} strokeWidth={1.75} className="text-white" aria-hidden />
-        </span>
+        <Icon size={16} strokeWidth={1.75} className="shrink-0 text-tf-accent-dim" aria-hidden />
         <span className="min-w-0 flex-1">{PRODUCT_LABELS[value]}</span>
         <ChevronDown size={18} className="shrink-0 text-tf-ink-2" aria-hidden />
       </button>
@@ -314,65 +326,96 @@ function ProductSelect({
   );
 }
 
-function Segmented<T extends string>({
-  options,
+function LabeledSelect<T extends string>({
+  label,
   value,
+  options,
   onChange,
 }: {
-  options: { value: T; label: string }[];
+  label: string;
   value: T;
+  options: { value: T; label: string }[];
   onChange: (v: T) => void;
 }) {
+  const selectId = useId();
   return (
-    <div className="tf-segment-track w-full" role="radiogroup">
-      {options.map((opt) => (
-        <button
-          key={opt.value}
-          type="button"
-          role="radio"
-          aria-checked={opt.value === value}
-          data-selected={opt.value === value ? true : undefined}
-          className="tf-segment-item flex-1 whitespace-nowrap px-2 sm:flex-none"
-          onClick={() => onChange(opt.value)}
-        >
-          {opt.label}
-        </button>
-      ))}
+    <div>
+      <label htmlFor={selectId} className="mb-2 block text-sm font-medium text-tf-ink">
+        {label}
+      </label>
+      <PlainSelect id={selectId} value={value} options={options} onChange={onChange} />
     </div>
   );
 }
 
-function ChipGroup<T extends string>({
-  options,
+function PlainSelect<T extends string>({
+  id,
   value,
+  options,
   onChange,
 }: {
-  options: { value: T; label: string }[];
+  id?: string;
   value: T;
+  options: { value: T; label: string }[];
   onChange: (v: T) => void;
 }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const listId = useId();
+  const current = options.find((o) => o.value === value)?.label ?? value;
+
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [open]);
+
   return (
-    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Goal">
-      {options.map((opt) => {
-        const on = opt.value === value;
-        return (
-          <button
-            key={opt.value}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            className={`h-9 border px-3 text-sm font-medium transition-colors focus-tf ${
-              on
-                ? "border-tf-accent-dim bg-tf-accent-soft text-tf-ink"
-                : "border-tf-line-on-white bg-white text-tf-ink-2 hover:border-tf-line"
-            }`}
-            style={{ borderRadius: "var(--tf-radius-control)" }}
-            onClick={() => onChange(opt.value)}
-          >
-            {opt.label}
-          </button>
-        );
-      })}
+    <div ref={wrapRef} className="relative">
+      <button
+        id={id}
+        type="button"
+        className="flex h-11 w-full items-center gap-2 border border-[#858078] bg-white px-3 text-left text-[0.9375rem] font-medium text-tf-ink shadow-[var(--tf-shadow-1)] focus-tf"
+        style={{ borderRadius: "var(--tf-radius-control)" }}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span className="min-w-0 flex-1 truncate">{current}</span>
+        <ChevronDown size={18} className="shrink-0 text-tf-ink-2" aria-hidden />
+      </button>
+      {open ? (
+        <ul
+          id={listId}
+          role="listbox"
+          className="absolute z-20 mt-1 max-h-64 w-full overflow-auto border border-tf-line-on-white bg-white p-1 shadow-[var(--tf-shadow-3)]"
+          style={{ borderRadius: "var(--tf-radius-control)" }}
+        >
+          {options.map((opt) => {
+            const selected = opt.value === value;
+            return (
+              <li key={opt.value} role="option" aria-selected={selected}>
+                <button
+                  type="button"
+                  className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-tf-accent-soft focus-tf ${selected ? "bg-tf-accent-soft font-medium text-tf-ink" : "text-tf-ink-2"}`}
+                  style={{ borderRadius: "max(2px, calc(var(--tf-radius-control) - 2px))" }}
+                  onClick={() => {
+                    onChange(opt.value);
+                    setOpen(false);
+                  }}
+                >
+                  <span>{opt.label}</span>
+                  {selected ? <Check size={16} className="text-tf-accent-dim" aria-hidden /> : null}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
     </div>
   );
 }
@@ -455,16 +498,11 @@ function IncludedList({ className = "" }: { className?: string }) {
 
 function StudyHead({ scope }: { scope: ReturnType<typeof scopeSolanaStudy> }) {
   return (
-    <div className="flex gap-3">
-      <span className="brand-icon-tile inline-flex h-11 w-11 items-center justify-center">
-        <ClipboardList size={22} className="text-white" aria-hidden />
-      </span>
-      <div className="min-w-0 space-y-1">
-        <h2 className="text-pretty text-2xl font-medium tracking-[-0.03em] text-tf-ink md:text-[1.75rem] md:leading-8">
-          {scope.study_title}
-        </h2>
-        <p className="text-[0.9375rem] leading-snug text-tf-ink-2">{scope.objective}</p>
-      </div>
+    <div className="min-w-0 space-y-1.5">
+      <h2 className="text-pretty text-xl font-medium tracking-[-0.03em] text-tf-ink md:text-2xl md:leading-8">
+        {scope.study_title}
+      </h2>
+      <p className="text-sm leading-snug text-tf-ink-2">{scope.objective}</p>
     </div>
   );
 }
@@ -485,8 +523,8 @@ function BriefTabs({
   ];
 
   return (
-    <div className="mt-6">
-      <div className="tf-segment-track mb-3 w-full max-w-full" role="tablist" aria-label="Study plan">
+    <div className="mt-4">
+      <div className="tf-segment-track mb-2 w-fit max-w-full flex-wrap" role="tablist" aria-label="Study plan">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -494,7 +532,7 @@ function BriefTabs({
             role="tab"
             aria-selected={tab === t.id}
             data-selected={tab === t.id ? true : undefined}
-            className="tf-segment-item flex-1 px-2 text-center sm:flex-none"
+            className="tf-segment-item whitespace-nowrap px-2.5 text-center"
             onClick={() => onTab(t.id)}
           >
             {t.label}
@@ -507,9 +545,9 @@ function BriefTabs({
             {scope.tasks.map((task, i) => (
               <li
                 key={task}
-                className="flex gap-3 border-b border-tf-line-on-white py-2.5 text-[0.9375rem] leading-snug text-tf-ink last:border-0"
+                className="flex gap-2.5 border-b border-tf-line-on-white py-2 text-sm leading-snug text-tf-ink last:border-0"
               >
-                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center bg-tf-paper font-mono text-xs text-tf-ink-2" style={{ borderRadius: "var(--tf-radius-card)" }}>
+                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center bg-tf-paper font-mono text-[0.6875rem] text-tf-ink-2" style={{ borderRadius: "var(--tf-radius-card)" }}>
                   {i + 1}
                 </span>
                 {task}
@@ -541,7 +579,7 @@ function BriefTabs({
 
 function BriefPanel({ tab, children }: { tab: BriefTab; children: React.ReactNode }) {
   return (
-    <div key={tab} className="min-h-[8rem]">
+    <div key={tab} className="min-h-0">
       {children}
     </div>
   );
@@ -568,26 +606,55 @@ function BudgetSummary({
     { id: "growth", label: "Growth" },
   ];
 
+  const showLineBreakdown = packChoice !== "per_tester" || lines.length > 1;
+
   return (
-    <div className="mt-6 border-t border-tf-line-on-white pt-5">
-      <div className="bg-tf-paper p-4" style={{ borderRadius: "var(--tf-radius-card)" }}>
-        <div className="grid gap-4 md:grid-cols-2 md:gap-6">
-          <dl className="space-y-2 text-sm text-tf-ink-2">
-            <FactRow label="Vetted Solana users" value={String(testerCount)} />
-            <FactRow label="Session length" value={`${sessionMinutes} min`} />
-            <FactRow label="Results after launch" value="48 hours" />
-          </dl>
-          <div className="md:border-l md:border-dashed md:border-tf-line md:pl-6">
-            <p className="text-[0.8125rem] text-tf-ink-2">All-in study budget</p>
-            <p className="mt-1 flex items-baseline gap-2">
-              <span className="font-mono text-4xl font-medium tabular-nums tracking-tight text-tf-ink">
-                ${total.toLocaleString("en-US")}
-              </span>
-              <span className="text-sm text-tf-ink-2">USDC</span>
-            </p>
-          </div>
+    <div className="mt-4 border-t border-tf-line-on-white pt-4">
+      <BudgetInset
+        testerCount={testerCount}
+        sessionMinutes={sessionMinutes}
+        total={total}
+        lines={lines}
+        showLineBreakdown={showLineBreakdown}
+      />
+      <PackPicker packs={packs} packChoice={packChoice} onPackChoice={onPackChoice} />
+    </div>
+  );
+}
+
+function BudgetInset({
+  testerCount,
+  sessionMinutes,
+  total,
+  lines,
+  showLineBreakdown,
+}: {
+  testerCount: number;
+  sessionMinutes: number;
+  total: number;
+  lines: { label: string; amount: number }[];
+  showLineBreakdown: boolean;
+}) {
+  return (
+    <div className="tf-panel-inset p-3.5 sm:p-4">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-5">
+        <dl className="space-y-1.5 text-sm text-tf-ink-2">
+          <FactRow label="Vetted Solana users" value={String(testerCount)} />
+          <FactRow label="Session length" value={`${sessionMinutes} min`} />
+          <FactRow label="Results after launch" value="48 hours" />
+        </dl>
+        <div className="sm:border-l sm:border-dashed sm:border-tf-line sm:pl-5">
+          <p className="text-xs font-medium text-tf-ink-2">All-in study budget</p>
+          <p className="mt-0.5 flex items-baseline gap-2">
+            <span className="font-mono text-3xl font-medium tabular-nums tracking-tight text-tf-ink">
+              ${total.toLocaleString("en-US")}
+            </span>
+            <span className="text-sm text-tf-ink-2">USDC</span>
+          </p>
         </div>
-        <div className="mt-4 space-y-2 border-t border-tf-line-on-white pt-4">
+      </div>
+      {showLineBreakdown ? (
+        <div className="mt-3 space-y-1.5 border-t border-tf-line-on-white pt-3">
           {lines.map((line) => (
             <div key={line.label} className="flex justify-between gap-3 text-sm">
               <span className="text-tf-ink-2">{line.label}</span>
@@ -597,24 +664,37 @@ function BudgetSummary({
             </div>
           ))}
         </div>
-      </div>
-      <div className="mt-4">
-        <p className="mb-2 text-xs font-medium text-tf-ink-2">Plan</p>
-        <div className="tf-segment-track w-full" role="radiogroup" aria-label="Pricing plan">
-          {packs.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              role="radio"
-              aria-checked={packChoice === p.id}
-              data-selected={packChoice === p.id ? true : undefined}
-              className="tf-segment-item flex-1"
-              onClick={() => onPackChoice(p.id)}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function PackPicker({
+  packs,
+  packChoice,
+  onPackChoice,
+}: {
+  packs: { id: PlannerPackChoice; label: string }[];
+  packChoice: PlannerPackChoice;
+  onPackChoice: (p: PlannerPackChoice) => void;
+}) {
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2">
+      <span className="text-xs font-medium text-tf-ink-2">Plan</span>
+      <div className="tf-segment-track w-fit" role="radiogroup" aria-label="Pricing plan">
+        {packs.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            role="radio"
+            aria-checked={packChoice === p.id}
+            data-selected={packChoice === p.id ? true : undefined}
+            className="tf-segment-item whitespace-nowrap px-3"
+            onClick={() => onPackChoice(p.id)}
+          >
+            {p.label}
+          </button>
+        ))}
       </div>
     </div>
   );
