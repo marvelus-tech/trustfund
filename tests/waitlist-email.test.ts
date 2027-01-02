@@ -8,6 +8,7 @@ import {
 } from "../src/lib/email/deliver.ts";
 import { renderWaitlistBrandEmail } from "../src/lib/email/templates/waitlist-brand.ts";
 import { renderWaitlistTesterEmail } from "../src/lib/email/templates/waitlist-tester.ts";
+import { runWaitlistConfirmationAfterSend } from "../src/lib/email/waitlist-confirmation-after.ts";
 import {
   buildWaitlistConfirmationPayload,
   sendWaitlistConfirmationEmail,
@@ -88,6 +89,23 @@ describe("waitlist confirmation email", () => {
 
     assert.equal(result.sent, true);
     assert.deepEqual(sent, ["new@example.com"]);
+  });
+
+  it("runWaitlistConfirmationAfterSend resolves after delivery (after() must return this promise)", async () => {
+    let finished = false;
+    __testSetDeliverOverride(async () => {
+      await Promise.resolve();
+      finished = true;
+    });
+
+    const payload = {
+      email: "new@example.com",
+      segment: "brand" as const,
+      unsubscribeToken: "token-2",
+    };
+
+    await runWaitlistConfirmationAfterSend(payload);
+    assert.equal(finished, true);
   });
 
   it("no-ops deliverEmail when RESEND_API_KEY is missing and override is unset", async () => {

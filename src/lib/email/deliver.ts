@@ -7,7 +7,9 @@ export type OutboundEmail = {
   text: string;
 };
 
-export type DeliverResult = { sent: true } | { sent: false; reason: "missing_api_key" | "error" };
+export type DeliverResult =
+  | { sent: true; resendId: string }
+  | { sent: false; reason: "missing_api_key" | "error" };
 
 /** Test hook: replace delivery implementation in unit tests. */
 let deliverOverride: ((email: OutboundEmail) => Promise<void>) | null = null;
@@ -25,7 +27,7 @@ export function __testResetDeliverOverride(): void {
 export async function deliverEmail(email: OutboundEmail): Promise<DeliverResult> {
   if (deliverOverride) {
     await deliverOverride(email);
-    return { sent: true };
+    return { sent: true, resendId: "test-override" };
   }
 
   const apiKey = getResendApiKey();
@@ -49,7 +51,12 @@ export async function deliverEmail(email: OutboundEmail): Promise<DeliverResult>
       console.error("[email] Resend error:", result.error.message);
       return { sent: false, reason: "error" };
     }
-    return { sent: true };
+    const resendId = result.data?.id;
+    if (!resendId) {
+      console.error("[email] Resend returned no message id");
+      return { sent: false, reason: "error" };
+    }
+    return { sent: true, resendId };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("[email] Send failed:", message);
