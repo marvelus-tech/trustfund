@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { StudyCardCover } from "@/components/studies/StudyCardCover";
+import { TesterEligibilityNote } from "@/components/studies/TesterEligibilityNote";
 import type { OwnerStudyCardDto, TesterStudyCardDto } from "@/lib/study-card-types";
 
 function statusChipClass(label: string): string {
@@ -53,16 +54,7 @@ export function TesterStudyCard({ study }: { study: TesterStudyCardDto }) {
           <div className="mb-4 h-[42px]" />
         )}
         <TesterFacts study={study} slotsLeft={slotsLeft} />
-        {study.eligibility.key !== "available" ? (
-          <p className="mb-4 flex min-h-[34px] items-center gap-2 text-[13px] text-[#4a515b]">
-            <span className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-sm bg-[#f1f0eb] text-tf-text">
-              <Check className="h-3.5 w-3.5" aria-hidden />
-            </span>
-            {study.eligibility.label}
-          </p>
-        ) : (
-          <div className="mb-4 min-h-[34px]" />
-        )}
+        <TesterEligibilityNote eligibility={study.eligibility} />
         <Link
           href={study.detailHref}
           className="tf-btn-secondary cardaction mt-auto flex min-h-10 w-full items-center justify-between rounded-sm px-3 text-sm"
@@ -122,10 +114,10 @@ export function OwnerStudyCard({ study }: { study: OwnerStudyCardDto }) {
         ? "bg-[#8b8982]"
         : "bg-[#2775ca]";
 
-  const btnClass =
-    study.action.variant === "primary"
-      ? "border border-[#2775ca] bg-[#2775ca] text-white hover:bg-[#1f5f9e]"
-      : "tf-btn-secondary";
+  const primaryBtn =
+    "tf-btn-primary flex min-h-10 w-full items-center justify-between rounded-sm px-3 text-sm focus-tf";
+  const secondaryBtn =
+    "tf-btn-secondary flex min-h-10 w-full items-center justify-between rounded-sm px-3 text-sm focus-tf";
 
   return (
     <article className="tf-study-card">
@@ -148,10 +140,12 @@ export function OwnerStudyCard({ study }: { study: OwnerStudyCardDto }) {
           </Link>
         </h2>
         {study.description ? (
-          <p className="mb-0 line-clamp-2 text-sm leading-[21px] text-[#4a515b]">
+          <p className="mb-0 line-clamp-2 min-h-[42px] text-sm leading-[21px] text-[#4a515b]">
             {study.description}
           </p>
-        ) : null}
+        ) : (
+          <div className="min-h-[42px]" />
+        )}
         <div className="orgdata mt-auto border-t border-[#e8e5de] pt-[15px]">
           <StudyCardFactsGrid className="grid-cols-2">
             <div>
@@ -180,9 +174,9 @@ export function OwnerStudyCard({ study }: { study: OwnerStudyCardDto }) {
               style={{ width: `${Math.round(study.progressBar.value * 100)}%` }}
             />
           </div>
-          {study.footerNote ? (
-            <div className="mb-2.5 mt-3 flex min-h-[30px] items-center justify-between text-[13px] text-[#5f6670]">
-              {study.footerNoteHref ? (
+          <div className="mb-2.5 mt-3 flex min-h-[30px] items-center text-[13px] text-[#5f6670]">
+            {study.footerNote ? (
+              study.footerNoteHref ? (
                 <Link
                   href={study.footerNoteHref}
                   className="flex items-center gap-1.5 font-semibold text-[#1f5f9e] hover:underline"
@@ -191,12 +185,14 @@ export function OwnerStudyCard({ study }: { study: OwnerStudyCardDto }) {
                 </Link>
               ) : (
                 <span>{study.footerNote}</span>
-              )}
-            </div>
-          ) : null}
+              )
+            ) : null}
+          </div>
           <Link
             href={study.action.href}
-            className={`${btnClass} flex min-h-10 w-full items-center justify-between rounded-sm px-3 text-sm focus-tf`}
+            className={
+              study.action.variant === "primary" ? primaryBtn : secondaryBtn
+            }
           >
             {study.action.label}
             <ArrowRight className="h-4 w-4" aria-hidden />

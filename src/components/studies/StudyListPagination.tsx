@@ -45,15 +45,26 @@ export function StudyListPagination({ pagination, noun, onPage }: Props) {
         >
           Previous
         </button>
-        <span
-          className="hidden min-h-11 min-w-[38px] items-center justify-center rounded-sm bg-tf-text px-2.5 font-mono text-xs text-white sm:inline-flex"
-          aria-current="page"
-        >
-          {page}
-        </span>
         <span className="font-mono text-sm text-[#4a515b] sm:hidden">
           {page} of {totalPages}
         </span>
+        <div className="hidden items-center gap-1 sm:flex">
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+            <button
+              key={n}
+              type="button"
+              aria-current={n === page ? "page" : undefined}
+              className={`min-h-11 min-w-[38px] rounded-sm border px-2.5 font-mono text-xs ${
+                n === page
+                  ? "border-tf-text bg-tf-text text-white"
+                  : "border-[#cfc8ba] bg-white text-[#4a515b] hover:border-[#4a515b]"
+              }`}
+              onClick={() => onPage(n)}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
         <button
           type="button"
           className="min-h-11 min-w-[38px] rounded-sm border border-[#cfc8ba] bg-white px-2.5 text-sm font-medium disabled:opacity-40"

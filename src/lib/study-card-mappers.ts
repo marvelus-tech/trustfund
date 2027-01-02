@@ -175,8 +175,10 @@ function ownerPrimaryAction(
     };
   }
   if (pending > 0) {
+    const label =
+      pending === 1 ? "Review 1 response" : `Review ${pending} responses`;
     return {
-      label: "Review responses",
+      label,
       href: `/brand/studies/${studyId}`,
       variant: "primary",
     };

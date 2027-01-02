@@ -18,11 +18,13 @@ export function hashStudySeed(seed: string): number {
 }
 
 export function studyCoverFallbackVariant(studyId: string): number {
-  return hashStudySeed(studyId) % FALLBACK_VARIANT_COUNT;
+  const h = hashStudySeed(studyId);
+  return (h >>> 16) % FALLBACK_VARIANT_COUNT;
 }
 
 export function studyCoverFallbackPalette(studyId: string) {
-  return PALETTES[studyCoverFallbackVariant(studyId) % PALETTES.length];
+  const h = hashStudySeed(studyId);
+  return PALETTES[(h >>> 8) % PALETTES.length];
 }
 
 /** @deprecated Use inline StudyCoverFallback for font loading. */

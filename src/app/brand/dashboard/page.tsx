@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { OwnerStudyFeed } from "@/components/brand/OwnerStudyFeed";
 import { StudyAccountNav } from "@/components/studies/StudyAccountNav";
+import { StudyListLayout } from "@/components/studies/StudyListLayout";
 import { requireBrandUser } from "@/lib/brand-auth";
 import { signInRedirectPath } from "@/lib/sign-in";
 import { prisma } from "@/lib/db";
@@ -26,12 +27,12 @@ export default async function BrandDashboardPage() {
 
   if (!isDatabaseConfigured()) {
     return (
-      <div className="mx-auto max-w-[1200px] space-y-6">
+      <StudyListLayout>
         <h1 className="text-2xl font-semibold">My studies</h1>
         <p className="text-sm text-tf-danger" role="alert">
           Database is not configured. Set DATABASE_URL to manage studies and reviews.
         </p>
-      </div>
+      </StudyListLayout>
     );
   }
 
@@ -43,7 +44,7 @@ export default async function BrandDashboardPage() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] space-y-6">
+    <StudyListLayout>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-medium tracking-tight sm:text-[44px] sm:leading-tight">
           My studies
@@ -69,6 +70,6 @@ export default async function BrandDashboardPage() {
       <Suspense fallback={<p className="text-sm text-tf-muted">Loading…</p>}>
         <OwnerStudyFeed />
       </Suspense>
-    </div>
+    </StudyListLayout>
   );
 }

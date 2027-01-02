@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { StudyAccountNav } from "@/components/studies/StudyAccountNav";
+import { StudyListLayout } from "@/components/studies/StudyListLayout";
 import { TesterStudyFeed } from "@/components/tester/TesterStudyFeed";
 import { getSession, roleCanAccessTester } from "@/lib/auth-server";
 import { signInRedirectPath } from "@/lib/sign-in";
@@ -22,7 +23,7 @@ export default async function TesterFeedPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] space-y-6">
+    <StudyListLayout>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <h1 className="text-3xl font-medium tracking-tight sm:text-[44px] sm:leading-tight">
           Available studies
@@ -32,6 +33,6 @@ export default async function TesterFeedPage() {
       <Suspense fallback={<p className="text-sm text-tf-muted">Loading…</p>}>
         <TesterStudyFeed />
       </Suspense>
-    </div>
+    </StudyListLayout>
   );
 }
