@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 
-import { BrowserGate } from "@/components/tester/BrowserGate";
+import { DesktopRecordingGate } from "@/components/tester/DesktopRecordingGate";
+import { isStudyJoinableForTesters } from "@/lib/study-open-for-testers";
 import { RecordingSession } from "@/components/tester/RecordingSession";
 import { getSession, roleCanAccessTester } from "@/lib/auth-server";
 import { signInRedirectPath } from "@/lib/sign-in";
@@ -41,7 +42,7 @@ export default async function TesterFeedRecordPage({
   }
 
   const study = await prisma.study.findUnique({ where: { id: studyId } });
-  if (!study || study.status !== "ACTIVE") {
+  if (!study || !isStudyJoinableForTesters(study.status)) {
     notFound();
   }
 
@@ -60,7 +61,7 @@ export default async function TesterFeedRecordPage({
   const tasks = study.tasks as z.infer<typeof studyTaskSchema>[];
 
   return (
-    <BrowserGate>
+    <DesktopRecordingGate>
       <RecordingSession
         studyId={studyId}
         submissionId={submission.id}
@@ -70,6 +71,6 @@ export default async function TesterFeedRecordPage({
         minDurationSeconds={study.minDurationSeconds}
         payoutUsdc={study.payoutUsdcPerTester.toString()}
       />
-    </BrowserGate>
+    </DesktopRecordingGate>
   );
 }

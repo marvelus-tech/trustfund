@@ -1,14 +1,17 @@
-/** Chrome desktop MVP: block Safari and other non-Chromium desktop browsers. */
-export function isSupportedTesterBrowser(userAgent: string): {
+export function isMobileUserAgent(userAgent: string): boolean {
+  return /iPhone|iPad|Android|Mobile/i.test(userAgent);
+}
+
+/** Whether the user agent can start a screen-and-mic recording session. */
+export function canStartDesktopRecording(userAgent: string): {
   ok: boolean;
   reason?: string;
 } {
   const ua = userAgent;
-  const isMobile = /iPhone|iPad|Android|Mobile/i.test(ua);
-  if (isMobile) {
+  if (isMobileUserAgent(ua)) {
     return {
       ok: false,
-      reason: "Mobile browsers are not supported in the MVP. Use desktop Google Chrome.",
+      reason: "Recorded sessions need a desktop browser with screen share and microphone.",
     };
   }
 
@@ -21,21 +24,31 @@ export function isSupportedTesterBrowser(userAgent: string): {
     return {
       ok: false,
       reason:
-        "Safari is not supported yet. Use Google Chrome on desktop for screen recording.",
+        "Safari is not supported for recording yet. Use a Chromium desktop browser.",
     };
   }
 
-  const isChrome =
-    /Chrome\//i.test(ua) && !/Edg\//i.test(ua) && !/OPR\//i.test(ua);
-  if (!isChrome) {
+  const isChromium =
+    (/Chrome\//i.test(ua) || /Chromium\//i.test(ua)) &&
+    !/Edg\//i.test(ua) &&
+    !/OPR\//i.test(ua);
+  if (!isChromium) {
     return {
       ok: false,
       reason:
-        "This MVP requires Google Chrome on desktop. Edge and Brave support is planned next.",
+        "Recorded sessions require a Chromium desktop browser. Other desktop browsers are planned next.",
     };
   }
 
   return { ok: true };
+}
+
+/** @deprecated Use canStartDesktopRecording for session start; feed browsing does not gate. */
+export function isSupportedTesterBrowser(userAgent: string): {
+  ok: boolean;
+  reason?: string;
+} {
+  return canStartDesktopRecording(userAgent);
 }
 
 export function parseChromeMajorVersion(userAgent: string): number | null {

@@ -64,6 +64,7 @@ model User {
   walletAddress String   @unique @map("wallet_address")
   role          UserRole @default(TESTER)
   displayName   String?  @map("display_name")
+  profileImageKey String? @map("profile_image_key")
   isFounding    Boolean  @default(false) @map("is_founding")
   foundingAt    DateTime? @map("founding_at")
   createdAt     DateTime @default(now()) @map("created_at")
@@ -112,6 +113,7 @@ model Study {
   createTxSignature    String?     @map("create_tx_signature")
   estimatedMinutes     Int         @default(15) @map("estimated_minutes")
   minDurationSeconds   Int         @default(120) @map("min_duration_seconds")
+  coverImageKey        String?     @map("cover_image_key")
   createdAt            DateTime    @default(now()) @map("created_at")
   updatedAt            DateTime    @updatedAt @map("updated_at")
 
