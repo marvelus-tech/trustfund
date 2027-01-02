@@ -35,7 +35,10 @@ export function WaitlistSiteNav() {
           <span className="sm:hidden">Studies</span>
           <span className="hidden sm:inline">Run studies</span>
         </NavLink>
-        <NavLink href="/tools/study-planner">Planner</NavLink>
+        <NavLink href="/tools/study-planner">
+          <span className="sm:hidden">Planner</span>
+          <span className="hidden sm:inline">Study planner</span>
+        </NavLink>
         <NavLink href="/guides">Guides</NavLink>
       </nav>
       {!isMainnet() ? (

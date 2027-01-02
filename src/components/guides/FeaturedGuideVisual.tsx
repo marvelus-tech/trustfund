@@ -7,10 +7,7 @@ export function FeaturedGuideStudyFlow() {
   ];
 
   return (
-    <div
-      className="tf-panel-inset flex h-full min-h-[14rem] flex-col justify-center gap-4 p-5 sm:p-6"
-      aria-hidden
-    >
+    <div className="tf-panel-inset flex flex-col gap-4 p-5 sm:p-6" aria-hidden>
       <p className="text-xs font-medium uppercase tracking-[0.08em] text-tf-ink-3">Remote study flow</p>
       <ol className="list-none space-y-3">
         {steps.map((step) => (
@@ -32,9 +29,6 @@ export function FeaturedGuideStudyFlow() {
           </li>
         ))}
       </ol>
-      <p className="border-t border-tf-line-on-white pt-3 text-sm leading-snug text-tf-ink-2">
-        Vetted Solana users · USDC escrow · You approve before payout
-      </p>
     </div>
   );
 }

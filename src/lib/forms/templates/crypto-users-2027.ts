@@ -20,7 +20,6 @@ export function buildCryptoUsers2027Draft(): FormDraftSchema {
         type: "welcome",
         title: CRYPTO_USERS_2027_TITLE,
         body: "Six quick questions. About 2 minutes. No wallet needed.",
-        estimatedMinutes: 2,
         buttonLabel: "Start",
       },
       {

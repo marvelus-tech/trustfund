@@ -51,6 +51,8 @@ export function TemplateScriptView({ content }: { content: TemplatePageContent }
 
       <TemplateFlowDiagram id={content.diagram} />
 
+      <TasksSection content={content} />
+
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] lg:items-start lg:gap-12">
         <div className="min-w-0 space-y-10 md:space-y-12">
           {content.sections.map((section) => (
@@ -63,13 +65,6 @@ export function TemplateScriptView({ content }: { content: TemplatePageContent }
               ))}
             </section>
           ))}
-
-          <section id="method" aria-labelledby="method-heading" className="scroll-mt-24 space-y-3">
-            <h2 id="method-heading" className="text-xl font-medium tracking-[-0.02em] text-tf-ink">
-              How should you run sessions with this script?
-            </h2>
-            <p className="text-[1.0625rem] leading-relaxed text-tf-ink-2">{content.method}</p>
-          </section>
 
           <section id="measure" aria-labelledby="measure-heading" className="scroll-mt-24 space-y-4">
             <h2 id="measure-heading" className="text-xl font-medium tracking-[-0.02em] text-tf-ink">
@@ -97,31 +92,6 @@ export function TemplateScriptView({ content }: { content: TemplatePageContent }
                 <li key={m}>{m}</li>
               ))}
             </ul>
-          </section>
-
-          <section id="tasks" aria-labelledby="tasks-heading" className="scroll-mt-24 space-y-4">
-            <h2 id="tasks-heading" className="text-xl font-medium tracking-[-0.02em] text-tf-ink">
-              What tasks and watch points should moderators use?
-            </h2>
-            <ol className="list-none divide-y divide-tf-line-on-white border border-tf-line-on-white bg-white">
-              {content.tasks.map((row, i) => (
-                <li key={row.step} className="grid gap-2 p-4 sm:grid-cols-[2rem_1fr] sm:gap-4 sm:p-5">
-                  <span
-                    className="flex h-7 w-7 items-center justify-center bg-tf-paper font-mono text-xs text-tf-ink-2 sm:mt-0.5"
-                    style={{ borderRadius: "var(--tf-radius-card)" }}
-                  >
-                    {i + 1}
-                  </span>
-                  <div className="min-w-0 space-y-1.5">
-                    <p className="font-medium text-tf-ink">{row.step}</p>
-                    <p className="text-sm leading-relaxed text-tf-ink-2">
-                      <span className="font-medium text-tf-ink">Watch for: </span>
-                      {row.watchFor}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
           </section>
 
           <section id="faq" aria-labelledby="faq-heading" className="scroll-mt-24 space-y-4">
@@ -196,13 +166,41 @@ export function TemplateScriptView({ content }: { content: TemplatePageContent }
   );
 }
 
+function TasksSection({ content }: { content: TemplatePageContent }) {
+  return (
+    <section id="tasks" aria-labelledby="tasks-heading" className="scroll-mt-24 space-y-4">
+      <h2 id="tasks-heading" className="text-xl font-medium tracking-[-0.02em] text-tf-ink">
+        What tasks and watch points should moderators use?
+      </h2>
+      <ol className="list-none divide-y divide-tf-line-on-white border border-tf-line-on-white bg-white">
+        {content.tasks.map((row, i) => (
+          <li key={row.step} className="grid gap-2 p-4 sm:grid-cols-[2rem_1fr] sm:gap-4 sm:p-5">
+            <span
+              className="flex h-7 w-7 items-center justify-center bg-tf-paper font-mono text-xs text-tf-ink-2 sm:mt-0.5"
+              style={{ borderRadius: "var(--tf-radius-card)" }}
+            >
+              {i + 1}
+            </span>
+            <div className="min-w-0 space-y-1.5">
+              <p className="font-medium text-tf-ink">{row.step}</p>
+              <p className="text-sm leading-relaxed text-tf-ink-2">
+                <span className="font-medium text-tf-ink">Watch for: </span>
+                {row.watchFor}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 function buildToc(content: TemplatePageContent): { id: string; label: string }[] {
-  const items = content.sections.map((s) => ({ id: s.id, label: s.heading.replace(/\?$/, "") }));
-  items.push({ id: "method", label: "Run sessions" });
+  const items: { id: string; label: string }[] = [{ id: "tasks", label: "Tasks and watch points" }];
+  items.push(...content.sections.map((s) => ({ id: s.id, label: s.heading.replace(/\?$/, "") })));
   items.push({ id: "measure", label: "What to measure" });
   if (content.comparison) items.push({ id: "compare", label: "Compare methods" });
   items.push({ id: "mistakes", label: "Common mistakes" });
-  items.push({ id: "tasks", label: "Tasks and watch points" });
   items.push({ id: "faq", label: "FAQ" });
   return items;
 }

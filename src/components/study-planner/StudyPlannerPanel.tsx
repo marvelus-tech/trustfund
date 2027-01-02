@@ -23,7 +23,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { NTrustWordmark } from "@/components/layout/NTrustWordmark";
+import { NTrustWordmarkText } from "@/components/layout/NTrustWordmark";
 import {
   type PlannerPackChoice,
   packParamForHandoff,
@@ -146,7 +146,7 @@ export function StudyPlannerPanel() {
   }, [scope]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-24 lg:pb-0">
       <StudyPlannerWebMcp />
       <div ref={resultRef} className="tf-panel-outer flex flex-col gap-2.5 p-2.5">
         <div className="grid gap-2.5 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:items-stretch">
@@ -236,9 +236,9 @@ function PlannerActionRow({
         <Copy size={16} aria-hidden />
         {copied ? "Copied" : "Copy study plan"}
       </button>
-      <a href={handoffUrl} className="tf-btn-primary inline-flex gap-2 px-5 text-white sm:w-auto [&_img]:brightness-0 [&_img]:invert">
+      <a href={handoffUrl} className="tf-btn-primary inline-flex gap-2 px-5 text-white sm:w-auto">
         <span>
-          Continue on <span className="ml-1 inline-flex align-middle"><NTrustWordmark height={16} variant="mono" /></span>
+          Continue on <NTrustWordmarkText onInk className="ml-1 text-[0.9375rem]" />
         </span>
         <ArrowRight size={16} aria-hidden />
       </a>
@@ -719,8 +719,11 @@ function MobilePlannerBar({
   handoffUrl: string;
 }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-tf-line bg-tf-paper/95 p-3 backdrop-blur-sm lg:hidden">
-      <div className="mx-auto flex max-w-lg items-center gap-3">
+    <div
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-tf-line-on-white bg-white px-4 py-3.5 shadow-[0_-4px_16px_rgba(17,20,24,0.06)] lg:hidden"
+      style={{ paddingBottom: "max(0.875rem, env(safe-area-inset-bottom))" }}
+    >
+      <div className="mx-auto flex max-w-lg items-center gap-3 sm:gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-xs text-tf-ink-2">All-in budget</p>
           <p className="font-mono text-lg font-medium tabular-nums text-tf-ink">${total} USDC</p>

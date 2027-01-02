@@ -117,6 +117,7 @@ function dexSections(): TemplateSection[] {
       paragraphs: [
         "Send one link to the build or staging URL, one swap pair, and a written cap. Ask testers to narrate what they read on the review screen before every signature.",
         "Keep sessions to about fifteen minutes. Review recordings for silent scrolling and repeated wallet pops, which often precede abandonment.",
+        "Use unmoderated remote sessions: send a single start link, cap size on devnet or a small agreed mainnet amount, and ask think-aloud narration. One researcher reviews recordings asynchronously and clips friction moments for design and engineering.",
       ],
     },
   ];
@@ -234,11 +235,10 @@ function walletSections(): TemplateSection[] {
       ],
     },
     {
-      id: "measure-wallet",
-      heading: "What should you measure in onboarding recordings?",
+      id: "how-run-wallet",
+      heading: "How should you run remote wallet onboarding sessions?",
       paragraphs: [
-        "Measure completion without moderator rescue, time on wallet modals, and qualitative trust after the first sign.",
-        "Clip repeated retries on connect and fund steps; those clips become the clearest executive summaries.",
+        "Unmoderated remote tasks with think-aloud. Send the product URL and any install notes beforehand. Reviewers tag each wallet popup with success, retry, or abandon.",
       ],
     },
   ];
@@ -362,6 +362,7 @@ function blinkSections(): TemplateSection[] {
       paragraphs: [
         "Send the exact URL. Ask for a prediction before connect every time. Do not coach them through warnings unless your study goal is support content, not product UX.",
         "Store clips of preview and wallet screens side by side for design critiques.",
+        "Unmoderated remote think-aloud. Optionally pre-check endpoints with engineering; this script covers human comprehension and signing behavior only.",
       ],
     },
   ];
@@ -476,6 +477,13 @@ function perpsSections(): TemplateSection[] {
       paragraphs: [
         "Recruit for the skill tier you ship. A simplified perps mode may target spot users; a pro terminal needs active perps traders.",
         "State experience requirements in the screener so you do not misread confusion as a UX bug.",
+      ],
+    },
+    {
+      id: "how-run-perps",
+      heading: "How should you run remote perps usability sessions?",
+      paragraphs: [
+        "Unmoderated remote think-aloud on staging or production with caps. Ask traders to read risk lines aloud before submit. Clip misunderstood labels with the exact on-screen text.",
       ],
     },
     {

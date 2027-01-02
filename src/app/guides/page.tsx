@@ -54,7 +54,7 @@ export default function GuidesHubPage() {
           <section aria-labelledby="featured-guide" className="tf-panel-outer p-2.5">
             <div className="grid gap-2.5 lg:grid-cols-2">
               <FeaturedGuideStudyFlow />
-              <div className="tf-panel-raised flex flex-col justify-center gap-4 p-6 md:p-8">
+              <div className="tf-panel-raised flex flex-col justify-start gap-4 p-6 md:p-8">
                 <BrandIconTile icon={BookOpen} size="md" />
                 <div className="space-y-2">
                   <p className="text-sm font-medium text-tf-ink-2">Featured guide</p>

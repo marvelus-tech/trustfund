@@ -247,15 +247,18 @@ export function FormRunner({
   }
 
   const progress = currentKey ? progressRatio(currentKey, schema, answers) : 0;
+  const showProgress = currentBlock != null && currentBlock.type !== "welcome" && !done;
 
   return (
     <div className={`mx-auto max-w-2xl ${embed ? "py-2" : ""}`}>
       {agentJsonUrl ? (
         <FormWebMcp slug={slug} title={formTitle} schema={schema} agentJsonUrl={agentJsonUrl} />
       ) : null}
-      <div className="tf-progress-track mb-8 w-full">
-        <div className="tf-progress-fill" style={{ width: `${Math.round(progress * 100)}%` }} />
-      </div>
+      {showProgress ? (
+        <div className="tf-progress-track mb-8 w-full">
+          <div className="tf-progress-fill" style={{ width: `${Math.round(progress * 100)}%` }} />
+        </div>
+      ) : null}
       {currentBlock ? (
         <div
           className="min-h-[280px] border border-tf-line-on-white bg-white p-6 md:p-10"
