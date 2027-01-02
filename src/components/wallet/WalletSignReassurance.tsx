@@ -64,7 +64,7 @@ function WhatSigningNeverDoes() {
       <p id="wallet-never-heading" className={EYEBROW_CLASS}>
         What signing never does
       </p>
-      <ul className="flex flex-nowrap items-center justify-center gap-2 overflow-x-auto pb-0.5 text-[0.6875rem] font-medium text-tf-ink-2 sm:gap-3 sm:text-xs">
+      <ul className="flex max-[360px]:flex-col max-[360px]:items-stretch max-[360px]:gap-1.5 min-[361px]:flex-row min-[361px]:flex-nowrap min-[361px]:items-center min-[361px]:justify-center gap-2 text-[0.6875rem] font-medium text-tf-ink-2 sm:gap-3 sm:text-xs">
         <NeverChip Icon={Ban} label="No transaction" />
         <NeverChip Icon={CircleDollarSign} label="No fees" />
         <NeverChip Icon={Lock} label="No access to funds" />
@@ -89,9 +89,9 @@ function DoesRow({ Icon, text }: { Icon: LucideIcon; text: string }) {
 
 function NeverChip({ Icon, label }: { Icon: LucideIcon; label: string }) {
   return (
-    <li className="inline-flex items-center gap-1.5 rounded-[2px] bg-tf-band/70 px-2 py-1">
+    <li className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[2px] bg-tf-band/70 px-2 py-1 max-[360px]:justify-center min-[361px]:shrink-0">
       <Icon className="h-3.5 w-3.5 shrink-0 text-tf-accent" strokeWidth={2} aria-hidden />
-      {label}
+      <span className="whitespace-nowrap">{label}</span>
     </li>
   );
 }
