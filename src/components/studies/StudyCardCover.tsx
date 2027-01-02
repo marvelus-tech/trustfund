@@ -1,18 +1,25 @@
 import Link from "next/link";
 
+import { StudyCoverFallback } from "@/components/studies/StudyCoverFallback";
 import type { StudyCoverKind } from "@/lib/study-card-types";
 
 type Props = {
   href: string;
   title: string;
   kind: StudyCoverKind;
-  imageUrl: string;
+  studyId: string;
+  imageUrl?: string;
   projectName: string;
 };
 
-export function StudyCardCover({ href, title, kind, imageUrl, projectName }: Props) {
-  const isProfile = kind === "profile";
-
+export function StudyCardCover({
+  href,
+  title,
+  kind,
+  studyId,
+  imageUrl,
+  projectName,
+}: Props) {
   return (
     <Link
       href={href}
@@ -20,12 +27,16 @@ export function StudyCardCover({ href, title, kind, imageUrl, projectName }: Pro
       tabIndex={-1}
       aria-hidden
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={imageUrl}
-        alt=""
-        className={`h-full w-full ${isProfile ? "object-contain p-6" : "object-cover"}`}
-      />
+      {kind === "fallback" ? (
+        <StudyCoverFallback studyId={studyId} />
+      ) : imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={imageUrl}
+          alt=""
+          className={`h-full w-full ${kind === "profile" ? "object-contain p-6" : "object-cover"}`}
+        />
+      ) : null}
       <span className="sr-only">{title || projectName}</span>
     </Link>
   );

@@ -1,12 +1,10 @@
-import { StudyStatus, SubmissionStatus } from "@prisma/client";
+import { StudyStatus } from "@prisma/client";
 
 import { prisma } from "@/lib/db";
+import {
+  nextStudyStatusAfterSubmissionChange,
+} from "@/lib/study-review-logic";
 import { assertStudyTransition, StudyStatusError } from "@/lib/study-status";
-
-const TERMINAL: SubmissionStatus[] = [
-  SubmissionStatus.REJECTED,
-  SubmissionStatus.PAID,
-];
 
 type TxClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
@@ -23,30 +21,22 @@ export async function refreshStudyReviewStatus(
     throw new StudyStatusError("Study not found");
   }
 
+  const next = nextStudyStatusAfterSubmissionChange({
+    status: study.status,
+    totalSlots: study.totalSlots,
+    slotsFilled: study.slotsFilled,
+    submissions: study.submissions,
+  });
+
   let status = study.status;
-  const hasSubmitted = study.submissions.some(
-    (s) => s.status === SubmissionStatus.SUBMITTED,
-  );
-
-  if (status === StudyStatus.ACTIVE && hasSubmitted) {
-    status = assertStudyTransition(status, "activeToReviewing");
-  }
-
-  const awaitingReview = study.submissions.some(
-    (s) => s.status === SubmissionStatus.SUBMITTED,
-  );
-  const slotsFull = study.slotsFilled >= study.totalSlots;
-  const allTerminal =
-    study.submissions.length > 0 &&
-    study.submissions.every((s) => TERMINAL.includes(s.status));
-
-  if (
-    status === StudyStatus.REVIEWING &&
-    slotsFull &&
-    !awaitingReview &&
-    allTerminal
-  ) {
-    status = assertStudyTransition(status, "reviewingToCompleted");
+  if (next !== study.status) {
+    if (next === StudyStatus.REVIEWING) {
+      status = assertStudyTransition(study.status, "activeToReviewing");
+    } else if (next === StudyStatus.COMPLETED) {
+      status = assertStudyTransition(study.status, "reviewingToCompleted");
+    } else {
+      status = next;
+    }
   }
 
   if (status !== study.status) {

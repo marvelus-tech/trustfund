@@ -12,8 +12,8 @@ export type TesterStudyCardDto = {
   projectName: string;
   cover: {
     kind: StudyCoverKind;
-    /** Resolved URL for cover/profile, or data URL for fallback */
-    imageUrl: string;
+    studyId: string;
+    imageUrl?: string;
   };
   eligibility: {
     key: "available" | "desktop_required";
@@ -36,7 +36,8 @@ export type OwnerStudyCardDto = {
   projectName: string;
   cover: {
     kind: StudyCoverKind;
-    imageUrl: string;
+    studyId: string;
+    imageUrl?: string;
   };
   footerNote: string;
   footerNoteHref?: string;

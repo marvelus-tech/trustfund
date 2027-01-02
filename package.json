@@ -22,7 +22,7 @@
     "test:siws": "node --import tsx --test tests/siws.test.ts",
     "test:launch": "node --import tsx --test tests/launch.test.ts",
     "test:survey-pricing": "node --import tsx --test tests/survey-pricing.test.ts",
-    "test:study-cards": "node --import tsx --test tests/study-cards.test.ts",
+    "test:study-cards": "node --import tsx --test tests/study-cards.test.ts tests/study-review-logic.test.ts",
     "brand:favicons": "node scripts/generate-brand-favicons.mjs"
   },
   "dependencies": {

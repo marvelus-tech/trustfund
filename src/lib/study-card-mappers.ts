@@ -43,8 +43,6 @@ export function mapTesterStudyCard(
     studyId: study.id,
     coverImageKey: study.coverImageKey,
     brandProfileImageKey: study.brand.profileImageKey,
-    displayName: study.brand.displayName,
-    prototypeUrl: study.prototypeUrl,
   });
 
   return {
@@ -81,8 +79,6 @@ export function mapOwnerStudyCard(
     studyId: study.id,
     coverImageKey: study.coverImageKey,
     brandProfileImageKey: study.brand.profileImageKey,
-    displayName: study.brand.displayName,
-    prototypeUrl: study.prototypeUrl,
   });
 
   const responses = responseCountForOwner(study.submissions);
@@ -97,7 +93,11 @@ export function mapOwnerStudyCard(
 
   let footerNote = "";
   let footerNoteHref: string | undefined;
-  if (pending > 0) {
+  const action = ownerPrimaryAction(study.status, pending, study.id);
+  if (pending > 0 && action.variant === "primary") {
+    footerNote = "";
+    footerNoteHref = undefined;
+  } else if (pending > 0) {
     footerNote = `${pending} to review`;
     footerNoteHref = `/brand/studies/${study.id}`;
   } else if (study.status === StudyStatus.COMPLETED) {
@@ -113,7 +113,6 @@ export function mapOwnerStudyCard(
     footerNote = "Nothing to review";
   }
 
-  const action = ownerPrimaryAction(study.status, pending, study.id);
   const progressTone: OwnerStudyCardDto["progressBar"]["tone"] =
     study.status === StudyStatus.COMPLETED
       ? "done"
@@ -138,7 +137,7 @@ export function mapOwnerStudyCard(
     }),
     cover,
     footerNote,
-    footerNoteHref: pending > 0 ? footerNoteHref : undefined,
+    footerNoteHref,
     action,
     progressBar: { value: progress, tone: progressTone },
   };

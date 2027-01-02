@@ -51,8 +51,6 @@ export async function GET(_request: Request, context: RouteContext) {
       studyId: study.id,
       coverImageKey: study.coverImageKey,
       brandProfileImageKey: study.brand.profileImageKey,
-      displayName: study.brand.displayName,
-      prototypeUrl: study.prototypeUrl,
     }),
     slotsRemaining: study.totalSlots - study.slotsFilled,
     existingSubmission,

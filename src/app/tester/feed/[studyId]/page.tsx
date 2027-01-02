@@ -91,8 +91,6 @@ export default async function TesterFeedStudyPage({ params }: PageProps) {
     studyId: study.id,
     coverImageKey: study.coverImageKey,
     brandProfileImageKey: brand?.profileImageKey,
-    displayName: brand?.displayName,
-    prototypeUrl: study.prototypeUrl,
   });
 
   return (
@@ -106,6 +104,7 @@ export default async function TesterFeedStudyPage({ params }: PageProps) {
           href={`/tester/feed/${studyId}`}
           title={study.title}
           kind={cover.kind}
+          studyId={cover.studyId}
           imageUrl={cover.imageUrl}
           projectName={pseudonym}
         />

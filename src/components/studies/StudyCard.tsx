@@ -31,6 +31,7 @@ export function TesterStudyCard({ study }: { study: TesterStudyCardDto }) {
         href={study.detailHref}
         title={study.title}
         kind={study.cover.kind}
+        studyId={study.cover.studyId}
         imageUrl={study.cover.imageUrl}
         projectName={study.projectName}
       />
@@ -52,12 +53,16 @@ export function TesterStudyCard({ study }: { study: TesterStudyCardDto }) {
           <div className="mb-4 h-[42px]" />
         )}
         <TesterFacts study={study} slotsLeft={slotsLeft} />
-        <p className="mb-4 flex min-h-[34px] items-center gap-2 text-[13px] text-[#4a515b]">
-          <span className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-sm bg-[#f1f0eb] text-tf-text">
-            <Check className="h-3.5 w-3.5" aria-hidden />
-          </span>
-          {study.eligibility.label}
-        </p>
+        {study.eligibility.key !== "available" ? (
+          <p className="mb-4 flex min-h-[34px] items-center gap-2 text-[13px] text-[#4a515b]">
+            <span className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-sm bg-[#f1f0eb] text-tf-text">
+              <Check className="h-3.5 w-3.5" aria-hidden />
+            </span>
+            {study.eligibility.label}
+          </p>
+        ) : (
+          <div className="mb-4 min-h-[34px]" />
+        )}
         <Link
           href={study.detailHref}
           className="tf-btn-secondary cardaction mt-auto flex min-h-10 w-full items-center justify-between rounded-sm px-3 text-sm"
@@ -128,6 +133,7 @@ export function OwnerStudyCard({ study }: { study: OwnerStudyCardDto }) {
         href={study.action.href}
         title={study.title}
         kind={study.cover.kind}
+        studyId={study.cover.studyId}
         imageUrl={study.cover.imageUrl}
         projectName={study.projectName}
       />
@@ -174,18 +180,20 @@ export function OwnerStudyCard({ study }: { study: OwnerStudyCardDto }) {
               style={{ width: `${Math.round(study.progressBar.value * 100)}%` }}
             />
           </div>
-          <div className="mb-2.5 mt-3 flex min-h-[30px] items-center justify-between text-[13px] text-[#5f6670]">
-            {study.footerNoteHref ? (
-              <Link
-                href={study.footerNoteHref}
-                className="flex items-center gap-1.5 font-semibold text-[#1f5f9e] hover:underline"
-              >
-                {study.footerNote}
-              </Link>
-            ) : (
-              <span>{study.footerNote}</span>
-            )}
-          </div>
+          {study.footerNote ? (
+            <div className="mb-2.5 mt-3 flex min-h-[30px] items-center justify-between text-[13px] text-[#5f6670]">
+              {study.footerNoteHref ? (
+                <Link
+                  href={study.footerNoteHref}
+                  className="flex items-center gap-1.5 font-semibold text-[#1f5f9e] hover:underline"
+                >
+                  {study.footerNote}
+                </Link>
+              ) : (
+                <span>{study.footerNote}</span>
+              )}
+            </div>
+          ) : null}
           <Link
             href={study.action.href}
             className={`${btnClass} flex min-h-10 w-full items-center justify-between rounded-sm px-3 text-sm focus-tf`}

@@ -4,7 +4,12 @@ import { describe, it } from "node:test";
 import { StudyStatus, SubmissionStatus } from "@prisma/client";
 
 import { canStartDesktopRecording, isMobileUserAgent } from "@/lib/browser";
-import { studyCoverFallbackDataUrl, studyCoverFallbackPalette } from "@/lib/study-cover-fallback";
+import {
+  FALLBACK_VARIANT_COUNT,
+  studyCoverFallbackPalette,
+  studyCoverFallbackVariant,
+} from "@/lib/study-cover-fallback";
+import { requiredDepositAmount } from "@/lib/monetization-constants";
 import {
   clampPage,
   studyMatchesTesterOpenFilters,
@@ -106,7 +111,17 @@ describe("cover fallback", () => {
     const c = studyCoverFallbackPalette("study-xyz");
     assert.deepEqual(a, b);
     assert.notDeepEqual(a, c);
-    assert.ok(studyCoverFallbackDataUrl("id", "Kestrel").startsWith("data:image/svg+xml,"));
+    assert.ok(studyCoverFallbackVariant("a") < FALLBACK_VARIANT_COUNT);
+  });
+});
+
+describe("owner study cost", () => {
+  it("is all-in (payout plus platform fee) per slot", () => {
+    const slots = 10;
+    const payout = 30;
+    const allIn = requiredDepositAmount(slots, payout, 2000);
+    assert.equal(allIn, 360);
+    assert.notEqual(allIn, payout * slots);
   });
 });
 

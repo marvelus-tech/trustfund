@@ -1,32 +1,26 @@
-import { studyCoverFallbackDataUrl } from "@/lib/study-cover-fallback";
-import { resolveStudyProjectName } from "@/lib/study-project-name";
 import type { StudyCoverKind } from "@/lib/study-card-types";
 
 export function resolveStudyCover(input: {
   studyId: string;
   coverImageKey: string | null | undefined;
   brandProfileImageKey: string | null | undefined;
-  displayName: string | null | undefined;
-  prototypeUrl: string;
-}): { kind: StudyCoverKind; imageUrl: string } {
-  const projectName = resolveStudyProjectName({
-    displayName: input.displayName,
-    prototypeUrl: input.prototypeUrl,
-  });
+}): { kind: StudyCoverKind; studyId: string; imageUrl?: string } {
   if (input.coverImageKey) {
     return {
       kind: "cover",
+      studyId: input.studyId,
       imageUrl: `/api/study-images/${encodeURIComponent(input.coverImageKey)}`,
     };
   }
   if (input.brandProfileImageKey) {
     return {
       kind: "profile",
+      studyId: input.studyId,
       imageUrl: `/api/study-images/${encodeURIComponent(input.brandProfileImageKey)}`,
     };
   }
   return {
     kind: "fallback",
-    imageUrl: studyCoverFallbackDataUrl(input.studyId, projectName),
+    studyId: input.studyId,
   };
 }

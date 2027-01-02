@@ -1,15 +1,15 @@
-/** Deterministic branded fallback when no cover or profile image is set. */
+export const FALLBACK_VARIANT_COUNT = 6;
 
 const PALETTES = [
-  { bg: "#e5ebf0", ink: "#111418", band: "#c5d4e4" },
-  { bg: "#e8efe6", ink: "#111418", band: "#b8d4bc" },
-  { bg: "#f0ebe3", ink: "#111418", band: "#dcc9b0" },
-  { bg: "#ebe6f2", ink: "#111418", band: "#cfc0e8" },
-  { bg: "#e6eef0", ink: "#111418", band: "#b0d0dc" },
-  { bg: "#f2e8e6", ink: "#111418", band: "#e0bdb8" },
+  { bg: "#e8e4dc", accent: "#1f5f9e", soft: "#c5d4e4" },
+  { bg: "#e5ebe6", accent: "#0f7a4a", soft: "#b8d4bc" },
+  { bg: "#ebe6df", accent: "#8a5a00", soft: "#dcc9b0" },
+  { bg: "#e6e8f0", accent: "#2775ca", soft: "#cfc0e8" },
+  { bg: "#e4ecef", accent: "#4a515b", soft: "#b0d0dc" },
+  { bg: "#f0e8e6", accent: "#8c3d32", soft: "#e0bdb8" },
 ] as const;
 
-function hashSeed(seed: string): number {
+export function hashStudySeed(seed: string): number {
   let h = 0;
   for (let i = 0; i < seed.length; i++) {
     h = (h * 31 + seed.charCodeAt(i)) >>> 0;
@@ -17,27 +17,21 @@ function hashSeed(seed: string): number {
   return h;
 }
 
-export function studyCoverFallbackPalette(studyId: string) {
-  return PALETTES[hashSeed(studyId) % PALETTES.length];
+export function studyCoverFallbackVariant(studyId: string): number {
+  return hashStudySeed(studyId) % FALLBACK_VARIANT_COUNT;
 }
 
-/** SVG data URL for mockup-style angled bands and project label. */
-export function studyCoverFallbackDataUrl(studyId: string, projectName: string): string {
-  const { bg, ink, band } = studyCoverFallbackPalette(studyId);
-  const safeName = projectName
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/"/g, "&quot;")
-    .slice(0, 48);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-hidden="true">
-  <rect width="640" height="360" fill="${bg}"/>
-  <g transform="translate(320 180) rotate(14)">
-    <rect x="-520" y="-120" width="280" height="900" fill="${band}" opacity="0.55"/>
-    <rect x="-180" y="-200" width="200" height="900" fill="${band}" opacity="0.35"/>
-    <rect x="40" y="-80" width="160" height="900" fill="${band}" opacity="0.45"/>
-  </g>
-  <text x="32" y="72" fill="${ink}" font-family="Instrument Sans, sans-serif" font-size="34" font-weight="500" letter-spacing="-0.04em">${safeName}</text>
-  <text x="32" y="322" fill="${ink}" font-family="Instrument Sans, sans-serif" font-size="22" font-style="italic" opacity="0.85">nTrust</text>
-</svg>`;
+export function studyCoverFallbackPalette(studyId: string) {
+  return PALETTES[studyCoverFallbackVariant(studyId) % PALETTES.length];
+}
+
+/** @deprecated Use inline StudyCoverFallback for font loading. */
+export function studyCoverFallbackDataUrl(studyId: string): string {
+  const v = studyCoverFallbackVariant(studyId);
+  const { bg, accent, soft } = studyCoverFallbackPalette(studyId);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect fill="${bg}" width="640" height="360"/></svg>`;
+  void v;
+  void accent;
+  void soft;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
