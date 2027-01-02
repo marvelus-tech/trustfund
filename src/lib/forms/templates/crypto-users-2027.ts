@@ -32,7 +32,7 @@ export function buildCryptoUsers2027Draft(): FormDraftSchema {
           { id: "better", label: "Better than expected" },
           { id: "expected", label: "About as expected" },
           { id: "worse", label: "Worse than expected" },
-          { id: "new", label: "I only joined this year" },
+          { id: "new", label: "I only joined in 2026" },
         ],
       },
       {
@@ -55,7 +55,7 @@ export function buildCryptoUsers2027Draft(): FormDraftSchema {
         options: [
           { id: "stablecoins", label: "Stablecoin payments" },
           { id: "agents", label: "AI agents" },
-          { id: "rwa", label: "Tokenized assets" },
+          { id: "rwa", label: "RWA (tokenized assets)" },
           { id: "security", label: "Security and self custody" },
           { id: "consumer", label: "Consumer apps" },
           { id: "other", label: "Something else" },
