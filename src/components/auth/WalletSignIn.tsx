@@ -5,6 +5,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import bs58 from "bs58";
 
+import { WalletSignExplainer } from "@/components/wallet/WalletSignReassurance";
 import { validateNextPath } from "@/lib/sign-in";
 
 type WalletSignInProps = {
@@ -75,14 +76,17 @@ export function WalletSignIn({ onSignedIn, nextPath: nextPathProp }: WalletSignI
     <div className="flex flex-col gap-3">
       <WalletMultiButton className="wallet-adapter-button-trigger !h-11 !w-full" />
       {connected && (
-        <button
-          type="button"
-          onClick={signIn}
-          disabled={pending}
-          className="tf-btn-primary disabled:opacity-50"
-        >
-          {pending ? "Signing…" : "Sign in with wallet"}
-        </button>
+        <>
+          <WalletSignExplainer />
+          <button
+            type="button"
+            onClick={signIn}
+            disabled={pending}
+            className="tf-btn-primary disabled:opacity-50"
+          >
+            {pending ? "Signing…" : "Sign in with wallet"}
+          </button>
+        </>
       )}
       {error && <p className="text-sm text-tf-danger">{error}</p>}
     </div>

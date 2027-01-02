@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { SignInPanel } from "@/components/auth/SignInPanel";
+import { WalletConnectReassurance } from "@/components/wallet/WalletSignReassurance";
 import { descriptions, pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
@@ -21,10 +22,10 @@ export default async function SignInPage({ searchParams }: PageProps) {
     <div className="mx-auto flex w-full max-w-md flex-col gap-6 py-8">
       <div className="space-y-2 text-center sm:text-left">
         <h1 className="text-2xl font-semibold text-tf-ink">Sign in with your wallet</h1>
-        <p className="text-sm text-tf-muted">
-          Connect Phantom or Solflare, then approve the sign-in message. Works on devnet while the public site is in
-          waitlist mode.
+        <p className="text-sm text-pretty text-tf-muted">
+          Connect Phantom or Solflare, then approve one short sign-in message.
         </p>
+        <WalletConnectReassurance className="pt-1" />
       </div>
       <SignInPanel nextPath={next} />
       <p className="text-center text-sm text-tf-muted sm:text-left">

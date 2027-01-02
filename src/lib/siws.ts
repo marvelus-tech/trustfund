@@ -9,6 +9,10 @@ import { assertWalletAddress } from "./solana";
 
 const NONCE_TTL_MS = 10 * 60 * 1000;
 
+/** Full Statement line in SIWS sign-in messages (including the `Statement:` prefix). */
+export const SIWS_SIGN_IN_STATEMENT =
+  "Statement: Sign in to nTrust. This only proves you own this wallet. It is not a transaction, costs no fees, and cannot move funds.";
+
 export function createNonceValue(): string {
   return randomBytes(16).toString("hex");
 }
@@ -25,7 +29,7 @@ export function buildSiwsMessage(wallet: string, nonce: string, issuedAt: string
     `${domain} wants you to sign in with your Solana account:`,
     wallet,
     "",
-    "Statement: Sign in to nTrust.",
+    SIWS_SIGN_IN_STATEMENT,
     `URI: ${NEXT_PUBLIC_APP_URL}`,
     "Version: 1",
     `Chain ID: solana:${NEXT_PUBLIC_SOLANA_CLUSTER}`,

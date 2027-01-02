@@ -1,7 +1,7 @@
 "use client";
 
-import { WalletConnectPanel } from "@/components/wallet/WalletConnectPanel";
 import { WalletSignIn } from "@/components/auth/WalletSignIn";
+import { WalletConnectPanel } from "@/components/wallet/WalletConnectPanel";
 
 export function SignInPanel({ nextPath }: { nextPath?: string }) {
   return (
