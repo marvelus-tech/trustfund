@@ -7,8 +7,15 @@ import { buildReferralUrl } from "@/lib/waitlist-referral";
 
 const SAMPLE_TOKEN = "preview-sample-token";
 
+function isEmailPreviewAllowed(): boolean {
+  const vercelEnv = process.env.VERCEL_ENV;
+  if (vercelEnv === "production") return false;
+  if (!vercelEnv && process.env.NODE_ENV === "production") return false;
+  return true;
+}
+
 export async function GET(request: Request) {
-  if (process.env.NODE_ENV === "production") {
+  if (!isEmailPreviewAllowed()) {
     return NextResponse.json({ error: "Not available" }, { status: 404 });
   }
 
