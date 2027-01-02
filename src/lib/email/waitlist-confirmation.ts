@@ -25,9 +25,13 @@ export function buildWaitlistConfirmationPayload(
   };
 }
 
+export type WaitlistConfirmationSendOutcome =
+  | { sent: true; resendId: string }
+  | { sent: false; reason: "missing_api_key" | "error" };
+
 export async function sendWaitlistConfirmationEmail(
   payload: WaitlistConfirmationPayload,
-): Promise<{ sent: boolean }> {
+): Promise<WaitlistConfirmationSendOutcome> {
   const unsubscribeUrl = buildUnsubscribeUrl(payload.unsubscribeToken);
 
   const rendered =
@@ -45,5 +49,8 @@ export async function sendWaitlistConfirmationEmail(
     text: rendered.text,
   });
 
-  return { sent: outcome.sent };
+  if (outcome.sent) {
+    return { sent: true, resendId: outcome.resendId };
+  }
+  return { sent: false, reason: outcome.reason };
 }
