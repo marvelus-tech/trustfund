@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { formatLaunchCountdownLabel } from "@/lib/launch";
 import { prelaunchHome } from "@/lib/marketing/prelaunch-copy";
 
 type Parts = { days: number; hours: number; minutes: number; seconds: number; launched: boolean };
@@ -47,7 +48,10 @@ export function PreLaunchCountdown({
     return () => window.clearInterval(id);
   }, [targetMs]);
 
-  const label = prelaunchHome.sectionA.countdownLabel;
+  const label =
+    launchAtIso !== null
+      ? formatLaunchCountdownLabel(new Date(launchAtIso))
+      : prelaunchHome.sectionA.countdownLabel;
 
   if (targetMs === null) {
     return (

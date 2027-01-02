@@ -28,6 +28,17 @@ export async function GET() {
                       launchAt: { type: ["string", "null"], format: "date-time" },
                       launched: { type: "boolean" },
                       secondsUntilLaunch: { type: ["integer", "null"] },
+                      launchDisplay: {
+                        type: "object",
+                        properties: {
+                          timeZone: { type: "string", const: "America/New_York" },
+                          dateShort: { type: "string" },
+                          dateLong: { type: "string" },
+                          timeEt: { type: "string" },
+                          countdownLabel: { type: "string" },
+                          footerPill: { type: "string" },
+                        },
+                      },
                     },
                   },
                 },

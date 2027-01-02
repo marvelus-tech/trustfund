@@ -1,9 +1,15 @@
+import { formatLaunchEmailLine, formatLaunchTimeEt, getLaunchAtIso } from "@/lib/launch";
 import { PER_TESTER_USDC, STARTER_PACK_USDC, GROWTH_PACK_USDC } from "@/lib/study-planner/pricing";
 import { SITE_URL } from "@/lib/site";
+
+const launchAtIso = getLaunchAtIso();
+const launchScheduleLine = `${formatLaunchEmailLine()} Countdown and status: ${SITE_URL}/api/launch/status (${launchAtIso} UTC, ${formatLaunchTimeEt()}).`;
 
 const body = `# nTrust
 
 > nTrust runs USDC-backed remote usability studies on Solana. Brands fund isolated vaults; vetted Solana users record desktop browser sessions.
+>
+> ${launchScheduleLine}
 
 ## Teams (pricing and workflow)
 

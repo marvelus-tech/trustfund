@@ -28,7 +28,7 @@ export function WaitlistWebMcp({ launchAtIso }: { launchAtIso: string | null }) 
     const getLaunchStatusTool: ModelContextTool = {
       name: "get_launch_status",
       description:
-        "Returns nTrust launch mode, UTC launch time, and whether the countdown has elapsed.",
+        "Returns nTrust launch mode, UTC launchAt ISO, US Eastern launchDisplay copy, and whether the countdown has elapsed (GET /api/launch/status).",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: async () => {
         const res = await fetch("/api/launch/status");

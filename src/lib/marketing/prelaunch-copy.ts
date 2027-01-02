@@ -3,6 +3,8 @@
  * Single source so UI, SEO, and agents stay aligned.
  */
 
+import { formatLaunchDateLong, formatLaunchTimeEt, getLaunchAt } from "@/lib/launch";
+
 import {
   brandPageOutcomes,
   prelaunchForTeams,
@@ -10,6 +12,11 @@ import {
   prelaunchHero,
   teamPaymentProtection,
 } from "@/lib/marketing/team-outcomes-copy";
+
+const launchSchedule = {
+  dateLong: formatLaunchDateLong(getLaunchAt()),
+  timeEt: formatLaunchTimeEt(getLaunchAt()),
+} as const;
 
 /** Locked monetization copy (20 Dec 2026). Plain USDC; buyer-side fee on top. */
 export const monetizationCopy = {
@@ -33,6 +40,7 @@ export const prelaunchHome = {
   sectionA: {
     ...prelaunchHero,
     countdownLabel: "LAUNCHING SOON",
+    launchNote: `Public launch ${launchSchedule.dateLong} at ${launchSchedule.timeEt}.`,
   },
   sectionB: {
     title: "Join our waitlist",
@@ -230,7 +238,7 @@ export const prelaunchHome = {
       },
       {
         key: "FOUNDING LAUNCH",
-        value: "First 10 Solana teams on the waitlist lock in launch pricing at go-live",
+        value: `First 10 Solana teams on the waitlist lock in launch pricing on ${launchSchedule.dateLong} (${launchSchedule.timeEt})`,
       },
       {
         key: "REFUNDS",
@@ -242,7 +250,7 @@ export const prelaunchHome = {
   closing: {
     heading: "Get early access",
     headingMuted: "when we go live.",
-    body: "We'll email you once, when early access opens.",
+    body: `We'll email you once, when early access opens on ${launchSchedule.dateLong} at ${launchSchedule.timeEt}.`,
     devnetNote: "Pre-launch. Demos run on Solana devnet with test USDC",
   },
   forTesters: {
@@ -315,6 +323,5 @@ export const pressPageCopy = {
   subhead: "Light theme, USDC blue, no fake logos. If a lockup is not on this page, do not invent one.",
   boilerplate:
     "nTrust is a Solana marketplace for unmoderated remote usability tests paid in plain USDC. Brands lock study budgets in isolated vaults. Testers keep 100% of the listed payout; a buyer-side platform fee (20% list) is charged on top when a brand approves. There is no email-first signup: a wallet session is the account.",
-  boilerplateWaitlistSuffix:
-    " The product is in a pre-launch waitlist phase; public demos may use Solana devnet and test USDC until mainnet go-live.",
+  boilerplateWaitlistSuffix: ` The product is in a pre-launch waitlist phase until ${launchSchedule.dateLong} at ${launchSchedule.timeEt}; public demos may use Solana devnet and test USDC until mainnet go-live.`,
 } as const;

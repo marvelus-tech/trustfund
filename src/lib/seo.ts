@@ -9,7 +9,7 @@ export const AUTH_ROBOTS = { index: false, follow: false } as const;
 export const descriptions = {
   layout:
     "nTrust is a Solana marketplace for unmoderated usability tests. Brands lock USDC in per-study vaults; testers record sessions and get paid on approval.",
-  home: "See where Solana users get stuck on your product. Join the nTrust waitlist for USDC usability studies with per-study vaults on Solana. Devnet demos use test USDC.",
+  home: "See where Solana users get stuck on your product. nTrust launches 18 January 2027 at 8:00 AM ET. Join the waitlist for USDC usability studies with per-study vaults on Solana.",
   brand:
     "Run Solana usability studies with wallet-native testers. Set tasks, watch recordings, and approve sessions before USDC moves. Plain USDC pricing per approved session and study packs.",
   tester:
